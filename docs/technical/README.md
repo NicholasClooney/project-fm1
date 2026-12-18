@@ -10,3 +10,4 @@ Architecture, interfaces, data formats. One topic per file; add a line here for 
 - [Marinas metrics](marinas-metrics.md) — six-axis scoring, equal loudness and blind A/B pages.
 - [Marinas G fit](marinas-g-fit.md) — score/timbre/perf/renderer split, two-level fit, F vs G table.
 - [Composer grammar](composer-grammar.md) — JSON schema of the rules `composer.py` reads.
+- [Performance](performance.md) — render composed multi-channel MIDI to WAV, one FM voice per layer.
