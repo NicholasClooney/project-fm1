@@ -48,22 +48,28 @@
 - `python -m tools.marinas.excerpts` lists the cleanest isolated excerpts per instrument class across all tracks (see docs/technical/marinas-lab.md).
 - The overnight runner and clustering are not in yet.
 
+## Scene voices
+
+`v0.20.0` · 2026-12-18 · Feature
+
+- `perform.py --scene town|battle|dungeon --seed N out.wav` composes a piece and renders it with lead, accompaniment, bass and drum voices built from the instrument recipes (`scene_voices.py`, `voices/<scene>-<role>.vced`).
+
 ## StoneAge field grammar
 
-`v0.17.0` · 2026-12-18 · Feature
+`v0.19.0` · 2026-12-18 · Feature
 
 - `profiles/stoneage-grammar.json` gains a `field` scene (ostinato bass, arpeggio accompaniment, light drums) read from the field tracks.
 - Dungeon tempo and tonics were adjusted from sabgm_d2. Field f0 and the other town tracks are still not analysed.
 
 ## Performance layers
 
-`v0.16.1` · 2026-12-18 · Fix
+`v0.18.1` · 2026-12-18 · Fix
 
 - Composer output now maps its accompaniment track to the pad voice instead of a second bass.
 
 ## StoneAge composition grammar
 
-`v0.16.0` · 2026-12-18 · Feature
+`v0.18.0` · 2026-12-18 · Feature
 
 - `tools/transcribe_stems.py` and `tools/analyze_composition.py` read the town and battle loops like a musician: mode, one-chord-per-bar progressions, bass cells, lead contour, drum bars and form.
 - `profiles/stoneage-grammar.json` holds the abstract rules (weights and rhythm cells, no melodies) for the composer, with town, battle and dungeon scenes.
