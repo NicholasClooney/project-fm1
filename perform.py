@@ -13,6 +13,11 @@ from pathlib import Path
 
 LAYERS = {"bass": "bass", "lead": "lead", "pad": "pad", "accompaniment": "pad", "organ": "deep-organ"}
 DRUMS = 9
+ROLES = ("lead", "accompaniment", "bass", "percussion")
+# Drum voices are pitched FM, so each GM drum gets its own register: kick low, snare mid, hat high.
+DRUM_NOTES = {35: 30, 36: 30, 38: 52, 40: 52, 42: 84, 44: 84, 46: 84}
+GRAMMAR = "profiles/stoneage-grammar.json"
+SCENES = ("town", "battle", "dungeon")
 
 
 def read_vlq(data, i):
@@ -89,6 +94,25 @@ def ticks_to_ms(tick, tempos, division):
     return ms + (tick - last_tick) * tempo / division / 1000
 
 
+def scene_assign(events, names, scene, exists):
+    """Voice per channel from track names: '<scene>-<role>' for each layer with a voice file."""
+    used = {status & 0x0F for _, (status, _, velocity) in events if status & 0xF0 == 0x90 and velocity}
+    return {c: f"{scene}-{names[c]}" for c in sorted(used)
+            if names.get(c) in ROLES and exists(f"{scene}-{names[c]}")}
+
+
+def scene_midi(scene, seed, grammar_path=GRAMMAR):
+    """Compose one piece with the grammar's scene section merged over its top level."""
+    import json
+
+    import composer
+    grammar = json.loads(Path(grammar_path).read_text())
+    merged = {**grammar, **grammar["scenes"][scene], "name": f"{grammar.get('name', 'grammar')}-{scene}"}
+    del merged["scenes"]
+    piece, _ = composer.generate({**composer.DEFAULT_GRAMMAR, **merged}, seed, [], 20)
+    return composer.to_midi(piece), f"{scene} {piece.form} {piece.bars} bars {piece.mode} {piece.bpm} bpm"
+
+
 def assign(events, names, overrides=()):
     """Pick a voice name per channel (see module docstring)."""
     pitches = {}
@@ -116,16 +140,20 @@ def parts(events, voice_names, load):
         if channel not in voice_names:
             continue
         on = status & 0xF0 == 0x90 and velocity > 0
+        if voice_names[channel].endswith("-percussion"):
+            note = DRUM_NOTES.get(note, 60)
         by_channel.setdefault(channel, []).append((ms / 1000, "on" if on else "off", note, velocity if on else 0))
     return [dict(voice=load(voice_names[c]), channel=c, events=notes)
             for c, notes in sorted(by_channel.items())]
 
 
-def perform(events, voice_names, emu, load, tail=2.0):
+def perform(events, voice_names, emu, load, tail=2.0, target=None):
     """Render events to float32 (n, 2), normalised only if the mix would clip."""
     end = max((ms for ms, _ in events), default=0) / 1000 + tail
     audio = emu.render(parts(events, voice_names, load), end)
     peak = float(abs(audio).max()) if audio.size else 0.0
+    if target and peak:
+        return audio / peak * target  # listening level
     return audio / peak * 0.95 if peak > 1 else audio
 
 
@@ -138,16 +166,37 @@ def lead_only(events, voice_names):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("midi")
-    ap.add_argument("wav", nargs="?")
+    ap.add_argument("paths", nargs="+", help="song.mid out.wav, or just out.wav with --scene")
+    ap.add_argument("--scene", choices=sorted(SCENES), help="compose a piece of this scene and use its voice set")
+    ap.add_argument("--seed", type=int, default=0, help="composer seed for --scene")
+    ap.add_argument("--grammar", default=GRAMMAR, help="grammar for --scene")
+    ap.add_argument("--save-midi", metavar="PATH", help="also write the composed MIDI (with --scene)")
     ap.add_argument("--voice", action="append", default=[], metavar="CH=NAME",
                     help="override: 0-based channel = voice file in voices/")
     ap.add_argument("--tail", type=float, default=2.0, help="seconds after the last event")
     ap.add_argument("--hardware", action="store_true", help="play the lead layer on the FM1")
     args = ap.parse_args(argv)
-    events, names = parse(Path(args.midi).read_bytes())
+    if args.scene:
+        if len(args.paths) != 1:
+            ap.error("with --scene give only the wav path")
+        data, summary = scene_midi(args.scene, args.seed, args.grammar)
+        print("composed", summary)
+        if args.save_midi:
+            Path(args.save_midi).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.save_midi).write_bytes(data)
+        args.wav = args.paths[0]
+    else:
+        if len(args.paths) > 2:
+            ap.error("expected song.mid [out.wav]")
+        data, args.wav = Path(args.paths[0]).read_bytes(), (args.paths[1] if len(args.paths) > 1 else None)
+    events, names = parse(data)
     overrides = {int(k): v for k, v in (s.split("=") for s in args.voice)}
-    voice_names = assign(events, names, overrides)
+    if args.scene:
+        import voices
+        voice_names = scene_assign(events, names, args.scene, lambda n: (voices.DIR / f"{n}.vced").exists())
+        voice_names.update(overrides)
+    else:
+        voice_names = assign(events, names, overrides)
     print("layers:", ", ".join(f"ch{c + 1}={v}" for c, v in voice_names.items()))
     if args.hardware:
         import rtmidi
@@ -168,7 +217,7 @@ def main(argv=None):
         ap.error("wav path required")
     import emu
     import voices
-    audio = perform(events, voice_names, emu, voices.load, args.tail)
+    audio = perform(events, voice_names, emu, voices.load, args.tail, 0.8 if args.scene else None)
     emu.write_wav(audio, args.wav)
     print(f"wrote {args.wav}: {len(audio) / 44100:.1f}s")
 

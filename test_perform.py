@@ -90,3 +90,33 @@ class PerformTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SceneTest(unittest.TestCase):
+    def test_voice_files_are_155_bytes_and_differ_by_role(self):
+        import scene_voices
+        files = scene_voices.files()
+        self.assertIn("town-percussion", files)
+        for stem, (_, data) in files.items():
+            self.assertEqual(len(data), 155, stem)
+            self.assertLess(max(data), 128, stem)
+        self.assertNotEqual(files["town-lead"][1], files["town-bass"][1])
+
+    def test_committed_voices_match_generator(self):
+        import scene_voices
+        for stem, (_, data) in scene_voices.files().items():
+            self.assertEqual(voices.load(stem), data, f"run python scene_voices.py ({stem})")
+
+    def test_scene_render_is_audible_and_unclipped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            wav = Path(folder, "t.wav")
+            perform.main(["--scene", "battle", "--seed", "1", str(wav)])
+            with wave.open(str(wav)) as f:
+                pcm = np.frombuffer(f.readframes(f.getnframes()), "<i2") / 32768
+        self.assertGreater(float(np.sqrt((pcm ** 2).mean())), 0.01)
+        self.assertLess(float((abs(pcm) >= 0.999).mean()), 0.001)
+
+    def test_scene_assign_maps_roles_and_drums(self):
+        events, names = perform.parse(song(("lead", "accompaniment", "bass")))
+        chosen = perform.scene_assign(events, names, "town", lambda n: True)
+        self.assertEqual(chosen, {0: "town-lead", 1: "town-accompaniment", 2: "town-bass"})
