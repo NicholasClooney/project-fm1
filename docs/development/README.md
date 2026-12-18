@@ -1,0 +1,5 @@
+# Development docs
+
+Workflow, tooling, testing, estimates. One topic per file; add a line here for each.
+
+- [Changelog notes](changelog-notes/README.md): one note file per feat/fix commit.
