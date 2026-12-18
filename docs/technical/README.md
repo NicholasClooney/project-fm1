@@ -9,3 +9,4 @@ Architecture, interfaces, data formats. One topic per file; add a line here for 
 - [Marinas lab tooling](marinas-lab.md) — excerpt selection, overnight runner and clustering for the Stone Age instrument library.
 - [Marinas metrics](marinas-metrics.md) — six-axis scoring, equal loudness and blind A/B pages.
 - [Marinas G fit](marinas-g-fit.md) — score/timbre/perf/renderer split, two-level fit, F vs G table.
+- [Composer grammar](composer-grammar.md) — JSON schema of the rules `composer.py` reads.
