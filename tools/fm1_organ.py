@@ -1,5 +1,6 @@
 """Audition a RAM-only organ or isolate two program 0 operators on the FM1."""
 import argparse
+import time
 from pathlib import Path
 
 import rtmidi
@@ -24,10 +25,6 @@ DRAWBARS = ((0, 74, 7), (1, 80, 7), (1, 69, 8),
 
 def organ_edits():
     """Send after PC, before FX and notes. All six operators in parallel."""
-    for address, value in ((134, 31), (135, 0), (139, 0), (140, 0), (144, 24)):
-        yield edit(address, value)
-    for address in range(130, 134):
-        yield edit(address, 50)  # flat pitch envelope
     for op, (coarse, level, detune) in enumerate(DRAWBARS):
         # Fast rates, sustain at full level until key-up. Zero scaling depths.
         values = (94, 99, 99, 80, 99, 99, 99, 0,
@@ -35,24 +32,43 @@ def organ_edits():
         for offset, value in enumerate(values):
             yield edit(21 * op + offset, value)
 
+    globals_ = (
+        99, 99, 99, 99, 50, 50, 50, 50,  # flat pitch EG
+        31, 0, 1,                         # algorithm 32, feedback off, key sync
+        35, 0, 0, 0, 0, 0, 0,             # LFO with no modulation
+        24, *b"DEEP ORGAN",
+    )
+    for address, value in enumerate(globals_, start=126):
+        yield edit(address, value)
+
 
 def audition(compare=False, hold=None):
     events = [(0, (0xC0, 1)), (100, (0xC0, 0))]
     for i, message in enumerate(organ_edits()):
         events.append((200 + i * GAP, message))
-    start = events[-1][0] + 500
+    start = events[-1][0] + 1000
     if hold is not None:
         return events, start + round(hold * 1000)
-    for pitch, delay in ((38, 0), (45, 1100), (50, 2200)):
-        events.append((start + delay, (0x90, pitch, 64)))
-    for i, pitch in enumerate((50, 45, 38)):
-        events.append((start + 6200 + i * 150, (0x80, pitch, 0)))
+    chord = (48, 55, 60, 64)
+    for status, velocity, delay in ((0x90, 64, 0), (0x80, 0, 3000)):
+        for i, pitch in enumerate(chord):
+            events.append((start + delay + i * GAP, (status, pitch, velocity)))
     if compare:
-        notes = [(t + 7500, msg) for t, msg in events if t >= start]
-        events.append((start + 7100, edit(100, 77)))  # raise only the third harmonic
+        notes = [(t + 4500, msg) for t, msg in events if t >= start]
+        events.append((start + 3800, edit(100, 77)))
         events.extend(notes)
-        start += 7500
-    return events, start + 7300
+        start += 4500
+    return events, start + 3700
+
+
+def after_load(events, clock=time.monotonic):
+    """Keep BLE scheduling drift from consuming the post-load pause."""
+    origin = clock()
+    delay = 0
+    for t, message in events:
+        yield t + delay, message
+        if message[:5] == bytes.fromhex("F0 43 10 01 1A"):  # last name byte
+            delay = max(0, (clock() - origin) * 1000 - t)
 
 
 def probe(pair):
@@ -85,7 +101,7 @@ def main():
     with Path("logs/midi.jsonl").open("a", encoding="utf-8") as logfile:
         port.open_port(index)
         try:
-            play(events, end, port, logfile)
+            play(after_load(events), end, port, logfile)
         finally:
             port.close_port()
 

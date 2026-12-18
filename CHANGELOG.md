@@ -1,5 +1,12 @@
 # Changelog
 
+## Complete RAM organ voice
+
+`v0.7.1` · 2026-12-18 · Fix
+
+- Load the entire voice with individual parameter changes, wait one second and play one three-second chord.
+- The FM1 panel envelope setting may still affect the sound.
+
 ## Temporary FM1 drawbar organ
 
 `v0.7.0` · 2026-12-18 · Feature
