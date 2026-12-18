@@ -17,3 +17,6 @@ out/
 
 # Python caches
 __pycache__/
+
+.venv/
+logs/

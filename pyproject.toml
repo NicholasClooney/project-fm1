@@ -1,0 +1,5 @@
+[project]
+name = "project-fm1"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["python-rtmidi>=1.5.8"]
