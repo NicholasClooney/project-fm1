@@ -1,7 +1,7 @@
 """Flag generated MIDI that copies 4+ bars of melody or rhythm from a prompt or reference.
 
 Usage (needs mido, e.g. the m22 venv):
-  python tools/check_originality.py generated.mid reference.mid [reference2.mid ...] [--bpm 100] [--bars 4] [--from-bar N]
+  python tools/check_originality.py generated.mid reference.mid [reference2.mid ...] [--bpm 100] [--bars 4] [--from-bar N] [--from-bar N]
 
 A bar window matches when its rhythm (sixteenth-step onsets) or its melodic
 contour (top-note intervals, any transposition) is identical to a reference
@@ -73,7 +73,7 @@ def main():
     parser.add_argument("--bpm", type=float, default=100, help="tempo of the music in all files")
     parser.add_argument("--from-bar", type=int, default=0, help="skip generated bars before this one (the prompt)")
     args = parser.parse_args()
-    reference = sorted(n for path in args.reference for n in read_notes(path))
+    reference = sorted(n for path in args.reference for n in read_notes(path, args.bpm))
     found = matches([n for n in read_notes(args.generated, args.bpm) if n[0] >= 4 * args.from_bar], reference, args.bars)
     for first, kind in found:
         print(f"bars {first}-{first + args.bars - 1}: {kind} copied")

@@ -134,6 +134,7 @@ CHANNEL_VOICES = {
     "space": {0: "deep-organ"},
     "eve": {0: None},  # the seeded organ variant, as on the FM1
     "stoneage": {0: "bass", 1: "lead", 2: "pad"},
+    "model": {0: "bass", 1: "lead"},  # split by pitch, below 50 is bass
 }
 
 
