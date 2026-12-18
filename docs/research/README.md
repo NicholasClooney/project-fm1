@@ -38,11 +38,8 @@ When a constraint or assumption changes, mark the record `stale` and update the 
 - [fm1-custom-firmware.md](fm1-custom-firmware.md): community firmware survey; DX747 gives eight channel-addressed DX7 parts with per-channel SysEx voice upload and CC7 level (unverified on hardware); recovery, brick risk and why a from-scratch firmware is not worth it.
 - [audio-llm-transcription.md](audio-llm-transcription.md): can audio LLMs (GPT-6.3 Astra, Gemini, Qwen-Omni) turn music into a score? No, text only and F1 under 50%; MuScriptor (open, MIDI and MusicXML, Metal) is the recommended route, untested pending a Hugging Face login.
 - [mac-emulator-engines.md](mac-emulator-engines.md): offline DX7 renderer on the Mac (msfa core, Apache-2.0, vendored and built with `c++`), why not Dexed, what `test_emu.py` proves and its limits.
-<<<<<<< HEAD
 - [stoneage-instruments.md](stoneage-instruments.md): per-track StoneAge instrument tags (Demucs stems, Discogs-EffNet) and FM1 voice recipe hints, install steps and failures.
 ||||||| parent of dd10075 (docs(research): evaluate Polymath install and run on Apple silicon)
 - [Polymath evaluation](polymath-evaluation.md): installed and run on sabgm_t1; needs ~6 fixes on arm64, adds little over beat_this + Demucs + essentia, verdict skip.
 ||||||| parent of 1c9829e (docs(research): record symbolic music model trial)
-=======
 - [symbolic-music-model.md](symbolic-music-model.md): Anticipatory Music Transformer prompted with Basic Pitch transcriptions of StoneAge t1 and b0; two of four continuations usable, no copying found, speed on this Mac.
->>>>>>> 1c9829e (docs(research): record symbolic music model trial)
