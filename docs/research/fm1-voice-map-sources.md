@@ -36,7 +36,7 @@ Researched 2026-12-18. Status: concluded (sources only, nothing sent to the devi
 ### Whole-voice write
 
 - **155 single param writes, back to back or 35 ms apart.** The editor sends every non-M-VAVE firmware its patch this way. Hardware: FM-1_089, 2026-09-29, "plays as the whole patch, name included, about five seconds after the click" (35 ms spacing), discarded by a preset change; stored identically with SAVE; rechecked on FM-1_092. This is the non-permanent whole-voice route. Order does not matter, but write algorithm and operator levels before the first note and wait for the last message. fm1-research.md ~lines 185 to 210.
-- **Single-voice dump `F0 43 0n 00 01 1B <155> <cksum> F7`** (checksum `(-sum) & 0x7F` over the 155 bytes, only 7-bit data, 163 bytes total). Hardware-confirmed on V12 (2026-10-16) and the editor sends it to stock M-VAVE firmware. On V16 the emulator shows it writes flash and it needs a gate flag; on V15 hardware (2026-10-25) it reached the edit buffer and the unsaved `*` marker showed. Conflicts with FM-1-RE (`dx7voice_pack_store` writes flash). **We do not use it.** It also sets the editor's operator-enable byte to 63.
+- **Single-voice dump `F0 43 0n 00 01 1B <155> <cksum> F7`** (checksum `(-sum) & 0x7F` over the 155 bytes, only 7-bit data, 163 bytes total). Hardware-confirmed on V12 (2026-10-16) and the editor sends it to stock M-VAVE firmware. On V16 the emulator shows it writes flash and it needs a gate flag; on V16 hardware (2026-10-25 run) it reached the edit buffer and the unsaved `*` marker showed. Conflicts with FM-1-RE (`dx7voice_pack_store` writes flash). **We do not use it.** It also sets the editor's operator-enable byte to 63.
 - **Operator enable mask:** not in bytes 0 to 154. The editor model has byte 155 (`bit 5 = operator 1 ... bit 0 = operator 6`, 0 to 63, "rebuilt on load") and the preset record has `controls.operators` (bit set switches an operator off). Neither is reachable by a param change (addr >= 156 is dropped). So there is nothing to set and nothing to forget for param writes.
 - **Checksum:** none for param changes. Dumps use `(-sum) & 0x7F`.
 
@@ -56,7 +56,7 @@ Researched 2026-12-18. Status: concluded (sources only, nothing sent to the devi
 ### Failed / not usable
 
 - FM-1+VA firmware (`FM-1_089` and above numbering) and FM-1 Open sound engines: DX7 parameter changes "do nothing" on some of them. Not our firmware.
-- A 32-voice bank dump (`F0 43 0n 09 20 00`): V15 hardware stores it at once into a bank with no confirmation, survives power cycle. Never send.
+- A 32-voice bank dump (`F0 43 0n 09 20 00`): V16 hardware (2026-10-25) stores it at once into a bank with no confirmation, survives power cycle. Never send.
 - No source documents any other single-parameter header. No source documents an operator enable param change.
 
 ## Conclusion
