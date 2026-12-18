@@ -48,6 +48,13 @@
 - `python -m tools.marinas.excerpts` lists the cleanest isolated excerpts per instrument class across all tracks (see docs/technical/marinas-lab.md).
 - The overnight runner and clustering are not in yet.
 
+## StoneAge field grammar
+
+`v0.17.0` · 2026-12-18 · Feature
+
+- `profiles/stoneage-grammar.json` gains a `field` scene (ostinato bass, arpeggio accompaniment, light drums) read from the field tracks.
+- Dungeon tempo and tonics were adjusted from sabgm_d2. Field f0 and the other town tracks are still not analysed.
+
 ## Performance layers
 
 `v0.16.1` · 2026-12-18 · Fix

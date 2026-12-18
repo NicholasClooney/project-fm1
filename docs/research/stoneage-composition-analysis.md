@@ -30,6 +30,11 @@ Summary: how the town (sabgm_t1) and battle (sabgm_b0) loops are built as music,
 - **Drums.** Kick with syncopation (`x.....x...x.....`, `x...x.x.x.x.....`), snare on a late beat (`............x...`) with a backbeat variant, hats on quarter notes. Energy comes from bass eighths and tempo, not drum density.
 - **Layers.** Bass: low synth. Lead: bright organ or brass flutter (a guess from the stems, unverified by ear). The "other" stem mostly doubles the bass an octave up.
 
+## Field and dungeon (f1, f2, d2; stems for all 26 tracks now exist)
+
+- **Field (f1 F minor, f2 G major, 120 BPM, reliable beats).** 8 bar period. f1 alternates i and iv in 2 bar halves with a v lift; f2 holds I for 8 bars, then a half-bar run IV, iii, ii, V, then I, IV, V. Bass and accompaniment are dense (8 to 18 notes per bar): a sixteenth or eighth-note ostinato that steps root, root, fourth, fourth, fifth. Lead repeats notes. Drums are light and syncopated (kick on beat 3, off-beat hats). This is the busiest scene on the surface and the slowest in harmony. f0 has an unstable beat (irregularity 0.88), so ignore its grid.
+- **Dungeon (d2 C minor, about 91 BPM).** i and bVII only, a drone with a one-beat colour chord. Very dense upper texture (about 30 notes per bar, arpeggio or tremolo), hats only, kick rare.
+
 ## Other tracks (low confidence)
 
 - **b1:** major-leaning, 4 bar chords on the tonic, a step below and a minor third above, form in 8 bar blocks. Bass quarter-note pulses (`x...x...x...x...`).
@@ -43,7 +48,8 @@ Summary: how the town (sabgm_t1) and battle (sabgm_b0) loops are built as music,
 2. Bass: one pitch per bar, eighths or offbeat cells, narrow low register, ends with a pickup into the next bar.
 3. Lead: repeat first, steps second, leaps rare. Develop by repeating with a changed ending.
 4. Form: sparse intro, groove, a contrast block, back to the groove. Layers enter in that order (bass, drums, chords, lead).
-5. Battle is faster, minor and more percussive. Town is major, brighter and sparser. Dungeon is a drone with a slow contrast.
+5. Field: eight bar blocks, ostinato bass and arpeggiated accompaniment, light drums.
+6. Battle is faster, minor and more percussive. Town is major, brighter and sparser. Dungeon is a drone with a slow contrast.
 
 ## Reproduce
 
