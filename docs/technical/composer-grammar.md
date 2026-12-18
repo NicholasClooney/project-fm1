@@ -46,7 +46,7 @@ All rhythm strings use `steps_per_bar` characters (default 16, one per sixteenth
 - `progressions`: mode name to a list of loops. Each loop is scale degrees (0-based) of chord roots, one chord per bar, cycled over the section. Chords are triads stacked in thirds on the scale.
 - `motif.length_bars`: motif length. `rhythm_cells` are one-bar onset patterns. `interval_weights` are steps in scale degrees between consecutive notes. `register` is the lead's MIDI range. `develop` weights how each later bar of a section derives from the motif: `repeat`, `sequence` (shift by whole scale degrees), `vary` (change one note or move one onset), `invert`.
 - `bass.patterns`: one-bar onset patterns; each onset plays the chord root, or the fifth with `fifth_chance`.
-- `accompaniment.figures`: `arp_up`, `arp_down`, `alberti`, `block` (sustained chord) or `pulse` (repeated chord on every onset of the lead rhythm skeleton).
+- `accompaniment.figures`: `arp_up`, `arp_down`, `alberti`, `block` (sustained chord) or `pulse` (chord stabs on beats 2 and 4).
 - `percussion`: weighted one-bar patterns for `kick`, `snare`, `hat`; the last bar of a section may get a snare fill with `fill_chance`. Plays on the `percussion` channel using GM notes 36, 38, 42.
 - `layers`: output channel (0 to 15), GM `program` and base `velocity` per layer. One channel per layer.
 

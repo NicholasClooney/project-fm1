@@ -48,6 +48,12 @@
 - `python -m tools.marinas.excerpts` lists the cleanest isolated excerpts per instrument class across all tracks (see docs/technical/marinas-lab.md).
 - The overnight runner and clustering are not in yet.
 
+## Perform composed MIDI
+
+`v0.16.0` · 2026-12-18 · Feature
+
+- `perform.py song.mid out.wav` renders each MIDI channel with its own 155-byte FM voice through the Mac emulator, headless. `--hardware` sends only the lead layer to the FM1.
+
 ## Play model-generated MIDI
 
 `v0.15.0` · 2026-12-18 · Feature
