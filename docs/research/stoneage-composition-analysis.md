@@ -35,6 +35,10 @@ Summary: how the town (sabgm_t1) and battle (sabgm_b0) loops are built as music,
 - **Field (f1 F minor, f2 G major, 120 BPM, reliable beats).** 8 bar period. f1 alternates i and iv in 2 bar halves with a v lift; f2 holds I for 8 bars, then a half-bar run IV, iii, ii, V, then I, IV, V. Bass and accompaniment are dense (8 to 18 notes per bar): a sixteenth or eighth-note ostinato that steps root, root, fourth, fourth, fifth. Lead repeats notes. Drums are light and syncopated (kick on beat 3, off-beat hats). This is the busiest scene on the surface and the slowest in harmony. f0 has an unstable beat (irregularity 0.88), so ignore its grid.
 - **Dungeon (d2 C minor, about 91 BPM).** i and bVII only, a drone with a one-beat colour chord. Very dense upper texture (about 30 notes per bar, arpeggio or tremolo), hats only, kick rare.
 
+## Other towns (t0, t2 to t12, from part A MIDI, low confidence)
+
+Converted with `tools/midi_to_transcript.py`. Tempos range 81 to 130 BPM (half-time of the tracker's value when above 150), about half major and half minor. Most bars sit on a held tonic with an occasional fourth or flat seventh, so t1's constant I/IV alternation is the busy end of the range. Lead density is high (4 to 15 notes per bar), kicks are sparse offbeats (`.x..xx..xx..xx.x` in t2). t11 and t12 are jingle-length (2 to 3 bars). The grammar's town tempo, mode weights and tonic-heavy loops follow this.
+
 ## Other tracks (low confidence)
 
 - **b1:** major-leaning, 4 bar chords on the tonic, a step below and a minor third above, form in 8 bar blocks. Bass quarter-note pulses (`x...x...x...x...`).

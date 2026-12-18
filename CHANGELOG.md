@@ -48,6 +48,13 @@
 - `python -m tools.marinas.excerpts` lists the cleanest isolated excerpts per instrument class across all tracks (see docs/technical/marinas-lab.md).
 - The overnight runner and clustering are not in yet.
 
+## StoneAge town grammar range
+
+`v0.21.0` · 2026-12-18 · Feature
+
+- Town scene tempo, mode weights and progressions now cover the eleven other town tracks (slower, more minor, more held-tonic loops).
+- `tools/midi_to_transcript.py` converts part A transcript MIDI for `tools/analyze_composition.py`. Results for these tracks are low confidence.
+
 ## Scene voices
 
 `v0.20.0` · 2026-12-18 · Feature
