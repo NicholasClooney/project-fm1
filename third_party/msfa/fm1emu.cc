@@ -52,7 +52,7 @@ void fm1_init(double sample_rate) {
 
 // vced: the 155-byte DX7 voice (VCED), operator 6 first.
 void *fm1_part_new(const uint8_t *vced) {
-  Part *p = new Part;
+  Part *p = new Part();  // value-init: zero the Dx7Note state msfa leaves uninitialised
   memcpy(p->patch, vced, 155);
   p->patch[155] = 0x3f;  // all six operators on
   p->lfo.reset(p->patch + 137);

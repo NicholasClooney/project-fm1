@@ -1,5 +1,11 @@
 # Changelog
 
+## Repeatable emulator renders
+
+`v0.12.1` · 2026-12-18 · Fix
+
+- The emulator no longer reads uninitialised feedback memory, so rendering the same notes twice gives identical audio.
+
 ## Voice files on both backends
 
 `v0.12.0` · 2026-12-18 · Feature
