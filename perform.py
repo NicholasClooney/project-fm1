@@ -5,13 +5,13 @@
 
 Wraps the M18 emulator (emu.py, voices.py) without editing it. Each channel is one
 layer and gets one 155-byte VCED voice from voices/. Layers are named by --voice,
-then by the track name (bass, lead, pad, organ), then by register: the lowest layer
+then by the track name (bass, lead, pad, accompaniment, organ), then by register: the lowest layer
 is bass, the highest is lead, the rest are pad. Channel 10 (drums) is skipped.
 """
 import argparse
 from pathlib import Path
 
-LAYERS = {"bass": "bass", "lead": "lead", "pad": "pad", "organ": "deep-organ"}
+LAYERS = {"bass": "bass", "lead": "lead", "pad": "pad", "accompaniment": "pad", "organ": "deep-organ"}
 DRUMS = 9
 
 

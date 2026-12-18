@@ -53,6 +53,10 @@ class PerformTest(unittest.TestCase):
         self.assertEqual(perform.assign(events, {}), {0: "bass", 1: "pad", 2: "lead"})
         self.assertEqual(perform.assign(events, names, {1: "deep-organ"})[1], "deep-organ")
 
+    def test_composer_layer_names(self):
+        events, names = perform.parse(song(("lead", "accompaniment", "bass")))
+        self.assertEqual(perform.assign(events, names), {0: "lead", 1: "pad", 2: "bass"})
+
     def test_drums_skipped(self):
         events = [(0, (0x99, 36, 100)), (100, (0x89, 36, 0)), (0, (0x90, 60, 90)), (500, (0x80, 60, 0))]
         self.assertEqual(list(perform.assign(events, {})), [0])
