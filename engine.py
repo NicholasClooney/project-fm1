@@ -10,6 +10,8 @@ import time
 
 import rtmidi
 
+import eve
+import organ
 import stoneage
 
 from fm1 import pick, seconds
@@ -74,7 +76,7 @@ def score(end, rng):
     return sorted(events, key=lambda event: event[0])
 
 
-def play(events, end, port=None, logfile=None):
+def play(events, end, port=None, logfile=None, *, setup=()):
     start = time.monotonic()
     last = -GAP
     active = set()
@@ -100,10 +102,15 @@ def play(events, end, port=None, logfile=None):
         print(json.dumps(event), file=logfile, flush=True)
 
     try:
+        for t, message in setup:
+            send(t, message)
+        # Anchor music to the actual last write, even if BLE ran late.
+        offset = last + 1000 if setup else 0
+        end += offset
         for t, message in events:
             if message[0] == 0x90:
                 active.add(message[1])
-            send(t, message)
+            send(t + offset, message)
             if message[0] == 0x80:
                 active.discard(message[1])
         if port is not None:
@@ -125,7 +132,7 @@ def main():
     parser.add_argument("--secs", type=seconds, default=120)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--eve-program", help="0–127 or current for a preloaded RAM voice")
+    parser.add_argument("--eve-program", help="override the temporary organ with preset 0–127 or current RAM")
     args = parser.parse_args()
     end = round(args.secs * 1000)
     rng = random.Random(args.seed)
@@ -133,22 +140,24 @@ def main():
         parser.error("--scene requires --style stoneage")
     if args.eve_program is not None and args.style != "eve":
         parser.error("--eve-program requires --style eve")
+    setup = ()
     if args.style == "stoneage":
         events = stoneage.score(end, rng, args.scene or "town")
     elif args.style == "eve":
-        import eve
-        value = args.eve_program if args.eve_program is not None else "0"
-        if value == "current":
-            program = None
-        elif value in map(str, range(128)):
+        value = args.eve_program
+        program = None
+        if value is None:
+            variant = random.Random(args.seed).randrange(len(organ.VARIANTS))  # leaves rng untouched
+            setup = organ.load(GAP, variant)
+        elif value != "current":
+            if value not in map(str, range(128)):
+                parser.error("--eve-program expects 0–127 or current")
             program = int(value)
-        else:
-            parser.error("--eve-program expects 0–127 or current")
         events = eve.score(end, rng, FX, program)
     else:
         events = score(end, rng)
     if args.dry_run:
-        play(events, end)
+        play(events, end, setup=setup)
         return
 
     port = rtmidi.MidiOut()
@@ -157,7 +166,7 @@ def main():
     with Path("logs/midi.jsonl").open("a", encoding="utf-8") as logfile:
         port.open_port(index)
         try:
-            play(events, end, port, logfile)
+            play(events, end, port, logfile, setup=setup)
         finally:
             port.close_port()
 

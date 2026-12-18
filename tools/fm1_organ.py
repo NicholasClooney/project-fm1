@@ -6,46 +6,15 @@ from pathlib import Path
 import rtmidi
 
 from engine import GAP, play
-from fm1 import pick, seconds, validate
+from fm1 import pick, seconds
+from organ import edit, load
 
 LEVELS = (16, 37, 58, 79, 100, 121)
 PAIRS = {"a": (37, 58), "b": (79, 100)}
 
 
-def edit(address, value):
-    message = bytes((0xF0, 0x43, 0x10, address // 128, address % 128, value, 0xF7))
-    validate(message, False)
-    return message
-
-
-# OP6 .. OP1: coarse ratio (0 means 1/2), level, detune.
-DRAWBARS = ((0, 74, 7), (1, 80, 7), (1, 69, 8),
-            (2, 70, 6), (3, 61, 7), (4, 55, 8))
-
-
-def organ_edits():
-    """Send after PC, before FX and notes. All six operators in parallel."""
-    for op, (coarse, level, detune) in enumerate(DRAWBARS):
-        # Fast rates, sustain at full level until key-up. Zero scaling depths.
-        values = (94, 99, 99, 80, 99, 99, 99, 0,
-                  50, 0, 0, 0, 0, 0, 0, 2, level, 0, coarse, 0, detune)
-        for offset, value in enumerate(values):
-            yield edit(21 * op + offset, value)
-
-    globals_ = (
-        99, 99, 99, 99, 50, 50, 50, 50,  # flat pitch EG
-        31, 0, 1,                         # algorithm 32, feedback off, key sync
-        35, 0, 0, 0, 0, 0, 0,             # LFO with no modulation
-        24, *b"DEEP ORGAN",
-    )
-    for address, value in enumerate(globals_, start=126):
-        yield edit(address, value)
-
-
 def audition(compare=False, hold=None):
-    events = [(0, (0xC0, 1)), (100, (0xC0, 0))]
-    for i, message in enumerate(organ_edits()):
-        events.append((200 + i * GAP, message))
+    events = load(GAP)
     start = events[-1][0] + 1000
     if hold is not None:
         return events, start + round(hold * 1000)
