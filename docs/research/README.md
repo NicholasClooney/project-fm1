@@ -24,3 +24,4 @@ Researched <YYYY-MM-DD>. Status: <open, concluded or stale>.
 
 When a constraint or assumption changes, mark the record `stale` and update the summary.
 - [fm1-firmware-backup.md](fm1-firmware-backup.md): ways to back up FM1 stock firmware and user data before SysEx experiments (soft key + flash dump recommended).
+- [fm1-midi-protocol.md](fm1-midi-protocol.md): stock FM1 live-control SysEx/CC format, address map, never-send blacklist, BLE limits and ordered safe experiments.
