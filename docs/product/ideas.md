@@ -4,6 +4,7 @@ Every idea the user raises, newest first. Status is `new`, `planned`, `done` or 
 
 | Date | Idea | Status | Outcome |
 |---|---|---|---|
+| 2026-12-18 | Consider community or custom firmware for several simultaneous instruments with custom DX7 voices | planned | [Custom firmware research](../research/fm1-custom-firmware.md), pending user decision |
 | 2026-12-18 | Audition a sustained drawbar organ on the FM1 | done | [RAM voice prototype](../technical/fm1-organ.md) |
 | 2026-12-18 | Generate original StoneAge-style town, field, battle and dungeon loops | done | [Scene engine](../technical/stoneage.md) |
 | 2026-12-18 | Explore EVE favourites for organ-like sustained tones and original FM1 styles | done | [Ten profiles and harmonic checks](../research/eve-style-profile.md) |
