@@ -45,3 +45,4 @@ When a constraint or assumption changes, mark the record `stale` and update the 
 - [marinas-bgm-source.md](marinas-bgm-source.md): Marinas (map 2000) and Shamgil (map 1000) both play `sabgm_t0.wav` via map marker 40; same file in 2.5 and 8.0 clients, match 0.9953 against the recording.
 - [fm1-dsp-port-feasibility.md](fm1-dsp-port-feasibility.md): what is known and unverified about porting the Marinas synth to FM1 firmware (chip, RAM, flash, 128-frame block, toolchain); plan is to read the SDK, then time one fixed-point voice.
 - [stoneage-composition-analysis.md](stoneage-composition-analysis.md): musical reading of the StoneAge town and battle loops (mode, harmonic rhythm, bass cells, motifs, form, layer roles) and the abstract rules behind `profiles/stoneage-grammar.json`; other tracks low confidence.
+- [audio-to-midi-tools.md](audio-to-midi-tools.md): bake-off of free audio-to-MIDI tools on StoneAge scenes; Basic Pitch per Demucs stem wins, YourMT3 untested.
