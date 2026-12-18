@@ -48,6 +48,14 @@
 - `python -m tools.marinas.excerpts` lists the cleanest isolated excerpts per instrument class across all tracks (see docs/technical/marinas-lab.md).
 - The overnight runner and clustering are not in yet.
 
+## Composer module
+
+`v0.17.0` · 2026-12-18 · Feature
+
+- `composer.py` composes a 16 to 32 bar piece (form, motifs and their development, chords, bass, accompaniment, lead, drums) from a grammar JSON and writes a MIDI file with one channel per layer. `--seed` makes it reproducible.
+- `--reference` checks the piece against reference MIDI (no 4 bar melodic or rhythmic match, n-gram overlap under a threshold) and retries with a new derived seed.
+- The grammar format is in `docs/technical/composer-grammar.md`; the stone age grammar profile is not part of this change.
+
 ## Perform composed MIDI
 
 `v0.16.0` · 2026-12-18 · Feature

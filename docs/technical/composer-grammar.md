@@ -50,6 +50,10 @@ All rhythm strings use `steps_per_bar` characters (default 16, one per sixteenth
 - `percussion`: weighted one-bar patterns for `kick`, `snare`, `hat`; the last bar of a section may get a snare fill with `fill_chance`. Plays on the `percussion` channel using GM notes 36, 38, 42.
 - `layers`: output channel (0 to 15), GM `program` and base `velocity` per layer. One channel per layer.
 
+## Scenes
+
+`profiles/stoneage-grammar.json` adds an optional top-level `scenes` object: scene name (`town`, `battle`, `dungeon`) to a full grammar with the keys above. A scene's keys replace the top-level ones whole, and anything it omits falls back to the top level. Pick a scene by name, or use the top level as a blend.
+
 ## Notes for agents
 
 - Keep rules abstract. A grammar derived from reference music stores counts and weights, not sequences, so no melody can be rebuilt from it.
