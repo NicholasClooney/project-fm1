@@ -27,3 +27,4 @@ When a constraint or assumption changes, mark the record `stale` and update the 
 - [fm1-midi-protocol.md](fm1-midi-protocol.md): stock FM1 live-control SysEx/CC format, address map, never-send blacklist, BLE limits and ordered safe experiments.
 - [fm1-unbricker-audit.md](fm1-unbricker-audit.md): source audit of MvaveFM1Unbricker at a pinned commit (read-only paths, runbook, verdict: safe with changes).
 - [fm1-live-edit-experiments.md](fm1-live-edit-experiments.md): first hardware tests of live param edits over BLE (transpose and algorithm work, held notes do not change, `pc` restores, OP1 level had no effect).
+- [fm1-engine-knobs.md](fm1-engine-knobs.md): live knobs for the generative engine (filter, reverb, delay CCs work; delay real-time; `pc` resets FX; operator level writes work, feedback inaudible).
