@@ -2,7 +2,7 @@
 
 Researched 2026-12-18. Status: concluded (desk research only; nothing flashed, no device touched).
 
-**Summary:** Community firmware exists in volume (about 150 listed), and one of them, **DX747** (esbenvb, GPL-3.0 with SDK linking exception, v0.1 beta, 2026-11), does almost exactly what we want: eight parts on separate MIDI channels, a DX7 voice per part, per-part level (CC7), program change per channel, and **DX7 single-voice SysEx (163 bytes, one message) addressed by MIDI channel with no screen selection**. Stock V16 cannot do the custom-voice part. Writing our own firmware from scratch is not realistic (the DX7 engine is a sealed binary), but a small patch on DX747 or M-VAVE's open firmware is. Bricking risk is real but bounded and recoverable with hardware we do not yet own. Recommendation: back up first (existing runbook), then try DX747 only after a recovery path is in hand; keep V15 stock until then.
+**Summary:** Community firmware exists in volume (about 150 listed), and one of them, **DX747** (esbenvb, GPL-3.0 with SDK linking exception, v0.1 beta, 2026-11), does almost exactly what we want: eight parts on separate MIDI channels, a DX7 voice per part, per-part level (CC7), program change per channel, and **DX7 single-voice SysEx (163 bytes, one message) addressed by MIDI channel with no screen selection**. Stock V16 cannot do the custom-voice part. Writing our own firmware from scratch is not realistic (the DX7 engine is a sealed binary), but a small patch on DX747 or M-VAVE's open firmware is. Bricking risk is real but bounded and recoverable with hardware we do not yet own. Ranked recommendation (user priority: official, community, own): 1) official V16 or Open V14 first, if it can take a custom voice per part; 2) DX747 if it cannot; 3) own firmware not needed. Back up first.
 
 **Question:** Is there community or custom FM1 firmware that gives several simultaneous instruments, each with a custom 155-byte DX7 voice we upload over MIDI without touching the screen, with per-part level and fast voice switching? How risky, and could we write our own? Follows [fm1-multitimbral.md](fm1-multitimbral.md).
 
@@ -84,8 +84,10 @@ Further DX747 facts and limits:
 3. A from-scratch firmware is not worth it. If DX747 falls short, patch DX747 or FM1 Open.
 4. Unknown: whether our unit is V15 or V16, flash variant, SysEx dump speed on the real unit, DX747 single-voice load latency, CPU headroom with eight engines plus our note density.
 
-**Outcome:** Nothing decided yet. Proposed next steps, each needing the user's approval:
-1. Run the backup runbook ([fm1-unbricker-audit.md](fm1-unbricker-audit.md)), since DX747 makes the V15 sample bank unreadable afterwards.
-2. Get a recovery path (FM-1 Transporter dongle, and a Linux or Windows machine for the unbricker's write path, or test `fm1_rescue` on macOS).
-3. Build the unmodified upstream Open V14 first as DX747's guide advises, install, restore, then DX747.
-4. Hardware checks after DX747: single-voice SysEx on channels 1 to 3, CC7 per part, PC latency, voice stealing near 16 notes.
+**Outcome:** Nothing decided yet. User priority is official first, then community, then our own. Ranked recommendation:
+
+1. **Official (stock V16 or later, or M-VAVE's own FM1 Open V14): try first.** V16 gives multitimbral parts, per-channel Program Change and 20 voices, with a normal M-UPGRADE update and the vendor's own return path. It cannot take a custom voice per part over MIDI (writes reach only the screen-selected part), so it fits only if stored presets are enough, or if a hardware check shows V16 routes a single-voice SysEx by channel (untested; check 5 in [fm1-multitimbral.md](fm1-multitimbral.md) extends to this). FM1 Open V14 has a channel per track and DX7 voice SysEx import, but whether voices are addressed per track is undocumented: read its source before dropping it. Both are officially sanctioned, so the recovery story is the vendor's.
+2. **Community (DX747): the fallback if official cannot take custom voices per part.** It does exactly that, by design, but it is a one-author v0.1 with mostly simulator-only proof. Needs a second recovery path first.
+3. **Our own firmware: not needed.** Only a patch to DX747 or FM1 Open if the community build lacks something small. From-scratch is not justified.
+
+Either way, first: back up with the runbook in [fm1-unbricker-audit.md](fm1-unbricker-audit.md), then confirm the unit's version. Each step needs the user's approval. Hardware checks after any change: single-voice SysEx on channels 1 to 3, per-part CC7, PC latency, voice stealing near the voice limit.
