@@ -25,3 +25,4 @@ Researched <YYYY-MM-DD>. Status: <open, concluded or stale>.
 When a constraint or assumption changes, mark the record `stale` and update the summary.
 - [fm1-firmware-backup.md](fm1-firmware-backup.md): ways to back up FM1 stock firmware and user data before SysEx experiments (soft key + flash dump recommended).
 - [fm1-midi-protocol.md](fm1-midi-protocol.md): stock FM1 live-control SysEx/CC format, address map, never-send blacklist, BLE limits and ordered safe experiments.
+- [fm1-unbricker-audit.md](fm1-unbricker-audit.md): source audit of MvaveFM1Unbricker at a pinned commit (read-only paths, runbook, verdict: safe with changes).
