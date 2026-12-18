@@ -1,5 +1,12 @@
 # Changelog
 
+## Offline DX7 renderer
+
+`v0.9.0` · 2026-12-18 · Feature
+
+- `emu.py` renders FM1 155-byte voices to stereo float audio, several parts at once, with `emu.write_wav` and `emu.play`. The Apache-2.0 msfa core is vendored in `third_party/msfa/` and compiled on first use.
+- `test_emu.py` checks pitch, output level steps, envelope shape and the E.PIANO 1 and organ voices. No hardware recording was compared; FM1 filter, reverb and delay are not modelled. See `docs/research/mac-emulator-engines.md`.
+
 ## Mac emulator backend
 
 `v0.8.0` · 2026-12-18 · Feature
