@@ -1,18 +1,11 @@
 # Changelog
 
-## EVE plays the organ voice
-
-`v0.9.0` · 2026-12-18 · Feature
-
-- `--style eve` loads the organ voice (155 RAM writes, one second wait) before playing and restores program 1 then 0 on exit. `--eve-program current` skips the load.
-- Chords are slower and sparser, with swells from velocity and layered attacks. The seed picks one of three unheard organ variants.
-
-## New StoneAge village and battle loops
+## Mac emulator backend
 
 `v0.8.0` · 2026-12-18 · Feature
 
-- Town builds from sparse calls at 100 BPM. Battle drives a low pulse at 160 BPM. Both generate original lines from per-track statistics.
-- Preset and filter choices are pending hardware verification.
+- `engine.py --backend mac` renders bass, lead and pad on separate voices offline, then plays them or writes `--wav`. See `docs/technical/mac-emulator.md`.
+- Voice files in `voices/` are shared 155-byte VCED files; three are placeholders. The FM1 still plays one voice at a time.
 
 ## Complete RAM organ voice
 

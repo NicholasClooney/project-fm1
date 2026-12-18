@@ -1,6 +1,7 @@
 """Play generative music on the FM1."""
 import argparse
 from datetime import datetime, timezone
+import importlib
 import json
 import math
 from pathlib import Path
@@ -13,9 +14,11 @@ import rtmidi
 import eve
 import organ
 import stoneage
+import voices
 
 from fm1 import pick, seconds
 
+EMULATOR = "emulator"  # module from M18 part A
 GAP = 35  # milliseconds
 FX = [(0, 1), (1, 0), (2, 32), (4, 1), (5, 2), (6, 100), (7, 96),
       (8, 1), (9, 72), (10, 50), (11, 45)]
@@ -125,6 +128,39 @@ def play(events, end, port=None, logfile=None, *, setup=()):
             send(end, message)
 
 
+# Voice file per MIDI channel (0-based) for each style, used by the mac backend.
+CHANNEL_VOICES = {
+    "space": {0: "deep-organ"},
+    "eve": {0: "deep-organ"},
+    "stoneage": {0: "bass", 1: "lead", 2: "pad"},
+}
+
+
+def parts(events, style, load=voices.load):
+    """Group note events (ms, MIDI message) into emulator parts, one per channel."""
+    by_channel = {}
+    for t, message in events:
+        kind, channel = message[0] & 0xF0, message[0] & 0x0F
+        if kind not in (0x80, 0x90):
+            continue
+        on = kind == 0x90 and message[2] > 0
+        by_channel.setdefault(channel, []).append(
+            (t / 1000, "on" if on else "off", message[1], message[2] if on else 0))
+    voice_names = CHANNEL_VOICES[style]
+    return [dict(voice=load(voice_names.get(channel, voice_names[0])), channel=channel, events=notes)
+            for channel, notes in sorted(by_channel.items())]
+
+
+def mac_render(events, end, style, emu, wav=None, load=voices.load):
+    """Render offline, then write a WAV or play it. Returns the audio."""
+    audio = emu.render(parts(events, style, load), end / 1000 + 2)
+    if wav:
+        emu.write_wav(audio, wav)
+    else:
+        emu.play(audio, 44100)
+    return audio
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--style", choices=("space", "stoneage", "eve"), default="space")
@@ -132,17 +168,22 @@ def main():
     parser.add_argument("--secs", type=seconds, default=120)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--backend", choices=("fm1", "mac"), default="fm1",
+                        help="fm1 plays over BLE, mac renders on the Mac emulator")
+    parser.add_argument("--wav", help="with --backend mac, write this WAV instead of playing")
     parser.add_argument("--eve-program", help="override the temporary organ with preset 0–127 or current RAM")
     args = parser.parse_args()
     end = round(args.secs * 1000)
     rng = random.Random(args.seed)
+    if args.wav and args.backend != "mac":
+        parser.error("--wav requires --backend mac")
     if args.scene and args.style != "stoneage":
         parser.error("--scene requires --style stoneage")
     if args.eve_program is not None and args.style != "eve":
         parser.error("--eve-program requires --style eve")
     setup = ()
     if args.style == "stoneage":
-        events = stoneage.score(end, rng, args.scene or "town")
+        events = stoneage.score(end, rng, args.scene or "town", split=args.backend == "mac")
     elif args.style == "eve":
         value = args.eve_program
         program = None
@@ -156,6 +197,10 @@ def main():
         events = eve.score(end, rng, FX, program)
     else:
         events = score(end, rng)
+    if args.backend == "mac":
+        emu = importlib.import_module(EMULATOR)
+        mac_render(events, end, args.style, emu, args.wav)
+        return
     if args.dry_run:
         play(events, end, setup=setup)
         return

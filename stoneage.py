@@ -64,13 +64,13 @@ def track_phrase(name, track, rng):
             accent = 9 if step in (0, 4) else 0
             if town:
                 bass = 34 + (tonic + root + (7 if i % 2 else 0) - 34) % 12
-                yield t, bass, 66 + accent, 0.68
+                yield t, bass, 66 + accent, 0.68, 0
                 if step not in lead:
-                    yield t, 50 + (0, 2, 4, 2, 0, 4, 2, 0)[bar % 8], 55, 0.68
+                    yield t, 50 + (0, 2, 4, 2, 0, 4, 2, 0)[bar % 8], 55, 0.68, 2
             else:
                 offset = rng.choice((0, 0, 3, 5)) if step in (3, 7) else 0
                 bass = 29 + (tonic + root + offset - 29) % 12
-                yield t, bass, scene.velocity + accent, 0.60
+                yield t, bass, scene.velocity + accent, 0.60, 0
             if step not in lead:
                 continue
             restart = previous is None or t - last >= 3
@@ -89,7 +89,7 @@ def track_phrase(name, track, rng):
                 remaining[pitch - previous] -= 1
             previous = pitch
             last = t
-            yield t, previous, (scene.velocity if town else 68) + accent, 0.68
+            yield t, previous, (scene.velocity if town else 68) + accent, 0.68, 1
 
 
 def phrase(name, profile, rng):
@@ -129,7 +129,7 @@ def phrase(name, profile, rng):
                     bass = scene.tonic
                 elif name == "field" and half:
                     bass = 33 + (root + 7 - 33) % 12
-                yield bar * 8 + step, bass, level - (accents if step % 4 else 0), bass_gate
+                yield bar * 8 + step, bass, level - (accents if step % 4 else 0), bass_gate, 0
 
             # Broken dyads sit between the bass and melody. Keep the registers disjoint.
             if name == "dungeon":
@@ -138,7 +138,7 @@ def phrase(name, profile, rng):
                 intervals = (0, 7)
             for i, interval in enumerate(intervals):
                 pitch = low - 12 + (root + interval - low) % 12
-                yield start + 1 + 2 * i, pitch, level - accents, 1.6
+                yield start + 1 + 2 * i, pitch, level - accents, 1.6, 2
 
         steps = scene.lead_steps
         for i, (step, degree) in enumerate(zip(steps, line)):
@@ -150,10 +150,11 @@ def phrase(name, profile, rng):
                 pitch = next(p for p in pitches if (p - scene.tonic) % 12 == 0)
             length = (steps + (8,))[i + 1] - step
             velocity = level + (accents if step % 4 == 0 else 0)
-            yield bar * 8 + step, pitch, velocity, length * lead_gate
+            yield bar * 8 + step, pitch, velocity, length * lead_gate, 1
 
 
-def score(end, rng, name):
+def score(end, rng, name, split=False):
+    """With split, notes go to channel 1 bass, 2 lead, 3 pad (for the Mac emulator)."""
     path = Path(__file__).parent / "profiles" / "stoneage.json"
     profile = json.loads(path.read_text())[name]
     scene = SCENES[name]
@@ -165,10 +166,11 @@ def score(end, rng, name):
     notes = list(phrase(name, profile, rng))
     offset = 0
     while 500 + offset * eighth < end:
-        for step, pitch, velocity, gate in notes:
+        for step, pitch, velocity, gate, role in notes:
+            channel = role if split else 0
             t = 500 + round((offset + step) * eighth)
             if t < end:
-                events.append((t, (0x90, pitch, velocity)))
-                events.append((min(end, t + round(gate * eighth)), (0x80, pitch, 0)))
+                events.append((t, (0x90 | channel, pitch, velocity)))
+                events.append((min(end, t + round(gate * eighth)), (0x80 | channel, pitch, 0)))
         offset += 8 * (profile["track"]["notes"]["bar_count"] if "track" in profile else 8)
     return sorted(events, key=lambda event: event[0])
