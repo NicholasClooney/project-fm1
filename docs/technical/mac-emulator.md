@@ -14,10 +14,10 @@ It renders offline, faster than real time, then plays the audio, or writes the W
 ## How it works
 
 - `engine.parts()` groups note events by MIDI channel into emulator parts. CC and program messages are dropped; the emulator only needs notes.
-- With `--backend mac`, StoneAge emits bass on channel 1, lead on channel 2 and the broken-dyad pad on channel 3. Without it, everything stays on channel 1 as before. There is no percussion part yet.
+- With `--backend mac`, StoneAge emits bass on channel 1, lead on channel 2 and the broken-dyad pad on channel 3. Without it, everything stays on channel 1 as before. The score has no drum-like material, so there is no percussion part.
 - `engine.CHANNEL_VOICES` maps each channel to a voice file in `voices/`. Space and EVE use `deep-organ` on one channel.
 - Voice files are raw 155-byte VCED dumps in address order. The same file feeds the emulator (`load_voice`) and the FM1 RAM loader. `deep-organ` is byte-identical to what `tools/fm1_organ.py` writes (tested). `bass`, `lead` and `pad` are placeholder drawbar variants. Regenerate with `python voices.py`.
-- The emulator module is `engine.EMULATOR` (`emulator`), providing `render`, `play` and `write_wav` from M18 part A.
+- The emulator module is `engine.EMULATOR` (`emu`), providing `render`, `play` and `write_wav` from M18 part A.
 
 ## What the FM1 can reproduce
 

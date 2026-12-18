@@ -18,7 +18,7 @@ import voices
 
 from fm1 import pick, seconds
 
-EMULATOR = "emulator"  # module from M18 part A
+EMULATOR = "emu"  # M18 part A renderer
 GAP = 35  # milliseconds
 FX = [(0, 1), (1, 0), (2, 32), (4, 1), (5, 2), (6, 100), (7, 96),
       (8, 1), (9, 72), (10, 50), (11, 45)]
