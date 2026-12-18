@@ -1,5 +1,12 @@
 # Changelog
 
+## Render MIDI through the emulator
+
+`v0.13.0` · 2026-12-18 · Feature
+
+- `emu.render_midi(path, voices)` and `emu.render_events(events, voices)` play a MIDI file or an event stream with one voice per channel. See `docs/technical/mac-emulator.md`.
+- Only notes are read; controllers, bend and program changes are ignored.
+
 ## Repeatable emulator renders
 
 `v0.12.1` · 2026-12-18 · Fix

@@ -125,6 +125,53 @@ def render(parts, seconds, sr=44100):
     return np.stack([mix, mix], axis=1)
 
 
+def render_events(events, voices, seconds=None, sr=44100, default=None):
+    """Render a stream of (t_seconds, channel, "on"|"off", note, velocity).
+
+    voices maps MIDI channel (0-15) to a voice (155 bytes, or a path). Channels
+    missing from voices use default, or are skipped when there is none.
+    seconds defaults to the last event plus a 2 s release tail.
+    """
+    events = list(events)
+    if seconds is None:
+        seconds = max((e[0] for e in events), default=0) + 2.0
+    by_channel = {}
+    for t, channel, kind, note, velocity in events:
+        voice = voices.get(channel, default)
+        if voice is not None:
+            by_channel.setdefault(channel, []).append((t, kind, note, velocity))
+    parts = [dict(voice=_voice(voices.get(channel, default)), channel=channel,
+                  events=items) for channel, items in sorted(by_channel.items())]
+    return render(parts, seconds, sr)
+
+
+def midi_events(path):
+    """(t_seconds, channel, "on"|"off", note, velocity) from a .mid file.
+
+    Tempo changes are honoured. Only notes are read; CC, bend and program
+    changes are ignored.
+    """
+    import mido
+    now = 0.0
+    events = []
+    for message in mido.MidiFile(str(path)):
+        now += message.time
+        if message.type == "note_on" and message.velocity > 0:
+            events.append((now, message.channel, "on", message.note, message.velocity))
+        elif message.type in ("note_on", "note_off"):
+            events.append((now, message.channel, "off", message.note, 0))
+    return events
+
+
+def render_midi(path, voices, seconds=None, sr=44100, default=None):
+    """Render a .mid file, one part per channel; see render_events."""
+    return render_events(midi_events(path), voices, seconds, sr, default)
+
+
+def _voice(value):
+    return load_voice(value)
+
+
 def write_wav(audio, path, sr=44100):
     pcm = (np.clip(audio, -1, 1) * 32767).astype("<i2")
     with wave.open(str(path), "wb") as f:

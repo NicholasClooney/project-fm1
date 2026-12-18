@@ -188,6 +188,37 @@ class EmuTests(unittest.TestCase):
                 self.assertEqual((f.getnchannels(), f.getframerate(), f.getnframes()),
                                  (2, SR, len(audio)))
 
+    def test_render_midi_and_events(self):
+        import mido
+        import tempfile
+        mid = mido.MidiFile(ticks_per_beat=480)
+        track = mido.MidiTrack()
+        mid.tracks.append(track)
+        track.append(mido.MetaMessage("set_tempo", tempo=500000))  # 120 bpm
+        track.append(mido.Message("note_on", channel=0, note=57, velocity=90, time=0))
+        track.append(mido.Message("note_on", channel=2, note=69, velocity=90, time=480))
+        track.append(mido.Message("note_on", channel=0, note=57, velocity=0, time=480))
+        track.append(mido.Message("note_off", channel=2, note=69, time=480))
+        voices = {0: sine_voice(), 2: unpack(EPIANO_PACKED)}
+        with tempfile.TemporaryDirectory() as folder:
+            mid.save(folder + "/t.mid")
+            events = emu.midi_events(folder + "/t.mid")
+            audio = emu.render_midi(folder + "/t.mid", voices)
+        self.assertEqual([(round(e[0], 3), e[1], e[2]) for e in events],
+                         [(0, 0, "on"), (0.5, 2, "on"), (1.0, 0, "off"), (1.5, 2, "off")])
+        self.assertEqual(len(audio), int(3.5 * SR))  # last event + 2 s tail
+        direct = emu.render_events(events, voices)
+        np.testing.assert_array_equal(audio, direct)
+        expected = emu.render([part(voices[0], [(0, "on", 57, 90), (1.0, "off", 57, 0)]),
+                               part(voices[2], [(0.5, "on", 69, 90), (1.5, "off", 69, 0)], 2)],
+                              3.5, SR)
+        np.testing.assert_allclose(audio, expected, atol=1e-5)
+        # A channel without a voice is skipped, or uses the default.
+        only = emu.render_events(events, {0: voices[0]}, seconds=2)
+        self.assertEqual(only.shape, (2 * SR, 2))
+        dflt = emu.render_events(events, {0: voices[0]}, seconds=2, default=voices[2])
+        self.assertGreater(np.abs(dflt - only).max(), 0.01)
+
     def test_chord_has_polyphony(self):
         events = [(0.0, "on", n, 90) for n in (48, 55, 60, 64)]
         audio = emu.render([part(sine_voice(), events)], 1.0, SR)[:, 0]
