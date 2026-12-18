@@ -3,6 +3,7 @@
 Every idea the user raises, newest first. Status is `new`, `planned`, `done` or `dropped`; the outcome links the commit or doc that carried it, or says why it was dropped.
 
 | Date | Idea | Status | Outcome |
+| 2026-12-18 | Generate original StoneAge-style town, field, battle and dungeon loops | done | [Scene engine](../technical/stoneage.md) |
 |---|---|---|---|
 | 2026-12-18 | Explore EVE favourites for organ-like sustained tones and original FM1 styles | done | [Ten profiles and harmonic checks](../research/eve-style-profile.md) |
 | 2026-12-18 | Fill gaps and reduce sudden shifts in volume and brightness | done | [Continuous pad and bounded dynamics](../../README.md#ambient-engine) |

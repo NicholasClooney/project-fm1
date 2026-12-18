@@ -1,4 +1,4 @@
-"""Play a slow D minor soundscape on the FM1."""
+"""Play generative music on the FM1."""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -9,6 +9,8 @@ import signal
 import time
 
 import rtmidi
+
+import stoneage
 
 from fm1 import pick, seconds
 
@@ -118,12 +120,20 @@ def play(events, end, port=None, logfile=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--style", choices=("space", "stoneage"), default="space")
+    parser.add_argument("--scene", choices=stoneage.SCENES)
     parser.add_argument("--secs", type=seconds, default=120)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     end = round(args.secs * 1000)
-    events = score(end, random.Random(args.seed))
+    rng = random.Random(args.seed)
+    if args.style == "stoneage":
+        events = stoneage.score(end, rng, args.scene or "town")
+    elif args.scene:
+        parser.error("--scene requires --style stoneage")
+    else:
+        events = score(end, rng)
     if args.dry_run:
         play(events, end)
         return

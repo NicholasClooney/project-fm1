@@ -1,5 +1,12 @@
 # Changelog
 
+## Four original game music scenes
+
+`v0.4.0` · 2026-12-18 · Feature
+
+- Choose town, field, battle or dungeon with `--style stoneage --scene town`. Space remains the default.
+- Each scene uses one factory sound. Hardware listening is still pending.
+
 ## StoneAge style analysis
 
 `v0.3.0` · 2026-12-18 · Feature
