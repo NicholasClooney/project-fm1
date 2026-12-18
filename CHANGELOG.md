@@ -1,5 +1,12 @@
 # Changelog
 
+## New StoneAge village and battle loops
+
+`v0.8.0` · 2026-12-18 · Feature
+
+- Town builds from sparse calls at 100 BPM. Battle drives a low pulse at 160 BPM. Both generate original lines from per-track statistics.
+- Preset and filter choices are pending hardware verification.
+
 ## Complete RAM organ voice
 
 `v0.7.1` · 2026-12-18 · Fix

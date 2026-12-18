@@ -41,7 +41,7 @@ def chord_runs(notes, tonic):
                 yield " ".join(run[-3:])
 
 
-def summarize_notes(rows):
+def summarize_notes(rows, *, complete=False):
     intervals, patterns, chords = Counter(), Counter(), Counter()
     degrees = [0] * 12
     leads, bass, durations, phrases = [], [], [], []
@@ -83,6 +83,8 @@ def summarize_notes(rows):
         patterns.update("".join(bar) for bar in bars)
 
     def repeated(counts):
+        if complete:
+            return dict(counts.most_common())
         return {k: n for k, n in counts.most_common(5) if n >= 2}
 
     return {
@@ -132,13 +134,38 @@ def summarize(rows):
     return result
 
 
+def track_profile(path, track, mix, events, model):
+    """Separate upper-register detections from the bass-heavy mixes."""
+    import soundfile as sf
+    from scipy.signal import butter, sosfilt
+    from tempfile import TemporaryDirectory
+    from basic_pitch.inference import predict
+
+    audio, sr = sf.read(path)
+    upper = sosfilt(butter(6, 240, "highpass", fs=sr, output="sos"), audio, axis=0)
+    with TemporaryDirectory() as tmp, redirect_stdout(sys.stderr):
+        file = Path(tmp) / "upper.wav"
+        sf.write(file, upper / abs(upper).max(), sr)
+        high = predict(str(file), model_or_model_path=model)[2]
+    start = track["loop_start"]
+    bpm, mode = {"town": (100, "D major"), "battle": (160, "G minor")}[track["kind"]]
+    grid = dict(mix, bpm=bpm, duration_s=mix["duration_s"] - start,
+                key_candidates_r={mode: None})
+    combined = [(s-start, e-start, p) for s, e, p, *_ in events if s >= start and p < 55]
+    combined.extend((s-start, e-start, p) for s, e, p, *_ in high if s >= start and p >= 55)
+    # Count the final complete bar despite sub-frame encoder trimming.
+    grid["duration_s"] = round(grid["duration_s"] * bpm / 240) * 240 / bpm
+    return dict(id=track["id"], loop_start=start, bpm=bpm, mode=mode,
+                notes=summarize_notes([(grid, combined)], complete=True))
+
+
 def profile(directory):
     from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
     from basic_pitch.inference import Model, predict
 
     model = Model(build_icassp_2022_model_path(FilenameSuffix.onnx))
-    # Preserve the four M11 playback references. Scene means change attack rates.
-    references = {"town": "sabgm_t0", "field": "sabgm_f0",
+
+    references = {"town": "sabgm_t1", "field": "sabgm_f0",
                   "battle": "sabgm_b0", "dungeon": "sabgm_d2"}
     result = {}
     groups = defaultdict(list)
@@ -152,6 +179,8 @@ def profile(directory):
         kind = track["kind"]
         if references.get(kind) == track["id"]:
             result[kind] = mix.copy()
+            if kind in ("town", "battle"):
+                result[kind]["track"] = track_profile(path, track, mix, events, model)
         groups[kind].append((mix, events))
     for kind, rows in groups.items():
         if kind in references and kind not in result:

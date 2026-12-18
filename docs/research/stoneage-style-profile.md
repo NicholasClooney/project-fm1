@@ -24,7 +24,11 @@ Each track has equal weight in these means ± population standard deviations. Ra
 
 ## Reading the profile
 
-The four [engine](../technical/stoneage.md) scenes retain the original top-level measurements from t0, f0, b0 and d2 respectively (town, field, battle, dungeon). Substituting mean BPM exceeded playback density targets for town and battle. All six kinds have an `aggregate` object. Numeric mix fields are means, with matching `std_min_max` entries in that order, component by component for vectors. Note statistics pool detections, so longer or denser tracks count more. No intervals or patterns cross tracks.
+The [engine](../technical/stoneage.md) uses t1, f0, b0 and d2 for town, field, battle and dungeon. Town and battle also have a separate `track` object for the loop only. The raw mix estimates (99.38 and 107.67 BPM) are retained. Onset autocorrelation peaks at 0.30/2.40 s and 0.1875/1.50 s support 100 and 160 BPM in 4/4. Town starts at 9.598277 s, battle at zero.
+
+For these two tracks, combine Basic Pitch below MIDI 55 with upper notes from a 240 Hz high-pass filter. This reduces bass masking without Demucs weights. D major and G minor are working interpretations of the detected pitches. Overtones and voice switches can exaggerate leaps. Track histograms include every observed bar and chord triple, without ordering. The advice below about keeping only repeated patterns applies to aggregates.
+
+All six kinds have an `aggregate` object. Numeric mix fields are means, with matching `std_min_max` entries in that order, component by component for vectors. Note statistics pool detections, so longer or denser tracks count more. No intervals or patterns cross tracks.
 
 | Statistic | Confidence and interpretation |
 |---|---|
@@ -46,7 +50,7 @@ Bar and chord tables keep up to five patterns seen at least twice. Empty tables 
 
 ## Reproduce
 
-Copy the [survey](game-music-survey.md) music directory including manifest.json into ignored scratch storage. Run from the repo root. The script uses the mix analyzer and Basic Pitch ONNX on CPU, with setuptools pinned for resampy. Only aggregate statistics go to stdout.
+Copy the [survey](game-music-survey.md) music directory including manifest.json into ignored scratch storage. Run from the repo root. The script uses the mix analyzer and Basic Pitch ONNX on CPU, with setuptools pinned for resampy. Only summary statistics go to stdout.
 
 ```sh
 mkdir -p scratch
