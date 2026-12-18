@@ -1,0 +1,130 @@
+"""Play a slow D minor soundscape on the FM1."""
+import argparse
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+import random
+import signal
+import time
+
+import rtmidi
+
+from fm1 import pick, seconds
+
+GAP = 35  # milliseconds
+FX = [(0, 1), (1, 0), (2, 32), (4, 1), (5, 2), (6, 100), (7, 96),
+      (8, 1), (9, 72), (10, 50), (11, 45)]
+RESET = [(0xB0, 123, 0), (0xC0, 1), (0xC0, 0),
+         (0xB1, 0, 0), (0xB1, 4, 0), (0xB1, 8, 0)]
+
+
+def score(end, rng):
+    events = [(0, (0xC0, 0))]
+    events.extend((0, (0xB1, cc, value)) for cc, value in FX)
+    # Alternate D octaves so the next drone can enter before the last fades.
+    notes = []
+    t, root = 500, 38
+    while t < end:
+        notes.append((t, root, rng.randint(42, 58), rng.randint(10000, 12000)))
+        t += rng.randint(8000, 9500)
+        root = 88 - root  # D2 / D3
+
+    # Let suspended fourths and ninths drift into minor thirds and sevenths.
+    t, previous = 2700, None
+    while t < end:
+        chord = [(57, 64, 67), (57, 60, 65), (55, 60, 64), (53, 57, 62)][t // 24000 % 4]
+        pitch = rng.choice([p for p in chord if p != previous])
+        notes.append((t, pitch, rng.randint(31, 49), rng.randint(7000, 10000)))
+        previous = pitch
+        t += rng.randint(5100, 6800)
+
+    t = rng.randint(12000, 21000)
+    while t < end:
+        notes.append((t, rng.choice([74, 76, 81, 84]), rng.randint(20, 36), rng.randint(4000, 6000)))
+        t += rng.randint(15000, 29000)
+
+    cutoff = 32
+    for t, pitch, velocity, duration in sorted(notes):
+        if end >= 4500 and end - t < 4000:
+            continue
+        cutoff = max(5, min(92, cutoff + rng.choice([-14, -8, -4, 4, 8, 14])))
+        events.append((t, (0xB1, 2, cutoff)))
+        events.append((t, (0x90, pitch, velocity)))
+        events.append((min(end, t + duration), (0x80, pitch, 0)))
+
+    for t in range(1000, end, 500):
+        mix = round(45 + 30 * math.sin(math.tau * t / 47000))
+        events.append((t, (0xB1, 11, mix)))
+    return sorted(events, key=lambda event: event[0])
+
+
+def play(events, end, port=None, logfile=None):
+    start = time.monotonic()
+    last = -GAP
+    active = set()
+
+    def elapsed():
+        return (time.monotonic() - start) * 1000
+
+    def send(t, message):
+        nonlocal last
+        t = max(t, last + GAP)
+        raw = bytes(message).hex(" ").upper()
+        if port is None:
+            print(f"{t / 1000:8.3f}s  {raw}")
+            last = t
+            return
+        time.sleep(max(0, t - elapsed()) / 1000)
+        try:
+            port.send_message(list(message))
+        finally:
+            last = elapsed()
+        event = dict(monotonic=time.monotonic(), wall=datetime.now(timezone.utc).isoformat(),
+                     direction="TX", hex=raw)
+        print(json.dumps(event), file=logfile, flush=True)
+
+    try:
+        for t, message in events:
+            if message[0] == 0x90:
+                active.add(message[1])
+            send(t, message)
+            if message[0] == 0x80:
+                active.discard(message[1])
+        if port is not None:
+            time.sleep(max(0, end - elapsed()) / 1000)
+    except KeyboardInterrupt:
+        end = elapsed()
+    finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        for pitch in sorted(active):
+            send(end, (0x80, pitch, 0))
+        for message in RESET:
+            send(end, message)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--secs", type=seconds, default=120)
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    end = round(args.secs * 1000)
+    events = score(end, random.Random(args.seed))
+    if args.dry_run:
+        play(events, end)
+        return
+
+    port = rtmidi.MidiOut()
+    index = pick(port.get_ports(), "FM-1_BLE")
+    Path("logs").mkdir(exist_ok=True)
+    with Path("logs/midi.jsonl").open("a", encoding="utf-8") as logfile:
+        port.open_port(index)
+        try:
+            play(events, end, port, logfile)
+        finally:
+            port.close_port()
+
+
+if __name__ == "__main__":
+    main()

@@ -8,7 +8,7 @@ What problem this solves and who it is for.
 
 ## Status
 
-A prototype MIDI CLI is available. The generative engine is still planned.
+The MIDI CLI and a first ambient engine are available as prototypes.
 
 ## Getting started
 
@@ -27,6 +27,16 @@ uv run fm1.py send 80 3C 00
 Use `--port` to override the `FM-1_BLE` substring, `--gap-ms` for spacing (35 ms) and `--tail` for listening after sends (0.5 s). TX and RX appear on stdout and append to `logs/midi.jsonl`. Press Ctrl-C to stop an open-ended listener.
 
 `send` takes one hex message. Check [parameter ranges and safety limits](docs/research/fm1-midi-protocol.md) first. Only use `--force` for independently verified safe SysEx. Known FM1 update and bulk messages remain blocked.
+
+## Ambient engine
+
+Preview two minutes of overlapping D drones, suspended chords and distant high notes without opening a MIDI port.
+
+```sh
+uv run engine.py --dry-run --seed 7
+```
+
+With the FM1 connected over BLE, run `uv run engine.py --secs 120 --seed 7` to play the same schedule. Omit the seed for a new piece. The filter changes before each new note while delay mix moves across held notes. Playback ends automatically or with Ctrl-C, releases notes, returns to program 0 and disables filter, reverb and delay.
 
 ## Contributing
 
