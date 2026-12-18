@@ -1,5 +1,12 @@
 # Changelog
 
+## StoneAge statistics across six scenes
+
+`v0.6.0` · 2026-12-18 · Feature
+
+- Compare all 26 mixes in profiles/stoneage.json, including spread, rhythm, pitch and harmony estimates. Existing playback settings stay unchanged.
+- Lead, bass and phrase estimates come from mixed audio and remain approximate.
+
 ## EVE ambient style
 
 `v0.5.0` · 2026-12-18 · Feature

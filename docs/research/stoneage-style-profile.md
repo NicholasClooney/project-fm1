@@ -1,51 +1,58 @@
 # StoneAge scene styles
 
-Researched 2026-12-18. Status: concluded.
+Across all 26 mixes, battle has the fastest and most consistent attacks, town is the brightest of the four playable scenes and dungeon leaves the most space. Field varies widely. The original field example overstated how much the volume usually swells.
 
-**Summary:** Town is brightest, field has the widest dynamic range, battle stays loud and dungeon leaves the most space. Start with these contrasts when writing original FM1 music.
+## Listening guide
 
-**Question:** Which broad properties can steer a future `engine.py` scene selector?
+Each track has equal weight in these means ± population standard deviations. Range is the difference between the 90th and 10th percentile RMS levels within each track. The [profile](../../profiles/stoneage.json) also gives minima and maxima.
 
-**Constraints:** Keep only [aggregate statistics](../../profiles/stoneage.json) in Git. Work from local copies of the [survey](game-music-survey.md) sources. The 22.05 kHz mixes limit brightness comparisons to below 11 kHz.
+| Manifest kind | Tracks | BPM | Attacks/s | Median centroid Hz | Range dB | Chord changes/min |
+|---|---:|---:|---:|---:|---:|---:|
+| Town | 8 | 113 ± 26 | 5.13 ± 1.48 | 2182 ± 371 | 10.3 ± 3.1 | 43 ± 9 |
+| Field | 4 | 112 ± 7 | 5.30 ± 2.87 | 1970 ± 406 | 8.4 ± 4.3 | 35 ± 9 |
+| Battle | 6 | 145 ± 17 | 5.88 ± 0.36 | 1873 ± 726 | 7.4 ± 1.7 | 46 ± 13 |
+| Dungeon | 4 | 105 ± 13 | 4.22 ± 1.00 | 1310 ± 346 | 7.9 ± 2.0 | 25 ± 9 |
+| Theme | 1 | 92 | 6.11 | 2485 | 6.6 | 39 |
+| Jingle | 3 | 131 ± 15 | 5.06 ± 1.30 | 1858 ± 175 | 23.2 ± 11.1 | 52 ± 17 |
 
-**Assumptions:** One example per scene, including its intro, is a starting point. Beat tracking can pick half or double time. Onsets include percussion and simultaneous voices can merge.
+- **Town.** Bright, high notes stand out over a bouncing low part. Try mallets and vary the pace between locations.
+- **Field.** A similar pulse supports both sparse and busy passages. Leave gaps for a reed line to swell over sustained chords.
+- **Battle.** Attacks come thick and fast even when the tone gets dark. Try short brass accents and a low, steady pulse.
+- **Dungeon.** The darker sound and slow chord movement leave room for isolated bells over a drone.
+- **Theme.** The single login track has a slow pulse with a bright, busy surface. One sample gives no evidence of consistency.
+- **Jingle.** Short bursts with sharp changes in level suggest a quick flourish and a clear stop. Silence near the ends can exaggerate dynamic range.
 
-**Findings:** Reproduce from the repo root with the four Ogg copies in `scratch/game-music/`. For EVE, supply unique labels and decoded WAV paths instead. Analyze a stem separately from a full mix.
+## Reading the profile
+
+The four [engine](../technical/stoneage.md) scenes retain the original top-level measurements from t0, f0, b0 and d2 respectively (town, field, battle, dungeon). Substituting mean BPM exceeded playback density targets for town and battle. All six kinds have an `aggregate` object. Numeric mix fields are means, with matching `std_min_max` entries in that order, component by component for vectors. Note statistics pool detections, so longer or denser tracks count more. No intervals or patterns cross tracks.
+
+| Statistic | Confidence and interpretation |
+|---|---|
+| Track count and duration | High. Group by manifest kind, include intros and play the loop once. |
+| Centroid and RMS | High for these 22.05 kHz mixes. Brightness above 11 kHz is unavailable. RMS includes quiet tails. |
+| Attacks/s | Medium. Percussion counts and simultaneous attacks merge. |
+| BPM | Medium for longer pieces, low for jingles. Half and double time are plausible. |
+| Dominant MIDI | Medium for the strongest CQT bin, often bass. Like centroid, excludes frames over 40 dB below peak RMS. |
+| Section lengths | Low. Chroma contrast uses four seconds each side. Clips under eight seconds count as one section. |
+| Key and degree counts | Low. Rank keys by appearances in track top twos, breaking ties by mean correlation over appearances. Count lead pitches 0–11 semitones above each track's winning tonic modulo 12. |
+| Chord changes, qualities and root moves | Low. Two-beat chroma templates overcall sus4 on open fifths. Average quality fractions including zeros. Rank moves by appearances in track top threes. |
+| Note durations | Medium to low. Basic Pitch can split held tones or miss quiet ones. Durations and phrases use estimated beats. |
+| Lead and bass ranges | Low. Bass uses notes below MIDI 48. Lead takes the highest new note ≥55 per sixteenth slot. These are register proxies in a full mix. |
+| Intervals and phrase lengths | Low. Count signed semitone steps within lead runs separated by at least one beat of rest. Single notes count as runs. Voice switches inflate leaps. |
+| Bar patterns | Low. Assume 4/4 from time zero at fixed BPM. Each x marks any attack in a rounded eighth slot, dots mark gaps. Only complete bars count. Phase may drift. |
+| Chord triples | Very low. In two-beat windows score major/minor triads by summed note overlap, requiring root and third. Break at ties or missing matches and collapse repeats. Roots use tonic-relative semitones, M major and m minor. |
+
+Bar and chord tables keep up to five patterns seen at least twice. Empty tables mean insufficient repetition. For example, field's 0m 7m 0m occurred seven times, while battle had only 14 candidate triples and none repeated. Use these as hints for original compositions.
+
+## Reproduce
+
+Copy the [survey](game-music-survey.md) music directory including manifest.json into ignored scratch storage. Run from the repo root. The script uses the mix analyzer and Basic Pitch ONNX on CPU, with setuptools pinned for resampy. Only aggregate statistics go to stdout.
 
 ```sh
-uv run --with librosa python -I tools/analyze_style.py \
-  town=scratch/game-music/sabgm_t0.ogg field=scratch/game-music/sabgm_f0.ogg \
-  battle=scratch/game-music/sabgm_b0.ogg dungeon=scratch/game-music/sabgm_d2.ogg \
-  > profiles/stoneage.json
+mkdir -p scratch
+cp -R ~/Source/Projects/projects-stone-age/client/assets/legacy/music scratch/
+uv run --python 3.11 --with basic-pitch --with onnxruntime --with 'numpy<2' \
+  --with 'setuptools<81' python -I tools/analyze_stoneage.py scratch/music > scratch/profile.json
 ```
 
-| Scene | BPM | Attacks/s | Median centroid Hz | RMS p90−p10 dB | Dominant MIDI p10–90 | Intro / loop s (manifest) |
-|---|---:|---:|---:|---:|---:|---:|
-| Town | 99 | 6.43 | 2030 | 8.2 | 34–46 | 2.5 / 68.6 |
-| Field | 99 | 5.23 | 1481 | 15.7 | 28–57 | 27.2 / 86.4 |
-| Battle | 108 | 5.54 | 919 | 4.4 | 31–37 | 0 / 48.0 |
-| Dungeon | 89 | 3.00 | 936 | 5.4 | 31–46 | 21.3 / 64.0 |
-
-Register tracks the strongest smoothed CQT bin (C1–B6), often bass. Centroid and register exclude frames over 40 dB below peak RMS. Section estimates summarize peaks in chroma contrast across adjacent four-second windows. The manifest gives firmer loop boundaries.
-
-For harmony, estimate tuning and use C3–B6 to reduce bass dominance. Compare average chroma with major/minor key profiles (Pearson r). Every two beats choose the strongest major, minor, diminished or suspended fourth template. Count label changes and signed root steps modulo 12 (10 means down two). Open fifths can inflate sus4, the most frequent match in all four mixes (38–58%). Including bass with fixed tuning changed several key winners. Field and battle have especially close alternatives.
-
-## Listening guides for the four scenes
-
-These are interpretations of the mix statistics. Instrument names suggest FM colours. The settings below use the same scene names.
-
-- **Town — Market chimes.** A cheerful walking pulse carries the busiest surface of the four. A bright mallet line over bouncing bass would give the closely spaced attacks clear edges, with modest changes in level.
-- **Field — Reed horizon.** The pace matches town, but fewer attacks and a much wider swell give it a wistful, open feel. Try a soft reed above shifting bass and a mid-bright string pad that grows into the foreground.
-- **Battle — Brass engine.** A brisk, insistent push comes from repeated low accents and almost constant loudness. Tight bass and clipped brass could supply the weight while keeping the top end dark.
-- **Dungeon — Lantern echoes.** A slow, wary tread leaves room between attacks. Let isolated bell tones hang above a quiet, dark drone, with little change in overall level.
-
-**Conclusion:** Use brightness, attack density and dynamics first. Treat the following as original composition settings. Pick new tonics and generate fresh phrases. Note rates count all voices together and leave room for rests.
-
-| Scene | BPM and scale | Harmony (estimated changes/min) | Notes/s and MIDI range | FM direction |
-|---|---|---|---|---|
-| Town | 100 major | 43, move by fourths or whole steps, resolve suspensions | 4–6, bass 34–46, lead 64–81 | Bright mallet, fast modulation decay |
-| Field | 98 natural minor | 36, alternate fourths and fifths with occasional minor thirds | 3–5, bass 30–52, lead 57–76 | Soft reed, swell velocity over 4 bars |
-| Battle | 108 minor pentatonic | 39, shift open fifths by 2–3 semitones | 5–6, bass 31–40, accents 52–69 | Punchy low brass, short release, narrow velocity spread |
-| Dungeon | 90 major pentatonic | 21, sustain a pedal under fourths and fifths | 2–3, bass 31–46, bells 60–72 | Low modulation depth, dark filter, long reverb |
-
-**Outcome:** [Idea recorded](../product/ideas.md). Engine integration and listening tests remain future work.
+Check the four playback references before replacing the profile and run `uv run python -m unittest`. Keep audio, stems and transcriptions out of Git.

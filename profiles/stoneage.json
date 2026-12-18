@@ -33,7 +33,254 @@
       5,
       10,
       2
-    ]
+    ],
+    "aggregate": {
+      "track_count": 8,
+      "duration_s": 79.0,
+      "bpm": 113.35,
+      "onsets_per_s": 5.13,
+      "median_centroid_hz": 2182.38,
+      "rms_dbfs_p10_p50_p90": [
+        -25.65,
+        -20.0,
+        -15.32
+      ],
+      "dominant_midi_p10_p90": [
+        35.38,
+        52.62
+      ],
+      "section_s_min_median_max": [
+        7.95,
+        12.16,
+        22.1
+      ],
+      "chord_changes_per_min": 43.08,
+      "dynamic_range_db": 10.34,
+      "std_min_max": {
+        "duration_s": [
+          13.19,
+          60.93,
+          107.14
+        ],
+        "bpm": [
+          26.37,
+          80.75,
+          172.27
+        ],
+        "onsets_per_s": [
+          1.48,
+          2.98,
+          7.37
+        ],
+        "median_centroid_hz": [
+          371.0,
+          1726,
+          2897
+        ],
+        "rms_dbfs_p10_p50_p90": [
+          [
+            3.65,
+            2.84,
+            3.02
+          ],
+          [
+            -31.0,
+            -23.42,
+            -20.36
+          ],
+          [
+            -19.92,
+            -15.26,
+            -11.7
+          ]
+        ],
+        "dominant_midi_p10_p90": [
+          [
+            2.55,
+            12.82
+          ],
+          [
+            33,
+            34
+          ],
+          [
+            41,
+            76
+          ]
+        ],
+        "section_s_min_median_max": [
+          [
+            2.02,
+            1.98,
+            8.96
+          ],
+          [
+            4.99,
+            9.49,
+            14.02
+          ],
+          [
+            10.98,
+            14.98,
+            45.06
+          ]
+        ],
+        "chord_changes_per_min": [
+          8.95,
+          26.26,
+          55.15
+        ],
+        "dynamic_range_db": [
+          3.1,
+          6.0,
+          16.92
+        ]
+      },
+      "quality_fraction": {
+        "major": 0.253,
+        "minor": 0.204,
+        "dim": 0.1,
+        "sus4": 0.443
+      },
+      "key_candidates_r": {
+        "C major": 0.646,
+        "C minor": 0.532
+      },
+      "common_root_moves_semitones_mod12": [
+        5,
+        10,
+        7
+      ],
+      "notes": {
+        "note_count": 4357,
+        "duration_beats_p10_p50_p90": [
+          0.27,
+          0.42,
+          0.97
+        ],
+        "lead_midi_p10_p50_p90": [
+          57.0,
+          67.0,
+          84.0
+        ],
+        "bass_midi_p10_p50_p90": [
+          34.0,
+          40.0,
+          46.0
+        ],
+        "lead_degree_counts_from_tonic": [
+          251,
+          6,
+          92,
+          174,
+          90,
+          135,
+          8,
+          264,
+          70,
+          64,
+          166,
+          42
+        ],
+        "lead_interval_counts_semitones": {
+          "-45": 1,
+          "-36": 3,
+          "-34": 1,
+          "-33": 3,
+          "-32": 3,
+          "-31": 3,
+          "-30": 1,
+          "-29": 9,
+          "-28": 9,
+          "-27": 8,
+          "-26": 10,
+          "-25": 1,
+          "-24": 19,
+          "-23": 3,
+          "-22": 12,
+          "-21": 7,
+          "-20": 8,
+          "-19": 31,
+          "-18": 4,
+          "-17": 20,
+          "-16": 9,
+          "-15": 17,
+          "-14": 10,
+          "-13": 3,
+          "-12": 48,
+          "-11": 5,
+          "-10": 10,
+          "-9": 18,
+          "-8": 10,
+          "-7": 21,
+          "-6": 6,
+          "-5": 43,
+          "-4": 21,
+          "-3": 31,
+          "-2": 49,
+          "-1": 31,
+          "0": 239,
+          "1": 26,
+          "2": 43,
+          "3": 35,
+          "4": 27,
+          "5": 50,
+          "6": 6,
+          "7": 38,
+          "8": 17,
+          "9": 21,
+          "10": 10,
+          "11": 7,
+          "12": 46,
+          "13": 6,
+          "14": 12,
+          "15": 15,
+          "16": 10,
+          "17": 20,
+          "18": 3,
+          "19": 25,
+          "20": 8,
+          "21": 2,
+          "22": 11,
+          "23": 2,
+          "24": 22,
+          "25": 4,
+          "26": 7,
+          "27": 15,
+          "28": 8,
+          "29": 4,
+          "30": 2,
+          "31": 6,
+          "32": 2,
+          "33": 1,
+          "36": 3,
+          "41": 1,
+          "42": 1
+        },
+        "phrase_count": 119,
+        "phrase_beats_p10_p50_p90": [
+          0.28,
+          1.9,
+          15.42
+        ],
+        "bar_count": 291,
+        "common_bar_counts": {
+          "xxxxxxxx": 99,
+          "xx.xxxxx": 12,
+          ".xxxxxxx": 10,
+          "xxxxxxx.": 9,
+          "xxx.x.xx": 9
+        },
+        "chord_triple_count": 229,
+        "common_chord_triples": {
+          "0M 7m 0M": 6,
+          "8M 5m 8M": 6,
+          "7m 2m 7m": 5,
+          "3M 0m 3M": 5,
+          "5m 8M 5m": 4
+        }
+      }
+    }
   },
   "field": {
     "duration_s": 113.62,
@@ -69,43 +316,230 @@
       7,
       3,
       5
-    ]
-  },
-  "battle": {
-    "duration_s": 47.98,
-    "bpm": 107.67,
-    "onsets_per_s": 5.54,
-    "median_centroid_hz": 919,
-    "rms_dbfs_p10_p50_p90": [
-      -13.96,
-      -11.02,
-      -9.57
     ],
-    "dominant_midi_p10_p90": [
-      31,
-      37
-    ],
-    "section_s_min_median_max": [
-      9.98,
-      12.51,
-      12.98
-    ],
-    "key_candidates_r": {
-      "D minor": 0.421,
-      "F major": 0.397
-    },
-    "chord_changes_per_min": 38.75,
-    "quality_fraction": {
-      "sus4": 0.568,
-      "major": 0.295,
-      "dim": 0.068,
-      "minor": 0.068
-    },
-    "common_root_moves_semitones_mod12": [
-      3,
-      2,
-      7
-    ]
+    "aggregate": {
+      "track_count": 4,
+      "duration_s": 79.06,
+      "bpm": 111.66,
+      "onsets_per_s": 5.3,
+      "median_centroid_hz": 1969.5,
+      "rms_dbfs_p10_p50_p90": [
+        -21.07,
+        -16.35,
+        -12.64
+      ],
+      "dominant_midi_p10_p90": [
+        42.25,
+        58.0
+      ],
+      "section_s_min_median_max": [
+        7.74,
+        12.44,
+        26.04
+      ],
+      "chord_changes_per_min": 34.79,
+      "dynamic_range_db": 8.43,
+      "std_min_max": {
+        "duration_s": [
+          20.34,
+          61.94,
+          113.62
+        ],
+        "bpm": [
+          7.39,
+          99.38,
+          117.45
+        ],
+        "onsets_per_s": [
+          2.87,
+          0.64,
+          7.79
+        ],
+        "median_centroid_hz": [
+          406.22,
+          1481,
+          2596
+        ],
+        "rms_dbfs_p10_p50_p90": [
+          [
+            3.88,
+            2.33,
+            2.74
+          ],
+          [
+            -25.43,
+            -19.53,
+            -16.86
+          ],
+          [
+            -15.31,
+            -12.95,
+            -9.76
+          ]
+        ],
+        "dominant_midi_p10_p90": [
+          [
+            13.39,
+            12.75
+          ],
+          [
+            28,
+            46
+          ],
+          [
+            64,
+            79
+          ]
+        ],
+        "section_s_min_median_max": [
+          [
+            0.43,
+            3.02,
+            9.76
+          ],
+          [
+            6.99,
+            8.79,
+            19.97
+          ],
+          [
+            7.99,
+            16.99,
+            42.93
+          ]
+        ],
+        "chord_changes_per_min": [
+          8.64,
+          22.13,
+          46.49
+        ],
+        "dynamic_range_db": [
+          4.27,
+          4.57,
+          15.67
+        ]
+      },
+      "quality_fraction": {
+        "major": 0.202,
+        "minor": 0.295,
+        "dim": 0.05,
+        "sus4": 0.454
+      },
+      "key_candidates_r": {
+        "C minor": 0.403,
+        "A minor": 0.634
+      },
+      "common_root_moves_semitones_mod12": [
+        7,
+        5,
+        3
+      ],
+      "notes": {
+        "note_count": 2651,
+        "duration_beats_p10_p50_p90": [
+          0.28,
+          0.43,
+          0.88
+        ],
+        "lead_midi_p10_p50_p90": [
+          57.0,
+          67.0,
+          81.0
+        ],
+        "bass_midi_p10_p50_p90": [
+          29.0,
+          40.0,
+          45.0
+        ],
+        "lead_degree_counts_from_tonic": [
+          263,
+          12,
+          50,
+          40,
+          55,
+          53,
+          14,
+          201,
+          12,
+          19,
+          67,
+          5
+        ],
+        "lead_interval_counts_semitones": {
+          "-34": 1,
+          "-29": 2,
+          "-28": 1,
+          "-27": 2,
+          "-24": 5,
+          "-22": 2,
+          "-21": 5,
+          "-20": 4,
+          "-19": 10,
+          "-17": 5,
+          "-16": 3,
+          "-15": 7,
+          "-14": 5,
+          "-13": 1,
+          "-12": 26,
+          "-10": 6,
+          "-9": 15,
+          "-7": 40,
+          "-6": 2,
+          "-5": 33,
+          "-4": 28,
+          "-3": 25,
+          "-2": 49,
+          "-1": 13,
+          "0": 182,
+          "1": 5,
+          "2": 31,
+          "3": 37,
+          "4": 26,
+          "5": 37,
+          "7": 35,
+          "8": 2,
+          "9": 15,
+          "10": 5,
+          "12": 22,
+          "13": 1,
+          "14": 11,
+          "15": 1,
+          "16": 3,
+          "17": 6,
+          "19": 12,
+          "20": 2,
+          "21": 2,
+          "24": 12,
+          "25": 1,
+          "27": 1,
+          "28": 1,
+          "29": 2,
+          "31": 1
+        },
+        "phrase_count": 48,
+        "phrase_beats_p10_p50_p90": [
+          0.3,
+          1.46,
+          24.56
+        ],
+        "bar_count": 143,
+        "common_bar_counts": {
+          "xxxxxxxx": 75,
+          "xxxxxxx.": 8,
+          "xxxxxx.x": 8,
+          "xx.xxxxx": 5,
+          "xxx.xx.x": 4
+        },
+        "chord_triple_count": 75,
+        "common_chord_triples": {
+          "0m 7m 0m": 7,
+          "7m 0m 7m": 5,
+          "0M 2m 0M": 3,
+          "2m 2M 2m": 2,
+          "2m 0m 2m": 2
+        }
+      }
+    }
   },
   "dungeon": {
     "duration_s": 85.34,
@@ -141,6 +575,791 @@
       7,
       5,
       3
-    ]
+    ],
+    "aggregate": {
+      "track_count": 4,
+      "duration_s": 73.91,
+      "bpm": 105.05,
+      "onsets_per_s": 4.22,
+      "median_centroid_hz": 1310.25,
+      "rms_dbfs_p10_p50_p90": [
+        -19.8,
+        -15.35,
+        -11.95
+      ],
+      "dominant_midi_p10_p90": [
+        36.25,
+        47.5
+      ],
+      "section_s_min_median_max": [
+        7.74,
+        10.98,
+        21.33
+      ],
+      "chord_changes_per_min": 24.95,
+      "dynamic_range_db": 7.85,
+      "std_min_max": {
+        "duration_s": [
+          10.1,
+          60.13,
+          85.34
+        ],
+        "bpm": [
+          13.41,
+          89.1,
+          123.05
+        ],
+        "onsets_per_s": [
+          1.0,
+          3.0,
+          5.77
+        ],
+        "median_centroid_hz": [
+          346.24,
+          936,
+          1704
+        ],
+        "rms_dbfs_p10_p50_p90": [
+          [
+            4.32,
+            3.1,
+            2.37
+          ],
+          [
+            -25.79,
+            -19.66,
+            -15.31
+          ],
+          [
+            -15.65,
+            -11.86,
+            -9.21
+          ]
+        ],
+        "dominant_midi_p10_p90": [
+          [
+            3.03,
+            2.96
+          ],
+          [
+            31,
+            44
+          ],
+          [
+            38,
+            52
+          ]
+        ],
+        "section_s_min_median_max": [
+          [
+            1.78,
+            0.71,
+            4.3
+          ],
+          [
+            4.99,
+            9.98,
+            16.71
+          ],
+          [
+            9.98,
+            11.98,
+            28.18
+          ]
+        ],
+        "chord_changes_per_min": [
+          9.19,
+          11.97,
+          35.86
+        ],
+        "dynamic_range_db": [
+          2.02,
+          5.4,
+          10.48
+        ]
+      },
+      "quality_fraction": {
+        "major": 0.363,
+        "minor": 0.166,
+        "dim": 0.111,
+        "sus4": 0.36
+      },
+      "key_candidates_r": {
+        "Bb major": 0.676,
+        "Eb major": 0.572
+      },
+      "common_root_moves_semitones_mod12": [
+        11,
+        1,
+        9
+      ],
+      "notes": {
+        "note_count": 2072,
+        "duration_beats_p10_p50_p90": [
+          0.24,
+          0.4,
+          0.78
+        ],
+        "lead_midi_p10_p50_p90": [
+          57.0,
+          63.0,
+          74.0
+        ],
+        "bass_midi_p10_p50_p90": [
+          34.0,
+          39.0,
+          46.0
+        ],
+        "lead_degree_counts_from_tonic": [
+          119,
+          25,
+          11,
+          0,
+          14,
+          72,
+          12,
+          31,
+          24,
+          33,
+          22,
+          1
+        ],
+        "lead_interval_counts_semitones": {
+          "-20": 1,
+          "-17": 2,
+          "-16": 1,
+          "-15": 3,
+          "-12": 35,
+          "-9": 3,
+          "-8": 9,
+          "-7": 8,
+          "-5": 20,
+          "-4": 7,
+          "-3": 7,
+          "-2": 4,
+          "-1": 1,
+          "0": 99,
+          "2": 3,
+          "3": 5,
+          "4": 7,
+          "5": 15,
+          "6": 3,
+          "7": 9,
+          "8": 8,
+          "9": 3,
+          "12": 35,
+          "14": 1,
+          "15": 6,
+          "17": 3,
+          "20": 1
+        },
+        "phrase_count": 65,
+        "phrase_beats_p10_p50_p90": [
+          0.33,
+          0.55,
+          6.59
+        ],
+        "bar_count": 125,
+        "common_bar_counts": {
+          "xxxxxxxx": 59,
+          "x.xxxxxx": 3,
+          ".xxxxxxx": 3,
+          "xxxxxx..": 3,
+          "xxxxxxx.": 3
+        },
+        "chord_triple_count": 26,
+        "common_chord_triples": {
+          "0m 9m 0m": 2,
+          "5M 2m 5M": 2,
+          "2m 5M 2m": 2,
+          "2m 0M 2m": 2,
+          "10M 7m 10M": 2
+        }
+      }
+    }
+  },
+  "battle": {
+    "duration_s": 47.98,
+    "bpm": 107.67,
+    "onsets_per_s": 5.54,
+    "median_centroid_hz": 919,
+    "rms_dbfs_p10_p50_p90": [
+      -13.96,
+      -11.02,
+      -9.57
+    ],
+    "dominant_midi_p10_p90": [
+      31,
+      37
+    ],
+    "section_s_min_median_max": [
+      9.98,
+      12.51,
+      12.98
+    ],
+    "key_candidates_r": {
+      "D minor": 0.421,
+      "F major": 0.397
+    },
+    "chord_changes_per_min": 38.75,
+    "quality_fraction": {
+      "sus4": 0.568,
+      "major": 0.295,
+      "dim": 0.068,
+      "minor": 0.068
+    },
+    "common_root_moves_semitones_mod12": [
+      3,
+      2,
+      7
+    ],
+    "aggregate": {
+      "track_count": 6,
+      "duration_s": 65.37,
+      "bpm": 144.79,
+      "onsets_per_s": 5.88,
+      "median_centroid_hz": 1873.33,
+      "rms_dbfs_p10_p50_p90": [
+        -19.39,
+        -15.23,
+        -12.03
+      ],
+      "dominant_midi_p10_p90": [
+        33.33,
+        43.67
+      ],
+      "section_s_min_median_max": [
+        10.01,
+        14.52,
+        22.48
+      ],
+      "chord_changes_per_min": 46.06,
+      "dynamic_range_db": 7.36,
+      "std_min_max": {
+        "duration_s": [
+          14.66,
+          47.98,
+          94.84
+        ],
+        "bpm": [
+          17.39,
+          107.67,
+          161.5
+        ],
+        "onsets_per_s": [
+          0.36,
+          5.29,
+          6.38
+        ],
+        "median_centroid_hz": [
+          726.48,
+          919,
+          2863
+        ],
+        "rms_dbfs_p10_p50_p90": [
+          [
+            3.68,
+            3.28,
+            2.33
+          ],
+          [
+            -23.06,
+            -18.85,
+            -15.38
+          ],
+          [
+            -13.96,
+            -10.63,
+            -8.89
+          ]
+        ],
+        "dominant_midi_p10_p90": [
+          [
+            5.02,
+            7.06
+          ],
+          [
+            28,
+            32
+          ],
+          [
+            44,
+            53
+          ]
+        ],
+        "section_s_min_median_max": [
+          [
+            4.32,
+            3.15,
+            5.91
+          ],
+          [
+            4.13,
+            9.98,
+            12.98
+          ],
+          [
+            16.97,
+            18.97,
+            32.95
+          ]
+        ],
+        "chord_changes_per_min": [
+          13.06,
+          25.93,
+          64.15
+        ],
+        "dynamic_range_db": [
+          1.73,
+          4.39,
+          9.36
+        ]
+      },
+      "quality_fraction": {
+        "major": 0.25,
+        "minor": 0.191,
+        "dim": 0.208,
+        "sus4": 0.352
+      },
+      "key_candidates_r": {
+        "C minor": 0.459,
+        "C major": 0.464
+      },
+      "common_root_moves_semitones_mod12": [
+        3,
+        7,
+        4
+      ],
+      "notes": {
+        "note_count": 1261,
+        "duration_beats_p10_p50_p90": [
+          0.33,
+          0.47,
+          1.0
+        ],
+        "lead_midi_p10_p50_p90": [
+          57.0,
+          66.0,
+          81.0
+        ],
+        "bass_midi_p10_p50_p90": [
+          31.0,
+          34.0,
+          45.0
+        ],
+        "lead_degree_counts_from_tonic": [
+          5,
+          1,
+          18,
+          30,
+          14,
+          22,
+          3,
+          14,
+          32,
+          31,
+          9,
+          4
+        ],
+        "lead_interval_counts_semitones": {
+          "-28": 1,
+          "-20": 2,
+          "-19": 5,
+          "-12": 1,
+          "-10": 1,
+          "-7": 6,
+          "-6": 1,
+          "-5": 5,
+          "-3": 6,
+          "-2": 1,
+          "-1": 6,
+          "0": 52,
+          "1": 2,
+          "3": 3,
+          "4": 2,
+          "5": 2,
+          "6": 1,
+          "7": 6,
+          "12": 2,
+          "14": 1,
+          "15": 1,
+          "18": 1,
+          "19": 5,
+          "20": 1,
+          "24": 1,
+          "28": 1
+        },
+        "phrase_count": 67,
+        "phrase_beats_p10_p50_p90": [
+          0.41,
+          1.13,
+          5.69
+        ],
+        "bar_count": 237,
+        "common_bar_counts": {
+          "........": 27,
+          "xxxxxxxx": 12,
+          "xxxxxxx.": 5,
+          "......x.": 5,
+          ".x......": 4
+        },
+        "chord_triple_count": 14,
+        "common_chord_triples": {}
+      }
+    }
+  },
+  "theme": {
+    "aggregate": {
+      "track_count": 1,
+      "duration_s": 29.15,
+      "bpm": 92.29,
+      "onsets_per_s": 6.11,
+      "median_centroid_hz": 2485.0,
+      "rms_dbfs_p10_p50_p90": [
+        -17.71,
+        -13.65,
+        -11.08
+      ],
+      "dominant_midi_p10_p90": [
+        33.0,
+        45.0
+      ],
+      "section_s_min_median_max": [
+        6.18,
+        10.98,
+        11.98
+      ],
+      "chord_changes_per_min": 39.09,
+      "dynamic_range_db": 6.63,
+      "std_min_max": {
+        "duration_s": [
+          0.0,
+          29.15,
+          29.15
+        ],
+        "bpm": [
+          0.0,
+          92.29,
+          92.29
+        ],
+        "onsets_per_s": [
+          0.0,
+          6.11,
+          6.11
+        ],
+        "median_centroid_hz": [
+          0.0,
+          2485,
+          2485
+        ],
+        "rms_dbfs_p10_p50_p90": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -17.71,
+            -13.65,
+            -11.08
+          ],
+          [
+            -17.71,
+            -13.65,
+            -11.08
+          ]
+        ],
+        "dominant_midi_p10_p90": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            33,
+            45
+          ],
+          [
+            33,
+            45
+          ]
+        ],
+        "section_s_min_median_max": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            6.18,
+            10.98,
+            11.98
+          ],
+          [
+            6.18,
+            10.98,
+            11.98
+          ]
+        ],
+        "chord_changes_per_min": [
+          0.0,
+          39.09,
+          39.09
+        ],
+        "dynamic_range_db": [
+          0.0,
+          6.63,
+          6.63
+        ]
+      },
+      "quality_fraction": {
+        "major": 0.217,
+        "minor": 0.261,
+        "dim": 0.0,
+        "sus4": 0.522
+      },
+      "key_candidates_r": {
+        "D minor": 0.421,
+        "C major": 0.363
+      },
+      "common_root_moves_semitones_mod12": [
+        5,
+        2,
+        10
+      ],
+      "notes": {
+        "note_count": 219,
+        "duration_beats_p10_p50_p90": [
+          0.23,
+          0.34,
+          0.69
+        ],
+        "lead_midi_p10_p50_p90": [
+          57.0,
+          62.0,
+          65.0
+        ],
+        "bass_midi_p10_p50_p90": [
+          31.0,
+          41.0,
+          45.0
+        ],
+        "lead_degree_counts_from_tonic": [
+          5,
+          2,
+          0,
+          5,
+          0,
+          0,
+          1,
+          2,
+          4,
+          0,
+          0,
+          0
+        ],
+        "lead_interval_counts_semitones": {
+          "-8": 1,
+          "-7": 3,
+          "0": 6,
+          "7": 2
+        },
+        "phrase_count": 7,
+        "phrase_beats_p10_p50_p90": [
+          0.27,
+          0.91,
+          1.94
+        ],
+        "bar_count": 11,
+        "common_bar_counts": {
+          "xxxxxxxx": 5,
+          "x.xxxxxx": 2
+        },
+        "chord_triple_count": 0,
+        "common_chord_triples": {}
+      }
+    }
+  },
+  "jingle": {
+    "aggregate": {
+      "track_count": 3,
+      "duration_s": 7.24,
+      "bpm": 130.83,
+      "onsets_per_s": 5.06,
+      "median_centroid_hz": 1857.67,
+      "rms_dbfs_p10_p50_p90": [
+        -39.38,
+        -21.59,
+        -16.17
+      ],
+      "dominant_midi_p10_p90": [
+        39.67,
+        61.33
+      ],
+      "section_s_min_median_max": [
+        7.24,
+        7.24,
+        7.24
+      ],
+      "chord_changes_per_min": 52.07,
+      "dynamic_range_db": 23.21,
+      "std_min_max": {
+        "duration_s": [
+          3.84,
+          3.93,
+          12.63
+        ],
+        "bpm": [
+          15.14,
+          117.45,
+          152.0
+        ],
+        "onsets_per_s": [
+          1.3,
+          3.29,
+          6.36
+        ],
+        "median_centroid_hz": [
+          174.73,
+          1691,
+          2099
+        ],
+        "rms_dbfs_p10_p50_p90": [
+          [
+            11.81,
+            3.06,
+            1.23
+          ],
+          [
+            -55.21,
+            -24.69,
+            -17.64
+          ],
+          [
+            -26.85,
+            -17.42,
+            -14.64
+          ]
+        ],
+        "dominant_midi_p10_p90": [
+          [
+            4.71,
+            13.57
+          ],
+          [
+            33,
+            46
+          ],
+          [
+            43,
+            79
+          ]
+        ],
+        "section_s_min_median_max": [
+          [
+            3.84,
+            3.84,
+            3.84
+          ],
+          [
+            3.93,
+            3.93,
+            3.93
+          ],
+          [
+            12.63,
+            12.63,
+            12.63
+          ]
+        ],
+        "chord_changes_per_min": [
+          17.39,
+          34.76,
+          75.86
+        ],
+        "dynamic_range_db": [
+          11.07,
+          10.62,
+          37.57
+        ]
+      },
+      "quality_fraction": {
+        "major": 0.167,
+        "minor": 0.24,
+        "dim": 0.078,
+        "sus4": 0.515
+      },
+      "key_candidates_r": {
+        "C minor": 0.439,
+        "C major": 0.324
+      },
+      "common_root_moves_semitones_mod12": [
+        11,
+        3,
+        4
+      ],
+      "notes": {
+        "note_count": 74,
+        "duration_beats_p10_p50_p90": [
+          0.32,
+          0.41,
+          0.77
+        ],
+        "lead_midi_p10_p50_p90": [
+          59.0,
+          69.0,
+          79.0
+        ],
+        "bass_midi_p10_p50_p90": [
+          33.0,
+          42.0,
+          44.0
+        ],
+        "lead_degree_counts_from_tonic": [
+          1,
+          3,
+          7,
+          0,
+          5,
+          3,
+          0,
+          7,
+          0,
+          0,
+          2,
+          3
+        ],
+        "lead_interval_counts_semitones": {
+          "-19": 1,
+          "-12": 2,
+          "-11": 1,
+          "-9": 2,
+          "-5": 2,
+          "-4": 2,
+          "-3": 2,
+          "0": 6,
+          "3": 1,
+          "4": 2,
+          "5": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1,
+          "12": 2,
+          "19": 2
+        },
+        "phrase_count": 2,
+        "phrase_beats_p10_p50_p90": [
+          6.26,
+          6.73,
+          7.2
+        ],
+        "bar_count": 10,
+        "common_bar_counts": {
+          "...x....": 5,
+          "........": 3
+        },
+        "chord_triple_count": 0,
+        "common_chord_triples": {}
+      }
+    }
   }
 }

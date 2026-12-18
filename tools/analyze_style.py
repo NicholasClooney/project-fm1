@@ -43,6 +43,8 @@ def harmony(chroma, bpm):
 def sections(chroma, duration):
     # Compare the four seconds on either side of each one-second boundary.
     blocks = lr.util.sync(chroma, np.arange(0, chroma.shape[1], round(SR / HOP)))
+    if blocks.shape[1] < 8:
+        return [round(duration, 2)] * 3
     novelty = [np.linalg.norm(blocks[:, i-4:i].mean(1) - blocks[:, i:i+4].mean(1))
                for i in range(4, blocks.shape[1] - 3)]
     peaks, _ = find_peaks(novelty, distance=8, prominence=np.std(novelty))
@@ -51,10 +53,10 @@ def sections(chroma, duration):
     return np.round(np.percentile(lengths, [0, 50, 100]), 2).tolist()
 
 
-def analyze(path):
+def analyze(path, *, allow_short=False):
     y, _ = lr.load(path, sr=SR)
     duration = len(y) / SR
-    if duration < 10 or not np.any(y):
+    if (duration < 10 and not allow_short) or not np.any(y):
         raise ValueError("Expected at least ten seconds of non-silent music")
     onset = lr.onset.onset_strength(y=y, sr=SR)
     bpm = float(np.asarray(lr.beat.beat_track(onset_envelope=onset, sr=SR)[0]).item())
@@ -64,7 +66,9 @@ def analyze(path):
     active = rms > rms.max() * 0.01
     # C1 through B6. Suppress short transients before folding into pitch classes.
     bins = median_filter(abs(lr.cqt(y, sr=SR, n_bins=72, tuning=None)), size=(1, 9))
-    pitches = 24 + bins[:, active].argmax(axis=0)
+    # CQT resampling can produce one extra frame at the tail.
+    frames = min(bins.shape[1], len(active))
+    pitches = 24 + bins[:, :frames][:, active[:frames]].argmax(axis=0)
     chroma = lr.util.normalize(bins[24:].reshape(4, 12, -1).sum(axis=0), norm=1)
     return {
         "duration_s": round(duration, 2),
