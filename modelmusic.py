@@ -93,7 +93,7 @@ def fit(notes, polyphony=POLYPHONY):
 
 
 def score(end, rng, path, split=False):
-    """Loop the model's MIDI to fill `end` ms. With split, bass, lead and pad take channels 1, 2 and 3."""
+    """Loop the model's MIDI to fill `end` ms. With split, bass (below pitch 50) and lead take channels 1 and 2."""
     notes = read_notes(Path(path).read_bytes())
     if not notes:
         raise ValueError(f"{path} has no notes")

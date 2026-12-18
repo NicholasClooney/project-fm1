@@ -1,5 +1,12 @@
 # Changelog
 
+## Play model-generated MIDI
+
+`v0.15.0` · 2026-12-18 · Feature
+
+- `engine.py --style model --midi FILE` loops a MIDI file written by a symbolic music model on the FM1, limited to three voices.
+- `tools/amt_generate.py` and `tools/check_originality.py` are prototypes; generated material and the quality write-up are still pending.
+
 ## StoneAge instrument analysis
 
 `v0.14.0` · 2026-12-18 · Feature
