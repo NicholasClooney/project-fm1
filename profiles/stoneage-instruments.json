@@ -4234,43 +4234,500 @@
      }
     }
    ]
+  },
+  "sabgm_t7": {
+   "title": "赌场",
+   "kind": "town",
+   "tempo_meter": {
+    "bpm": 200.0,
+    "beats_per_bar": 4,
+    "beat_irregularity": 0.031
+   },
+   "mood": {
+    "melodic": [
+     0.151,
+     0.0
+    ],
+    "happy": [
+     0.101,
+     0.01
+    ],
+    "background": [
+     0.084,
+     0.0
+    ],
+    "corporate": [
+     0.081,
+     0.0
+    ],
+    "documentary": [
+     0.069,
+     0.0
+    ],
+    "energetic": [
+     0.063,
+     0.0
+    ]
+   },
+   "instrumental_probability": 0.797,
+   "instruments": [
+    {
+     "label": "piano",
+     "confidence": 0.84,
+     "mean_activation": 0.716,
+     "patch_share": 0.96,
+     "stem": "other",
+     "recipe": {
+      "family": "piano",
+      "algorithm_idea": "two 2-op stacks: body 1:1, hammer 1:14 with very fast decay",
+      "carrier_modulator_ratio": "1:1 and 1:14",
+      "mod_index": "medium, drops with time; centroid is 2.2x f0, so keep index low (0.5 to 1)",
+      "envelope": "instant attack, long decay, low sustain",
+      "feedback_0_to_7": 1,
+      "measured_notes": [
+       "held notes (sustain 0.74 of peak)",
+       "register median MIDI 77.0"
+      ],
+      "source_stem": "other"
+     }
+    },
+    {
+     "label": "bass",
+     "confidence": 0.75,
+     "mean_activation": 0.528,
+     "patch_share": 0.97,
+     "stem": "bass",
+     "recipe": {
+      "family": "bass",
+      "algorithm_idea": "single 2-op stack, modulator ratio 1:1 or 1:2",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "medium, decays fast; centroid is 3.3x f0, so index about 1 to 2.5",
+      "envelope": "instant attack, short decay, medium sustain",
+      "feedback_0_to_7": 4,
+      "measured_notes": [
+       "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
+       "held notes (sustain 0.75 of peak)",
+       "register median MIDI 43.2"
+      ],
+      "source_stem": "bass"
+     }
+    },
+    {
+     "label": "drums",
+     "confidence": 0.73,
+     "mean_activation": 0.49,
+     "patch_share": 0.98,
+     "stem": "bass",
+     "recipe": {
+      "family": "drum",
+      "algorithm_idea": "noise-like: high feedback on a low carrier, pitch envelope on the carrier",
+      "carrier_modulator_ratio": "1:0.5, inharmonic",
+      "mod_index": "high; centroid is 3.3x f0, so index about 1 to 2.5",
+      "envelope": "instant attack, short decay, no sustain",
+      "feedback_0_to_7": 7,
+      "measured_notes": [
+       "held notes (sustain 0.75 of peak)",
+       "register median MIDI 43.2"
+      ],
+      "source_stem": "bass"
+     }
+    },
+    {
+     "label": "electricguitar",
+     "confidence": 0.65,
+     "mean_activation": 0.402,
+     "patch_share": 0.9,
+     "stem": "bass",
+     "recipe": {
+      "family": "plucked string, bright",
+      "algorithm_idea": "2-op stack plus a feedback operator for edge",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "medium to high; centroid is 3.3x f0, so index about 1 to 2.5",
+      "envelope": "instant attack, medium decay, medium sustain",
+      "feedback_0_to_7": 5,
+      "measured_notes": [
+       "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
+       "held notes (sustain 0.75 of peak)",
+       "register median MIDI 43.2"
+      ],
+      "source_stem": "bass"
+     }
+    },
+    {
+     "label": "guitar",
+     "confidence": 0.48,
+     "mean_activation": 0.329,
+     "patch_share": 0.64,
+     "stem": "bass",
+     "recipe": {
+      "family": "plucked string",
+      "algorithm_idea": "2-op stack, modulator decays quicker than the carrier",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "medium; centroid is 3.3x f0, so index about 1 to 2.5",
+      "envelope": "instant attack, medium decay, low sustain",
+      "feedback_0_to_7": 3,
+      "measured_notes": [
+       "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
+       "held notes (sustain 0.75 of peak)",
+       "register median MIDI 43.2"
+      ],
+      "source_stem": "bass"
+     }
+    },
+    {
+     "label": "synthesizer",
+     "confidence": 0.2,
+     "mean_activation": 0.229,
+     "patch_share": 0.17,
+     "stem": "drums",
+     "recipe": {
+      "family": "synth lead",
+      "algorithm_idea": "2-op stack (one modulator into one carrier), add a detuned second stack for width",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "medium; centroid is 31.2x f0, so index 3 or higher, or add a high 1:14 modulator",
+      "envelope": "fast attack, high sustain",
+      "feedback_0_to_7": 2,
+      "measured_notes": [
+       "measured attack 0.06 s: instant attack (analysis hop limits this to about 0.06 s)",
+       "decaying notes (sustain 0.39 of peak)",
+       "register median MIDI 46.5"
+      ],
+      "source_stem": "drums"
+     }
+    },
+    {
+     "label": "keyboard",
+     "confidence": 0.16,
+     "mean_activation": 0.221,
+     "patch_share": 0.1,
+     "stem": "bass",
+     "recipe": {
+      "family": "keys",
+      "algorithm_idea": "2-op stack plus a high 1:14 'tine' modulator",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "low to medium; centroid is 3.3x f0, so index about 1 to 2.5",
+      "envelope": "instant attack, decay to low sustain",
+      "feedback_0_to_7": 2,
+      "measured_notes": [
+       "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
+       "held notes (sustain 0.75 of peak)",
+       "register median MIDI 43.2"
+      ],
+      "source_stem": "bass"
+     }
+    }
+   ]
+  },
+  "sabgm_t8": {
+   "title": "海底洞窟",
+   "kind": "dungeon",
+   "tempo_meter": {
+    "bpm": 176.5,
+    "beats_per_bar": 3,
+    "beat_irregularity": 0.033
+   },
+   "mood": {
+    "meditative": [
+     0.163,
+     0.03
+    ],
+    "relaxing": [
+     0.16,
+     0.0
+    ],
+    "soundscape": [
+     0.119,
+     0.02
+    ],
+    "film": [
+     0.108,
+     0.0
+    ],
+    "documentary": [
+     0.08,
+     0.0
+    ],
+    "epic": [
+     0.068,
+     0.0
+    ]
+   },
+   "instrumental_probability": 0.845,
+   "instruments": [
+    {
+     "label": "drums",
+     "confidence": 0.71,
+     "mean_activation": 0.442,
+     "patch_share": 0.98,
+     "stem": "drums",
+     "recipe": {
+      "family": "drum",
+      "algorithm_idea": "noise-like: high feedback on a low carrier, pitch envelope on the carrier",
+      "carrier_modulator_ratio": "1:0.5, inharmonic",
+      "mod_index": "high",
+      "envelope": "instant attack, short decay, no sustain",
+      "feedback_0_to_7": 7,
+      "measured_notes": [
+       "held notes (sustain 0.66 of peak)"
+      ],
+      "source_stem": "drums"
+     }
+    },
+    {
+     "label": "bass",
+     "confidence": 0.61,
+     "mean_activation": 0.413,
+     "patch_share": 0.8,
+     "stem": "drums",
+     "recipe": {
+      "family": "bass",
+      "algorithm_idea": "single 2-op stack, modulator ratio 1:1 or 1:2",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "medium, decays fast",
+      "envelope": "instant attack, short decay, medium sustain",
+      "feedback_0_to_7": 4,
+      "measured_notes": [
+       "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
+       "held notes (sustain 0.66 of peak)"
+      ],
+      "source_stem": "drums"
+     }
+    },
+    {
+     "label": "synthesizer",
+     "confidence": 0.5,
+     "mean_activation": 0.354,
+     "patch_share": 0.64,
+     "stem": "other",
+     "recipe": {
+      "family": "synth lead",
+      "algorithm_idea": "2-op stack (one modulator into one carrier), add a detuned second stack for width",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "medium; centroid is 7.2x f0, so index about 1 to 2.5",
+      "envelope": "fast attack, high sustain",
+      "feedback_0_to_7": 2,
+      "measured_notes": [
+       "held notes (sustain 0.80 of peak)",
+       "register median MIDI 50.1"
+      ],
+      "source_stem": "other"
+     }
+    },
+    {
+     "label": "percussion",
+     "confidence": 0.38,
+     "mean_activation": 0.294,
+     "patch_share": 0.46,
+     "stem": "drums",
+     "recipe": {
+      "family": "percussion",
+      "algorithm_idea": "inharmonic 2-op stack, short decay",
+      "carrier_modulator_ratio": "1:2.76",
+      "mod_index": "medium to high",
+      "envelope": "instant attack, short decay, no sustain",
+      "feedback_0_to_7": 4,
+      "measured_notes": [
+       "held notes (sustain 0.66 of peak)"
+      ],
+      "source_stem": "drums"
+     }
+    },
+    {
+     "label": "electricguitar",
+     "confidence": 0.3,
+     "mean_activation": 0.283,
+     "patch_share": 0.32,
+     "stem": "drums",
+     "recipe": {
+      "family": "plucked string, bright",
+      "algorithm_idea": "2-op stack plus a feedback operator for edge",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "medium to high",
+      "envelope": "instant attack, medium decay, medium sustain",
+      "feedback_0_to_7": 5,
+      "measured_notes": [
+       "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
+       "held notes (sustain 0.66 of peak)"
+      ],
+      "source_stem": "drums"
+     }
+    },
+    {
+     "label": "guitar",
+     "confidence": 0.1,
+     "mean_activation": 0.182,
+     "patch_share": 0.02,
+     "stem": "other",
+     "recipe": {
+      "family": "plucked string",
+      "algorithm_idea": "2-op stack, modulator decays quicker than the carrier",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "medium; centroid is 7.2x f0, so index about 1 to 2.5",
+      "envelope": "instant attack, medium decay, low sustain",
+      "feedback_0_to_7": 3,
+      "measured_notes": [
+       "held notes (sustain 0.80 of peak)",
+       "register median MIDI 50.1"
+      ],
+      "source_stem": "other"
+     }
+    },
+    {
+     "label": "keyboard",
+     "confidence": 0.1,
+     "mean_activation": 0.159,
+     "patch_share": 0.05,
+     "stem": "drums",
+     "recipe": {
+      "family": "keys",
+      "algorithm_idea": "2-op stack plus a high 1:14 'tine' modulator",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "low to medium",
+      "envelope": "instant attack, decay to low sustain",
+      "feedback_0_to_7": 2,
+      "measured_notes": [
+       "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
+       "held notes (sustain 0.66 of peak)"
+      ],
+      "source_stem": "drums"
+     }
+    },
+    {
+     "label": "piano",
+     "confidence": 0.09,
+     "mean_activation": 0.179,
+     "patch_share": 0.0,
+     "stem": "bass",
+     "recipe": {
+      "family": "piano",
+      "algorithm_idea": "two 2-op stacks: body 1:1, hammer 1:14 with very fast decay",
+      "carrier_modulator_ratio": "1:1 and 1:14",
+      "mod_index": "medium, drops with time; centroid is 2.7x f0, so keep index low (0.5 to 1)",
+      "envelope": "instant attack, long decay, low sustain",
+      "feedback_0_to_7": 1,
+      "measured_notes": [
+       "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
+       "decaying notes (sustain 0.50 of peak)",
+       "register median MIDI 39.3"
+      ],
+      "source_stem": "bass"
+     }
+    }
+   ]
+  },
+  "sabgm_t9": {
+   "title": "海底原野",
+   "kind": "field",
+   "tempo_meter": {
+    "bpm": 115.4,
+    "beats_per_bar": 4,
+    "beat_irregularity": 0.233
+   },
+   "mood": {
+    "space": [
+     0.121,
+     0.0
+    ],
+    "relaxing": [
+     0.105,
+     0.05
+    ],
+    "dream": [
+     0.102,
+     0.0
+    ],
+    "melodic": [
+     0.1,
+     0.0
+    ],
+    "meditative": [
+     0.088,
+     0.09
+    ],
+    "dark": [
+     0.079,
+     0.0
+    ]
+   },
+   "instrumental_probability": 0.775,
+   "instruments": [
+    {
+     "label": "synthesizer",
+     "confidence": 0.8,
+     "mean_activation": 0.602,
+     "patch_share": 1.0,
+     "stem": "other",
+     "recipe": {
+      "family": "synth lead",
+      "algorithm_idea": "2-op stack (one modulator into one carrier), add a detuned second stack for width",
+      "carrier_modulator_ratio": "1:1",
+      "mod_index": "medium",
+      "envelope": "fast attack, high sustain",
+      "feedback_0_to_7": 2,
+      "measured_notes": [
+       "measured attack 0.46 s: slow attack",
+       "held notes (sustain 0.78 of peak)"
+      ],
+      "source_stem": "other"
+     }
+    },
+    {
+     "label": "piano",
+     "confidence": 0.11,
+     "mean_activation": 0.222,
+     "patch_share": 0.0,
+     "stem": "drums",
+     "recipe": {
+      "family": "piano",
+      "algorithm_idea": "two 2-op stacks: body 1:1, hammer 1:14 with very fast decay",
+      "carrier_modulator_ratio": "1:1 and 1:14",
+      "mod_index": "medium, drops with time",
+      "envelope": "instant attack, long decay, low sustain",
+      "feedback_0_to_7": 1,
+      "measured_notes": [
+       "held notes (sustain 0.88 of peak)"
+      ],
+      "source_stem": "drums"
+     }
+    }
+   ]
   }
  },
  "instruments": {
   "synthesizer": {
-   "tracks": 23,
-   "mean_confidence": 0.6,
+   "tracks": 26,
+   "mean_confidence": 0.59,
    "median_envelope": {
     "attack_s": 0.07,
     "decay_s": 0.093,
-    "sustain": 0.744,
-    "release_s": 0.139
+    "sustain": 0.764,
+    "release_s": 0.131
    },
    "median_timbre": {
-    "register_midi_median": 41.2,
+    "register_midi_median": 44.7,
     "odd_even_ratio": 0.64,
     "inharmonicity": 0.019,
-    "brightness_centroid_over_f0": 4.12,
+    "brightness_centroid_over_f0": 4.18,
     "noisiness_flatness": 0.0
    },
    "recipe": {
     "family": "synth lead",
     "algorithm_idea": "2-op stack (one modulator into one carrier), add a detuned second stack for width",
     "carrier_modulator_ratio": "1:1",
-    "mod_index": "medium; centroid is 4.1x f0, so index about 1 to 2.5",
+    "mod_index": "medium; centroid is 4.2x f0, so index about 1 to 2.5",
     "envelope": "fast attack, high sustain",
     "feedback_0_to_7": 2,
     "measured_notes": [
      "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
-     "held notes (sustain 0.74 of peak)",
-     "register median MIDI 41.2"
+     "held notes (sustain 0.76 of peak)",
+     "register median MIDI 44.7"
     ],
     "source_stem": "aggregate"
    }
   },
   "bass": {
-   "tracks": 23,
-   "mean_confidence": 0.53,
+   "tracks": 25,
+   "mean_confidence": 0.54,
    "median_envelope": {
     "attack_s": 0.07,
     "decay_s": 0.104,
@@ -4278,100 +4735,69 @@
     "release_s": 0.151
    },
    "median_timbre": {
-    "register_midi_median": 40.2,
-    "odd_even_ratio": 0.57,
+    "register_midi_median": 41.55,
+    "odd_even_ratio": 0.575,
     "inharmonicity": 0.004,
-    "brightness_centroid_over_f0": 3.86,
+    "brightness_centroid_over_f0": 3.795,
     "noisiness_flatness": 0.0
    },
    "recipe": {
     "family": "bass",
     "algorithm_idea": "single 2-op stack, modulator ratio 1:1 or 1:2",
     "carrier_modulator_ratio": "1:1",
-    "mod_index": "medium, decays fast; centroid is 3.9x f0, so index about 1 to 2.5",
+    "mod_index": "medium, decays fast; centroid is 3.8x f0, so index about 1 to 2.5",
     "envelope": "instant attack, short decay, medium sustain",
     "feedback_0_to_7": 4,
     "measured_notes": [
      "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
      "held notes (sustain 0.70 of peak)",
-     "register median MIDI 40.2"
+     "register median MIDI 41.55"
     ],
     "source_stem": "aggregate"
    }
   },
   "drums": {
-   "tracks": 23,
-   "mean_confidence": 0.48,
+   "tracks": 25,
+   "mean_confidence": 0.5,
    "median_envelope": {
     "attack_s": 0.07,
     "decay_s": 0.093,
-    "sustain": 0.756,
+    "sustain": 0.748,
     "release_s": 0.139
    },
    "median_timbre": {
-    "register_midi_median": 43.0,
-    "odd_even_ratio": 0.66,
+    "register_midi_median": 43.1,
+    "odd_even_ratio": 0.69,
     "inharmonicity": 0.004,
-    "brightness_centroid_over_f0": 4.58,
+    "brightness_centroid_over_f0": 4.315,
     "noisiness_flatness": 0.0
    },
    "recipe": {
     "family": "drum",
     "algorithm_idea": "noise-like: high feedback on a low carrier, pitch envelope on the carrier",
     "carrier_modulator_ratio": "1:0.5, inharmonic",
-    "mod_index": "high; centroid is 4.6x f0, so index about 1 to 2.5",
+    "mod_index": "high; centroid is 4.3x f0, so index about 1 to 2.5",
     "envelope": "instant attack, short decay, no sustain",
     "feedback_0_to_7": 7,
     "measured_notes": [
-     "held notes (sustain 0.76 of peak)",
-     "register median MIDI 43.0"
-    ],
-    "source_stem": "aggregate"
-   }
-  },
-  "electricguitar": {
-   "tracks": 22,
-   "mean_confidence": 0.31,
-   "median_envelope": {
-    "attack_s": 0.07,
-    "decay_s": 0.11,
-    "sustain": 0.74,
-    "release_s": 0.139
-   },
-   "median_timbre": {
-    "register_midi_median": 43.0,
-    "odd_even_ratio": 0.62,
-    "inharmonicity": 0.004,
-    "brightness_centroid_over_f0": 4.14,
-    "noisiness_flatness": 0.0
-   },
-   "recipe": {
-    "family": "plucked string, bright",
-    "algorithm_idea": "2-op stack plus a feedback operator for edge",
-    "carrier_modulator_ratio": "1:1",
-    "mod_index": "medium to high; centroid is 4.1x f0, so index about 1 to 2.5",
-    "envelope": "instant attack, medium decay, medium sustain",
-    "feedback_0_to_7": 5,
-    "measured_notes": [
-     "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
-     "held notes (sustain 0.74 of peak)",
-     "register median MIDI 43.0"
+     "held notes (sustain 0.75 of peak)",
+     "register median MIDI 43.1"
     ],
     "source_stem": "aggregate"
    }
   },
   "piano": {
-   "tracks": 21,
-   "mean_confidence": 0.26,
+   "tracks": 24,
+   "mean_confidence": 0.27,
    "median_envelope": {
     "attack_s": 0.07,
-    "decay_s": 0.081,
-    "sustain": 0.849,
-    "release_s": 0.093
+    "decay_s": 0.093,
+    "sustain": 0.839,
+    "release_s": 0.104
    },
    "median_timbre": {
     "register_midi_median": 74.7,
-    "odd_even_ratio": 0.91,
+    "odd_even_ratio": 0.6,
     "inharmonicity": 0.007,
     "brightness_centroid_over_f0": 3.1,
     "noisiness_flatness": 0.0
@@ -4385,23 +4811,54 @@
     "feedback_0_to_7": 1,
     "measured_notes": [
      "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
-     "held notes (sustain 0.85 of peak)",
+     "held notes (sustain 0.84 of peak)",
      "register median MIDI 74.7"
     ],
     "source_stem": "aggregate"
    }
   },
+  "electricguitar": {
+   "tracks": 24,
+   "mean_confidence": 0.33,
+   "median_envelope": {
+    "attack_s": 0.07,
+    "decay_s": 0.11,
+    "sustain": 0.736,
+    "release_s": 0.139
+   },
+   "median_timbre": {
+    "register_midi_median": 43.1,
+    "odd_even_ratio": 0.64,
+    "inharmonicity": 0.004,
+    "brightness_centroid_over_f0": 4.095,
+    "noisiness_flatness": 0.0
+   },
+   "recipe": {
+    "family": "plucked string, bright",
+    "algorithm_idea": "2-op stack plus a feedback operator for edge",
+    "carrier_modulator_ratio": "1:1",
+    "mod_index": "medium to high; centroid is 4.1x f0, so index about 1 to 2.5",
+    "envelope": "instant attack, medium decay, medium sustain",
+    "feedback_0_to_7": 5,
+    "measured_notes": [
+     "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
+     "held notes (sustain 0.74 of peak)",
+     "register median MIDI 43.1"
+    ],
+    "source_stem": "aggregate"
+   }
+  },
   "guitar": {
-   "tracks": 18,
-   "mean_confidence": 0.21,
+   "tracks": 20,
+   "mean_confidence": 0.22,
    "median_envelope": {
     "attack_s": 0.07,
     "decay_s": 0.116,
-    "sustain": 0.69,
+    "sustain": 0.712,
     "release_s": 0.151
    },
    "median_timbre": {
-    "register_midi_median": 43.0,
+    "register_midi_median": 43.15,
     "odd_even_ratio": 0.46,
     "inharmonicity": 0.006,
     "brightness_centroid_over_f0": 3.795,
@@ -4416,19 +4873,19 @@
     "feedback_0_to_7": 3,
     "measured_notes": [
      "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
-     "held notes (sustain 0.69 of peak)",
-     "register median MIDI 43.0"
+     "held notes (sustain 0.71 of peak)",
+     "register median MIDI 43.15"
     ],
     "source_stem": "aggregate"
    }
   },
   "percussion": {
-   "tracks": 15,
+   "tracks": 16,
    "mean_confidence": 0.36,
    "median_envelope": {
     "attack_s": 0.058,
     "decay_s": 0.07,
-    "sustain": 0.763,
+    "sustain": 0.74,
     "release_s": 0.093
    },
    "median_timbre": {
@@ -4446,39 +4903,39 @@
     "envelope": "instant attack, short decay, no sustain",
     "feedback_0_to_7": 4,
     "measured_notes": [
-     "held notes (sustain 0.76 of peak)",
+     "held notes (sustain 0.74 of peak)",
      "register median MIDI 44.6"
     ],
     "source_stem": "aggregate"
    }
   },
   "keyboard": {
-   "tracks": 11,
-   "mean_confidence": 0.21,
+   "tracks": 13,
+   "mean_confidence": 0.2,
    "median_envelope": {
     "attack_s": 0.07,
     "decay_s": 0.128,
-    "sustain": 0.628,
+    "sustain": 0.655,
     "release_s": 0.174
    },
    "median_timbre": {
-    "register_midi_median": 39.6,
-    "odd_even_ratio": 0.475,
+    "register_midi_median": 40.2,
+    "odd_even_ratio": 0.51,
     "inharmonicity": 0.004,
-    "brightness_centroid_over_f0": 3.765,
+    "brightness_centroid_over_f0": 3.67,
     "noisiness_flatness": 0.0
    },
    "recipe": {
     "family": "keys",
     "algorithm_idea": "2-op stack plus a high 1:14 'tine' modulator",
     "carrier_modulator_ratio": "1:1",
-    "mod_index": "low to medium; centroid is 3.8x f0, so index about 1 to 2.5",
+    "mod_index": "low to medium; centroid is 3.7x f0, so index about 1 to 2.5",
     "envelope": "instant attack, decay to low sustain",
     "feedback_0_to_7": 2,
     "measured_notes": [
      "measured attack 0.07 s: instant attack (analysis hop limits this to about 0.06 s)",
-     "held notes (sustain 0.63 of peak)",
-     "register median MIDI 39.6"
+     "held notes (sustain 0.66 of peak)",
+     "register median MIDI 40.2"
     ],
     "source_stem": "aggregate"
    }
