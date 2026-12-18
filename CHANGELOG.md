@@ -1,5 +1,12 @@
 # Changelog
 
+## Temporary FM1 drawbar organ
+
+`v0.7.0` · 2026-12-18 · Feature
+
+- Run `uv run python -m tools.fm1_organ` to hear a sustained organ chord and return to program 0.
+- Compare two registrations or isolate program 0 operators. Exact envelope timing remains unverified.
+
 ## StoneAge statistics across six scenes
 
 `v0.6.0` · 2026-12-18 · Feature
