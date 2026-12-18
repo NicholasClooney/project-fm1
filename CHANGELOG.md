@@ -1,5 +1,12 @@
 # Changelog
 
+## StoneAge style analysis
+
+`v0.3.0` · 2026-12-18 · Feature
+
+- Compare four scene types in profiles/stoneage.json or analyze local mixes with tools/analyze_style.py.
+- The engine still plays its existing ambient style.
+
 ## Fuller, steadier ambient playback
 
 `v0.2.1` · 2026-12-18 · Fix

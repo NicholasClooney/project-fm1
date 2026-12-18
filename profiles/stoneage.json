@@ -1,0 +1,146 @@
+{
+  "town": {
+    "duration_s": 71.02,
+    "bpm": 99.38,
+    "onsets_per_s": 6.43,
+    "median_centroid_hz": 2030,
+    "rms_dbfs_p10_p50_p90": [
+      -19.92,
+      -15.26,
+      -11.76
+    ],
+    "dominant_midi_p10_p90": [
+      34,
+      46
+    ],
+    "section_s_min_median_max": [
+      10.98,
+      14.98,
+      45.06
+    ],
+    "key_candidates_r": {
+      "C major": 0.68,
+      "F major": 0.578
+    },
+    "chord_changes_per_min": 43.08,
+    "quality_fraction": {
+      "sus4": 0.576,
+      "major": 0.237,
+      "minor": 0.102,
+      "dim": 0.085
+    },
+    "common_root_moves_semitones_mod12": [
+      5,
+      10,
+      2
+    ]
+  },
+  "field": {
+    "duration_s": 113.62,
+    "bpm": 99.38,
+    "onsets_per_s": 5.23,
+    "median_centroid_hz": 1481,
+    "rms_dbfs_p10_p50_p90": [
+      -25.43,
+      -16.53,
+      -9.76
+    ],
+    "dominant_midi_p10_p90": [
+      28,
+      57
+    ],
+    "section_s_min_median_max": [
+      6.99,
+      10.98,
+      42.93
+    ],
+    "key_candidates_r": {
+      "D minor": 0.332,
+      "C minor": 0.32
+    },
+    "chord_changes_per_min": 35.9,
+    "quality_fraction": {
+      "sus4": 0.379,
+      "major": 0.284,
+      "minor": 0.2,
+      "dim": 0.137
+    },
+    "common_root_moves_semitones_mod12": [
+      7,
+      3,
+      5
+    ]
+  },
+  "battle": {
+    "duration_s": 47.98,
+    "bpm": 107.67,
+    "onsets_per_s": 5.54,
+    "median_centroid_hz": 919,
+    "rms_dbfs_p10_p50_p90": [
+      -13.96,
+      -11.02,
+      -9.57
+    ],
+    "dominant_midi_p10_p90": [
+      31,
+      37
+    ],
+    "section_s_min_median_max": [
+      9.98,
+      12.51,
+      12.98
+    ],
+    "key_candidates_r": {
+      "D minor": 0.421,
+      "F major": 0.397
+    },
+    "chord_changes_per_min": 38.75,
+    "quality_fraction": {
+      "sus4": 0.568,
+      "major": 0.295,
+      "dim": 0.068,
+      "minor": 0.068
+    },
+    "common_root_moves_semitones_mod12": [
+      3,
+      2,
+      7
+    ]
+  },
+  "dungeon": {
+    "duration_s": 85.34,
+    "bpm": 89.1,
+    "onsets_per_s": 3.0,
+    "median_centroid_hz": 936,
+    "rms_dbfs_p10_p50_p90": [
+      -15.72,
+      -13.01,
+      -10.32
+    ],
+    "dominant_midi_p10_p90": [
+      31,
+      46
+    ],
+    "section_s_min_median_max": [
+      9.98,
+      10.98,
+      21.44
+    ],
+    "key_candidates_r": {
+      "Bb major": 0.676,
+      "Eb major": 0.572
+    },
+    "chord_changes_per_min": 21.09,
+    "quality_fraction": {
+      "sus4": 0.438,
+      "major": 0.375,
+      "minor": 0.156,
+      "dim": 0.031
+    },
+    "common_root_moves_semitones_mod12": [
+      7,
+      5,
+      3
+    ]
+  }
+}
