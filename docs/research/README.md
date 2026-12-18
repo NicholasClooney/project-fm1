@@ -33,3 +33,4 @@ When a constraint or assumption changes, mark the record `stale` and update the 
 - [eve-style-profile.md](eve-style-profile.md) covers ten EVE mixes, sustained harmonics in five favourites and FM1 settings.
 - [ml-music-tools.md](ml-music-tools.md): survey of ML music analysis tools on Apple Silicon (transcription, separation, beats, tagging); top 3: beat_this, essentia-tensorflow models, basic-pitch.
 - [fm1-voice-map-sources.md](fm1-voice-map-sources.md): verified FM1 edit-buffer layout from community editors (op 6 first, algorithm 134 zero-based, no op mask or checksum), whole-voice write by 155 param writes, envelope override caveat.
+- [stoneage-music-origins.md](stoneage-music-origins.md): who composed StoneAge music and in what format; no composer found online, WAV streamed via DirectSound, engine also has an MML sample-tone sequencer.
