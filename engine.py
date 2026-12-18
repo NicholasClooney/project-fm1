@@ -131,13 +131,21 @@ def play(events, end, port=None, logfile=None, *, setup=()):
 # Voice file per MIDI channel (0-based) for each style, used by the mac backend.
 CHANNEL_VOICES = {
     "space": {0: "deep-organ"},
-    "eve": {0: "deep-organ"},
+    "eve": {0: None},  # the seeded organ variant, as on the FM1
     "stoneage": {0: "bass", 1: "lead", 2: "pad"},
 }
 
 
-def parts(events, style, load=voices.load):
-    """Group note events (ms, MIDI message) into emulator parts, one per channel."""
+def eve_variant(seed):
+    """Organ variant for an EVE run. Leaves the engine's own rng untouched."""
+    return random.Random(seed).randrange(len(organ.VARIANTS))
+
+
+def parts(events, style, load=voices.load, variant=0, voice=None):
+    """Group note events (ms, MIDI message) into emulator parts, one per channel.
+
+    voice, when given, is 155 bytes used for every channel.
+    """
     by_channel = {}
     for t, message in events:
         kind, channel = message[0] & 0xF0, message[0] & 0x0F
@@ -147,13 +155,20 @@ def parts(events, style, load=voices.load):
         by_channel.setdefault(channel, []).append(
             (t / 1000, "on" if on else "off", message[1], message[2] if on else 0))
     voice_names = CHANNEL_VOICES[style]
-    return [dict(voice=load(voice_names.get(channel, voice_names[0])), channel=channel, events=notes)
+
+    def voice_for(channel):
+        if voice is not None:
+            return voice
+        name = voice_names.get(channel, voice_names[0])
+        return load(voices.ORGAN_FILES[variant] if name is None else name)
+
+    return [dict(voice=voice_for(channel), channel=channel, events=notes)
             for channel, notes in sorted(by_channel.items())]
 
 
-def mac_render(events, end, style, emu, wav=None, load=voices.load):
+def mac_render(events, end, style, emu, wav=None, load=voices.load, variant=0, voice=None):
     """Render offline, then write a WAV or play it. Returns the audio."""
-    audio = emu.render(parts(events, style, load), end / 1000 + 2)
+    audio = emu.render(parts(events, style, load, variant, voice), end / 1000 + 2)
     if wav:
         emu.write_wav(audio, wav)
     else:
@@ -171,6 +186,7 @@ def main():
     parser.add_argument("--backend", choices=("fm1", "mac"), default="fm1",
                         help="fm1 plays over BLE, mac renders on the Mac emulator")
     parser.add_argument("--wav", help="with --backend mac, write this WAV instead of playing")
+    parser.add_argument("--voice-file", help="155-byte .vced voice: sent to the FM1 RAM, or used for every mac part")
     parser.add_argument("--eve-program", help="override the temporary organ with preset 0–127 or current RAM")
     args = parser.parse_args()
     end = round(args.secs * 1000)
@@ -181,15 +197,21 @@ def main():
         parser.error("--scene requires --style stoneage")
     if args.eve_program is not None and args.style != "eve":
         parser.error("--eve-program requires --style eve")
-    setup = ()
+    voice = Path(args.voice_file).read_bytes() if args.voice_file else None
+    if voice is not None and (len(voice) != 155 or max(voice) > 127):
+        parser.error("--voice-file expects 155 seven-bit VCED bytes")
+    if voice is not None and args.eve_program is not None:
+        parser.error("--voice-file replaces the organ; drop --eve-program")
+    setup = organ.load_vced(GAP, voice) if voice is not None and args.backend == "fm1" else ()
+    variant = eve_variant(args.seed)
     if args.style == "stoneage":
         events = stoneage.score(end, rng, args.scene or "town", split=args.backend == "mac")
     elif args.style == "eve":
         value = args.eve_program
         program = None
         if value is None:
-            variant = random.Random(args.seed).randrange(len(organ.VARIANTS))  # leaves rng untouched
-            setup = organ.load(GAP, variant)
+            if voice is None:
+                setup = organ.load(GAP, variant)
         elif value != "current":
             if value not in map(str, range(128)):
                 parser.error("--eve-program expects 0–127 or current")
@@ -199,7 +221,7 @@ def main():
         events = score(end, rng)
     if args.backend == "mac":
         emu = importlib.import_module(EMULATOR)
-        mac_render(events, end, args.style, emu, args.wav)
+        mac_render(events, end, args.style, emu, args.wav, variant=variant, voice=voice)
         return
     if args.dry_run:
         play(events, end, setup=setup)

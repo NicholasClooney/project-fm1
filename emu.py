@@ -70,7 +70,7 @@ def load_voice(path_or_bytes):
 def voice_from_edits(messages):
     """Build a voice from FM1 parameter writes (F0 43 10 hi lo val F7).
 
-    Covers voices the tools define as edits, e.g. the organ in tools/fm1_organ.py,
+    Covers voices the tools define as edits, e.g. the organ in organ.py,
     which writes all 155 bytes. Unwritten bytes stay 0.
     """
     voice = bytearray(VOICE_SIZE)

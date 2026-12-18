@@ -36,7 +36,7 @@ Provenance: cloned from GitHub over HTTPS, files copied unmodified into `third_p
 - Envelope: attack to the peak, decay by 19 steps of 0.75 dB to a held plateau, release to silence after key up.
 - Velocity sensitivity changes level by over 6 dB.
 - ROM1A **E.PIANO 1** (the packed voice shipped in msfa, unpacked to VCED in the test): fundamental on C4 = 261.6 Hz, decays under a held key, damps after release, and is brighter at high velocity.
-- The M14 **DEEP ORGAN** voice, rebuilt from the `organ_edits()` parameter writes in `tools/fm1_organ.py` via `emu.voice_from_edits`: sustained partials at 0.5, 1, 2, 3 and 4 times the played pitch.
+- The M14 **DEEP ORGAN** voice, rebuilt from the `organ_edits()` parameter writes in `organ.py` via `emu.voice_from_edits`: sustained partials at 0.5, 1, 2, 3 and 4 times the played pitch.
 - Mixing: two parts equal the sum of the parts rendered alone; a four-note chord shows all four pitches.
 
 ## Limits

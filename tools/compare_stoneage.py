@@ -22,7 +22,7 @@ def compare(name, profile):
     for seed in range(64):
         bars = [["."] * 8 for _ in range(stats["bar_count"])]
         previous = None
-        for step, pitch, _, gate in stoneage.phrase(name, profile, random.Random(seed)):
+        for step, pitch, _, gate, _ in stoneage.phrase(name, profile, random.Random(seed)):
             bars[step // 8][step % 8] = "x"
             if pitch >= 55:
                 if previous is not None and step - stop < 2:

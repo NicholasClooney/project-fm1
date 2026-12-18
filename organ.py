@@ -23,7 +23,11 @@ VARIANTS = (
 
 def organ_edits(variant=0):
     """Send after PC, before FX and notes. All six operators in parallel."""
-    drawbars, feedback = VARIANTS[variant]
+    return voice_edits(*VARIANTS[variant])
+
+
+def voice_edits(drawbars, feedback, name=b"DEEP ORGAN"):
+    """All 155 parameter writes for a drawbar voice, in address order."""
     for op, (coarse, level, detune) in enumerate(drawbars):
         # Fast rates, sustain at full level until key-up. Zero scaling depths.
         values = (94, 99, 99, 80, 99, 99, 99, 0,
@@ -35,10 +39,24 @@ def organ_edits(variant=0):
         99, 99, 99, 99, 50, 50, 50, 50,  # flat pitch EG
         31, feedback, 1,                  # algorithm 32, feedback, key sync
         35, 0, 0, 0, 0, 0, 0,             # LFO with no modulation
-        24, *b"DEEP ORGAN",
+        24, *name,
     )
     for address, value in enumerate(globals_, start=126):
         yield edit(address, value)
+
+
+def vced_edits(data):
+    """All 155 parameter writes for a raw 155-byte VCED voice file."""
+    if len(data) != 155 or max(data) > 127:
+        raise ValueError("expected 155 seven-bit VCED bytes")
+    return [edit(address, value) for address, value in enumerate(data)]
+
+
+def load_vced(gap, data):
+    """Like load(), for a raw VCED voice such as voices/bass.vced."""
+    events = [(0, (0xC0, 1)), (100, (0xC0, 0))]
+    events.extend((200 + i * gap, message) for i, message in enumerate(vced_edits(data)))
+    return events
 
 
 def load(gap, variant=0):

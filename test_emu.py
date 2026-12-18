@@ -152,8 +152,8 @@ class EmuTests(unittest.TestCase):
         self.assertGreater(bright(120), bright(40) * 1.5)
 
     def test_organ_edits_voice(self):
-        from tools import fm1_organ
-        voice = emu.voice_from_edits(fm1_organ.organ_edits())
+        import organ
+        voice = emu.voice_from_edits(organ.organ_edits())
         self.assertEqual(voice[145:155], b"DEEP ORGAN")
         audio = hold(voice, note=60, seconds=2)[SR // 2:]
         spectrum = np.abs(np.fft.rfft(audio * np.hanning(len(audio))))

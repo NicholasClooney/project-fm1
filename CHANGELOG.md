@@ -1,18 +1,39 @@
 # Changelog
 
+## Voice files on both backends
+
+`v0.12.0` · 2026-12-18 · Feature
+
+- `engine.py --voice-file voices/bass.vced` sends a 155-byte voice to the FM1 RAM, or uses it for every part with `--backend mac`.
+- Mac EVE now plays the same seeded organ variant as the FM1. StoneAge split roles also work with the new track phrases.
+
 ## Offline DX7 renderer
 
-`v0.9.0` · 2026-12-18 · Feature
+`v0.11.0` · 2026-12-18 · Feature
 
 - `emu.py` renders FM1 155-byte voices to stereo float audio, several parts at once, with `emu.write_wav` and `emu.play`. The Apache-2.0 msfa core is vendored in `third_party/msfa/` and compiled on first use.
 - `test_emu.py` checks pitch, output level steps, envelope shape and the E.PIANO 1 and organ voices. No hardware recording was compared; FM1 filter, reverb and delay are not modelled. See `docs/research/mac-emulator-engines.md`.
 
 ## Mac emulator backend
 
-`v0.8.0` · 2026-12-18 · Feature
+`v0.10.0` · 2026-12-18 · Feature
 
 - `engine.py --backend mac` renders bass, lead and pad on separate voices offline, then plays them or writes `--wav`. See `docs/technical/mac-emulator.md`.
 - Voice files in `voices/` are shared 155-byte VCED files; three are placeholders. The FM1 still plays one voice at a time.
+
+## EVE plays the organ voice
+
+`v0.9.0` · 2026-12-18 · Feature
+
+- `--style eve` loads the organ voice (155 RAM writes, one second wait) before playing and restores program 1 then 0 on exit. `--eve-program current` skips the load.
+- Chords are slower and sparser, with swells from velocity and layered attacks. The seed picks one of three unheard organ variants.
+
+## New StoneAge village and battle loops
+
+`v0.8.0` · 2026-12-18 · Feature
+
+- Town builds from sparse calls at 100 BPM. Battle drives a low pulse at 160 BPM. Both generate original lines from per-track statistics.
+- Preset and filter choices are pending hardware verification.
 
 ## Complete RAM organ voice
 
