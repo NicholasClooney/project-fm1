@@ -1,5 +1,12 @@
 # Changelog
 
+## EVE ambient style
+
+`v0.5.0` · 2026-12-18 · Feature
+
+- Play slow sustained chords, swelling bass pulses and sparse bright replies with `--style eve`.
+- Use `--eve-program current` for an organ voice already loaded in RAM. Hardware audition is pending.
+
 ## Four original game music scenes
 
 `v0.4.0` · 2026-12-18 · Feature

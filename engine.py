@@ -120,18 +120,31 @@ def play(events, end, port=None, logfile=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--style", choices=("space", "stoneage"), default="space")
+    parser.add_argument("--style", choices=("space", "stoneage", "eve"), default="space")
     parser.add_argument("--scene", choices=stoneage.SCENES)
     parser.add_argument("--secs", type=seconds, default=120)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--eve-program", help="0–127 or current for a preloaded RAM voice")
     args = parser.parse_args()
     end = round(args.secs * 1000)
     rng = random.Random(args.seed)
+    if args.scene and args.style != "stoneage":
+        parser.error("--scene requires --style stoneage")
+    if args.eve_program is not None and args.style != "eve":
+        parser.error("--eve-program requires --style eve")
     if args.style == "stoneage":
         events = stoneage.score(end, rng, args.scene or "town")
-    elif args.scene:
-        parser.error("--scene requires --style stoneage")
+    elif args.style == "eve":
+        import eve
+        value = args.eve_program if args.eve_program is not None else "0"
+        if value == "current":
+            program = None
+        elif value in map(str, range(128)):
+            program = int(value)
+        else:
+            parser.error("--eve-program expects 0–127 or current")
+        events = eve.score(end, rng, FX, program)
     else:
         events = score(end, rng)
     if args.dry_run:

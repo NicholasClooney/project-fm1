@@ -10,3 +10,4 @@ Every idea the user raises, newest first. Status is `new`, `planned`, `done` or 
 | 2026-12-18 | Analyze StoneAge music for original FM1 scene styles | done | [Style profile](../research/stoneage-style-profile.md) |
 | 2026-12-18 | Generate slow space ambient music live over BLE MIDI | done | [Ambient engine v0](../../README.md#ambient-engine) |
 | 2026-12-18 | Control the FM1 and capture BLE MIDI traffic from the terminal | done | [MIDI CLI](../../README.md#getting-started) |
+| 2026-12-18 | Play original, more consonant music from the five EVE favourites | prototype | [EVE style](../technical/eve.md), pending hardware audition |
