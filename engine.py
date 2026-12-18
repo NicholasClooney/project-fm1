@@ -12,6 +12,7 @@ import time
 import rtmidi
 
 import eve
+import modelmusic
 import organ
 import stoneage
 import voices
@@ -178,7 +179,7 @@ def mac_render(events, end, style, emu, wav=None, load=voices.load, variant=0, v
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--style", choices=("space", "stoneage", "eve"), default="space")
+    parser.add_argument("--style", choices=("space", "stoneage", "eve", "model"), default="space")
     parser.add_argument("--scene", choices=stoneage.SCENES)
     parser.add_argument("--secs", type=seconds, default=120)
     parser.add_argument("--seed", type=int)
@@ -187,6 +188,7 @@ def main():
                         help="fm1 plays over BLE, mac renders on the Mac emulator")
     parser.add_argument("--wav", help="with --backend mac, write this WAV instead of playing")
     parser.add_argument("--voice-file", help="155-byte .vced voice: sent to the FM1 RAM, or used for every mac part")
+    parser.add_argument("--midi", type=Path, help="MIDI file from a symbolic music model, for --style model")
     parser.add_argument("--eve-program", help="override the temporary organ with preset 0–127 or current RAM")
     args = parser.parse_args()
     end = round(args.secs * 1000)
@@ -204,7 +206,13 @@ def main():
         parser.error("--voice-file replaces the organ; drop --eve-program")
     setup = organ.load_vced(GAP, voice) if voice is not None and args.backend == "fm1" else ()
     variant = eve_variant(args.seed)
-    if args.style == "stoneage":
+    if args.midi and args.style != "model":
+        parser.error("--midi requires --style model")
+    if args.style == "model" and not args.midi:
+        parser.error("--style model requires --midi")
+    if args.style == "model":
+        events = modelmusic.score(end, rng, args.midi, split=args.backend == "mac")
+    elif args.style == "stoneage":
         events = stoneage.score(end, rng, args.scene or "town", split=args.backend == "mac")
     elif args.style == "eve":
         value = args.eve_program
