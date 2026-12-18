@@ -1,0 +1,421 @@
+{
+  "105010694": {
+    "duration_s": 323.53,
+    "bpm": 107.67,
+    "onsets_per_s": 1.87,
+    "median_centroid_hz": 1306,
+    "rms_dbfs_p10_p50_p90": [
+      -27.13,
+      -19.94,
+      -16.79
+    ],
+    "dominant_midi_p10_p90": [
+      31,
+      72
+    ],
+    "section_s_min_median_max": [
+      7.99,
+      12.48,
+      24.96
+    ],
+    "key_candidates_r": {
+      "G major": 0.645,
+      "G minor": 0.509
+    },
+    "chord_changes_per_min": 18.54,
+    "quality_fraction": {
+      "sus4": 0.512,
+      "major": 0.443,
+      "minor": 0.031,
+      "dim": 0.014
+    },
+    "common_root_moves_semitones_mod12": [
+      7,
+      5,
+      9
+    ],
+    "rms_spread_db": 10.34,
+    "active_windows": 321,
+    "steady_fraction": 0.4891,
+    "steady_harmonic_fraction": 0.0
+  },
+  "115998951": {
+    "duration_s": 298.0,
+    "bpm": 107.67,
+    "onsets_per_s": 3.39,
+    "median_centroid_hz": 717,
+    "rms_dbfs_p10_p50_p90": [
+      -25.59,
+      -18.09,
+      -13.07
+    ],
+    "dominant_midi_p10_p90": [
+      29,
+      48
+    ],
+    "section_s_min_median_max": [
+      5.99,
+      11.98,
+      22.96
+    ],
+    "key_candidates_r": {
+      "C major": 0.62,
+      "C minor": 0.548
+    },
+    "chord_changes_per_min": 25.57,
+    "quality_fraction": {
+      "major": 0.347,
+      "sus4": 0.343,
+      "minor": 0.28,
+      "dim": 0.03
+    },
+    "common_root_moves_semitones_mod12": [
+      7,
+      5,
+      4
+    ],
+    "rms_spread_db": 12.52,
+    "active_windows": 290,
+    "steady_fraction": 0.4414,
+    "steady_harmonic_fraction": 0.031
+  },
+  "139921966": {
+    "duration_s": 300.0,
+    "bpm": 123.05,
+    "onsets_per_s": 1.58,
+    "median_centroid_hz": 1907,
+    "rms_dbfs_p10_p50_p90": [
+      -31.95,
+      -21.66,
+      -16.91
+    ],
+    "dominant_midi_p10_p90": [
+      31,
+      79
+    ],
+    "section_s_min_median_max": [
+      10.45,
+      11.98,
+      47.93
+    ],
+    "key_candidates_r": {
+      "C minor": 0.818,
+      "Eb major": 0.597
+    },
+    "chord_changes_per_min": 21.2,
+    "quality_fraction": {
+      "minor": 0.575,
+      "major": 0.318,
+      "sus4": 0.084,
+      "dim": 0.023
+    },
+    "common_root_moves_semitones_mod12": [
+      7,
+      5,
+      3
+    ],
+    "rms_spread_db": 15.04,
+    "active_windows": 298,
+    "steady_fraction": 0.4698,
+    "steady_harmonic_fraction": 0.0101
+  },
+  "162625935": {
+    "duration_s": 337.14,
+    "bpm": 107.67,
+    "onsets_per_s": 3.72,
+    "median_centroid_hz": 1119,
+    "rms_dbfs_p10_p50_p90": [
+      -27.21,
+      -19.89,
+      -15.91
+    ],
+    "dominant_midi_p10_p90": [
+      34,
+      46
+    ],
+    "section_s_min_median_max": [
+      7.99,
+      16.97,
+      39.94
+    ],
+    "key_candidates_r": {
+      "Bb minor": 0.663,
+      "Bb major": 0.6
+    },
+    "chord_changes_per_min": 28.83,
+    "quality_fraction": {
+      "sus4": 0.452,
+      "minor": 0.353,
+      "dim": 0.102,
+      "major": 0.092
+    },
+    "common_root_moves_semitones_mod12": [
+      5,
+      7,
+      2
+    ],
+    "rms_spread_db": 11.3,
+    "active_windows": 335,
+    "steady_fraction": 0.5104,
+    "steady_harmonic_fraction": 0.0776
+  },
+  "165908222": {
+    "duration_s": 336.0,
+    "bpm": 107.67,
+    "onsets_per_s": 2.15,
+    "median_centroid_hz": 577,
+    "rms_dbfs_p10_p50_p90": [
+      -31.01,
+      -18.21,
+      -14.67
+    ],
+    "dominant_midi_p10_p90": [
+      34,
+      63
+    ],
+    "section_s_min_median_max": [
+      7.99,
+      12.98,
+      51.92
+    ],
+    "key_candidates_r": {
+      "C minor": 0.664,
+      "C major": 0.572
+    },
+    "chord_changes_per_min": 27.5,
+    "quality_fraction": {
+      "minor": 0.338,
+      "sus4": 0.321,
+      "major": 0.275,
+      "dim": 0.066
+    },
+    "common_root_moves_semitones_mod12": [
+      5,
+      7,
+      2
+    ],
+    "rms_spread_db": 16.34,
+    "active_windows": 317,
+    "steady_fraction": 0.5931,
+    "steady_harmonic_fraction": 0.0315
+  },
+  "378562484": {
+    "duration_s": 344.45,
+    "bpm": 107.67,
+    "onsets_per_s": 1.3,
+    "median_centroid_hz": 897,
+    "rms_dbfs_p10_p50_p90": [
+      -25.61,
+      -17.27,
+      -14.71
+    ],
+    "dominant_midi_p10_p90": [
+      29,
+      55
+    ],
+    "section_s_min_median_max": [
+      7.99,
+      11.98,
+      14.98
+    ],
+    "key_candidates_r": {
+      "C minor": 0.749,
+      "C major": 0.684
+    },
+    "chord_changes_per_min": 27.69,
+    "quality_fraction": {
+      "sus4": 0.645,
+      "minor": 0.265,
+      "major": 0.071,
+      "dim": 0.019
+    },
+    "common_root_moves_semitones_mod12": [
+      7,
+      10,
+      8
+    ],
+    "rms_spread_db": 10.9,
+    "active_windows": 341,
+    "steady_fraction": 0.2815,
+    "steady_harmonic_fraction": 0.0
+  },
+  "472742870": {
+    "duration_s": 594.69,
+    "bpm": 117.45,
+    "onsets_per_s": 3.71,
+    "median_centroid_hz": 510,
+    "rms_dbfs_p10_p50_p90": [
+      -30.85,
+      -26.56,
+      -23.54
+    ],
+    "dominant_midi_p10_p90": [
+      24,
+      62
+    ],
+    "section_s_min_median_max": [
+      7.99,
+      12.48,
+      22.96
+    ],
+    "key_candidates_r": {
+      "B minor": 0.459,
+      "D major": 0.335
+    },
+    "chord_changes_per_min": 8.68,
+    "quality_fraction": {
+      "minor": 0.432,
+      "dim": 0.221,
+      "major": 0.184,
+      "sus4": 0.163
+    },
+    "common_root_moves_semitones_mod12": [
+      7,
+      5,
+      4
+    ],
+    "rms_spread_db": 7.31,
+    "active_windows": 590,
+    "steady_fraction": 0.8932,
+    "steady_harmonic_fraction": 0.161
+  },
+  "175577750": {
+    "duration_s": 296.01,
+    "bpm": 129.2,
+    "onsets_per_s": 5.96,
+    "median_centroid_hz": 863,
+    "rms_dbfs_p10_p50_p90": [
+      -23.41,
+      -18.51,
+      -14.98
+    ],
+    "dominant_midi_p10_p90": [
+      35,
+      49
+    ],
+    "section_s_min_median_max": [
+      6.99,
+      11.98,
+      12.98
+    ],
+    "key_candidates_r": {
+      "Gb major": 0.497,
+      "Db major": 0.415
+    },
+    "chord_changes_per_min": 24.93,
+    "quality_fraction": {
+      "major": 0.498,
+      "sus4": 0.448,
+      "minor": 0.038,
+      "dim": 0.016
+    },
+    "common_root_moves_semitones_mod12": [
+      7,
+      5,
+      10
+    ],
+    "rms_spread_db": 8.43,
+    "active_windows": 292,
+    "steady_fraction": 0.6438,
+    "steady_harmonic_fraction": 0.0719
+  },
+  "228454503": {
+    "duration_s": 340.0,
+    "bpm": 117.45,
+    "onsets_per_s": 1.24,
+    "median_centroid_hz": 1167,
+    "rms_dbfs_p10_p50_p90": [
+      -31.26,
+      -26.63,
+      -21.31
+    ],
+    "dominant_midi_p10_p90": [
+      32,
+      60
+    ],
+    "section_s_min_median_max": [
+      6.99,
+      17.97,
+      30.95
+    ],
+    "key_candidates_r": {
+      "C minor": 0.702,
+      "C major": 0.602
+    },
+    "chord_changes_per_min": 25.94,
+    "quality_fraction": {
+      "minor": 0.336,
+      "major": 0.321,
+      "sus4": 0.21,
+      "dim": 0.132
+    },
+    "common_root_moves_semitones_mod12": [
+      5,
+      7,
+      9
+    ],
+    "rms_spread_db": 9.95,
+    "active_windows": 338,
+    "steady_fraction": 0.6479,
+    "steady_harmonic_fraction": 0.0414
+  },
+  "551806948": {
+    "duration_s": 325.0,
+    "bpm": 107.67,
+    "onsets_per_s": 1.62,
+    "median_centroid_hz": 869,
+    "rms_dbfs_p10_p50_p90": [
+      -29.71,
+      -21.88,
+      -18.79
+    ],
+    "dominant_midi_p10_p90": [
+      36,
+      50
+    ],
+    "section_s_min_median_max": [
+      7.99,
+      11.98,
+      35.94
+    ],
+    "key_candidates_r": {
+      "C minor": 0.639,
+      "C major": 0.543
+    },
+    "chord_changes_per_min": 18.83,
+    "quality_fraction": {
+      "sus4": 0.589,
+      "minor": 0.209,
+      "major": 0.195,
+      "dim": 0.007
+    },
+    "common_root_moves_semitones_mod12": [
+      7,
+      5,
+      1
+    ],
+    "rms_spread_db": 10.92,
+    "active_windows": 321,
+    "steady_fraction": 0.9252,
+    "steady_harmonic_fraction": 0.1994
+  },
+  "favourites": {
+    "ids": [
+      "165908222",
+      "175577750",
+      "228454503",
+      "115998951",
+      "551806948"
+    ],
+    "median": {
+      "duration_s": 325.0,
+      "bpm": 107.67,
+      "onsets_per_s": 2.15,
+      "median_centroid_hz": 863,
+      "rms_spread_db": 10.92,
+      "chord_changes_per_min": 25.57,
+      "steady_fraction": 0.6438,
+      "steady_harmonic_fraction": 0.0414
+    }
+  }
+}

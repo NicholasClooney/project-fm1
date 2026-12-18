@@ -30,3 +30,4 @@ When a constraint or assumption changes, mark the record `stale` and update the 
 - [fm1-engine-knobs.md](fm1-engine-knobs.md): live knobs for the generative engine (filter, reverb, delay CCs work; delay real-time; `pc` resets FX; operator level writes work, feedback inaudible).
 - [game-music-survey.md](game-music-survey.md): where EVE Online (Wwise banks, vgmstream needed) and StoneAge (26 Ogg tracks) music lives, representative tracks, tooling and a style-profile pipeline.
 - [stoneage-style-profile.md](stoneage-style-profile.md): four scene profiles and suggested FM1 generation settings.
+- [eve-style-profile.md](eve-style-profile.md) covers ten EVE mixes, sustained harmonics in five favourites and FM1 settings.

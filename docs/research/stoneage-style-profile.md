@@ -30,6 +30,15 @@ Register tracks the strongest smoothed CQT bin (C1–B6), often bass. Centroid a
 
 For harmony, estimate tuning and use C3–B6 to reduce bass dominance. Compare average chroma with major/minor key profiles (Pearson r). Every two beats choose the strongest major, minor, diminished or suspended fourth template. Count label changes and signed root steps modulo 12 (10 means down two). Open fifths can inflate sus4, the most frequent match in all four mixes (38–58%). Including bass with fixed tuning changed several key winners. Field and battle have especially close alternatives.
 
+## Listening guides for the four scenes
+
+These are interpretations of the mix statistics. Instrument names suggest FM colours. The settings below use the same scene names.
+
+- **Town — Market chimes.** A cheerful walking pulse carries the busiest surface of the four. A bright mallet line over bouncing bass would give the closely spaced attacks clear edges, with modest changes in level.
+- **Field — Reed horizon.** The pace matches town, but fewer attacks and a much wider swell give it a wistful, open feel. Try a soft reed above shifting bass and a mid-bright string pad that grows into the foreground.
+- **Battle — Brass engine.** A brisk, insistent push comes from repeated low accents and almost constant loudness. Tight bass and clipped brass could supply the weight while keeping the top end dark.
+- **Dungeon — Lantern echoes.** A slow, wary tread leaves room between attacks. Let isolated bell tones hang above a quiet, dark drone, with little change in overall level.
+
 **Conclusion:** Use brightness, attack density and dynamics first. Treat the following as original composition settings. Pick new tonics and generate fresh phrases. Note rates count all voices together and leave room for rests.
 
 | Scene | BPM and scale | Harmony (estimated changes/min) | Notes/s and MIDI range | FM direction |
