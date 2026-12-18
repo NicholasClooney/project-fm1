@@ -4,7 +4,7 @@ Researched 2026-12-18. Status: concluded (desk research only, nothing installed 
 
 **Summary:** We surveyed open-source ML tools for transcription, separation, chords and beats, tagging and embeddings. Many are CUDA-first, but the useful ones run on this Mac (arm64, no NVIDIA) on CPU or MPS. Top 3 for `tools/analyze_style.py` and the M12 StoneAge analysis: beat_this, essentia-tensorflow with its Discogs-EffNet/MAEST models, and basic-pitch.
 
-**Question:** Which ML tools could deepen our game-music style analysis (EVE, StoneAge), and which run here? The user recalled "an ML project that runs on CUDA": the likeliest matches are all-in-one (allin1), Demucs, MERT, LAION-CLAP, MT3/YourMT3. All of them have a CPU fallback except MT3.
+**Question:** Which ML tools could deepen our game-music style analysis (EVE, StoneAge), and which run here? The user recalled "an ML project that runs on CUDA": the likeliest match is Polymath (confirmed by the user as the one they recalled: it wraps Demucs, basic-pitch and Crepe), then all-in-one (allin1), Demucs, MERT, LAION-CLAP, MT3/YourMT3. All of them have a CPU fallback except MT3.
 
 **Constraints:** macOS on Apple Silicon, no CUDA. No global installs (use a venv or `uv`). Our inputs are decoded game-music WAVs, mostly ambient or sustained, often not drum-driven. Current analysis uses librosa only. Local Python is 3.15.2 plus `python3.13`; most ML packages pin lower, so expect a `uv` venv on 3.10 to 3.12.
 
@@ -33,6 +33,7 @@ Mac column: MPS = PyTorch Metal, CPU = works on CPU only, TF = TensorFlow (arm64
 | **Omnizart** | Notes, drums, vocal, chords, beats | MIT | PyPI 0.6.3, 2026-05 | **Not supported on ARM macOS** (README, issue #38) | TF stack. Skip |
 | **MERT** (m-a-p) | Self-supervised music embeddings (95M, 330M); 13 x 768 per clip for clustering and similarity | CC BY-NC 4.0 | Hugging Face model, current | PyTorch via `transformers`; CPU works, MPS likely | `trust_remote_code=True` (reads repo code: review once). 24 kHz input |
 | **LAION-CLAP** | Audio-text embeddings, zero-shot tags with prompts like "ambient drone" | CC0-1.0 repo | PyPI 1.1.7, 2025-05 | CPU works. README example is CUDA only | README pins `torch==1.11+cu113`, a CUDA build; ignore and use a current torch. Numpy and transformers versions may clash. Music checkpoints are small downloads |
+| **Polymath** (samim23) | Pipeline, not a model: Demucs stems, beat-quantised loops, tempo, key (Crepe), sections (sf_segmenter), MIDI (basic-pitch), searchable sample library | MIT | 117 commits, no releases, no dates seen | Python <=3.10 per README; TF + torch, CUDA picked up automatically, CPU implied; macOS not mentioned | Old pins (TF, Crepe). basic-pitch install may need git master. MIDI fixed at 120 BPM. The user's recalled project: a likely match, but it mostly wraps tools above, so use those directly |
 | **musicnn** | Tagging (MSD tags) | ISC | PyPI 0.1.0, 2019 | TF 1.x era | Obsolete. Use the MSD-MusiCNN model inside essentia instead |
 
 ## Conclusion
@@ -43,7 +44,7 @@ Mac column: MPS = PyTorch Metal, CPU = works on CPU only, TF = TensorFlow (arm64
 2. **essentia-tensorflow with the Discogs-EffNet embeddings and style models.** One package gives style tags (519 Discogs styles, mood, instrument, voice/instrumental) and an embedding for comparing tracks and scenes. It gives the "style" signal we lack. Blockers: arm64 wheel is cp314 only, so use Python 3.14 or build from source. Models are non-commercial, code is AGPL (fine for internal analysis).
 3. **basic-pitch.** Note-level MIDI from the decoded WAVs, to measure melody range, note density and pad voicing against what the FM1 engine plays. CoreML is the default on macOS. Pin Python 3.10 per its README. Weaker on dense mixes: run on Demucs "other" stem if that matters.
 
-Runners-up: **MERT** or **LAION-CLAP** for embedding similarity between scenes if essentia's embeddings are not enough (both CPU-capable, both non-commercial or unclear licence). **Demucs** only if we want stem-wise analysis. **Not worth it here:** allin1 (natten build, pop-trained sections), Omnizart (no ARM), MT3, Onsets and Frames, Spleeter, musicnn. The CUDA project the user recalls is most likely allin1 or MT3; both are poor fits for this Mac.
+Runners-up: **MERT** or **LAION-CLAP** for embedding similarity between scenes if essentia's embeddings are not enough (both CPU-capable, both non-commercial or unclear licence). **Demucs** only if we want stem-wise analysis. **Not worth it here:** allin1 (natten build, pop-trained sections), Omnizart (no ARM), MT3, Onsets and Frames, Spleeter, musicnn. The project the user recalled is Polymath (separate stems, quantise to a beat grid, extract key, tempo and MIDI into a sample library). It targets recomposition rather than style statistics, and its pins (Python <=3.10, TF) are old, so borrow its recipe (Demucs + basic-pitch + beat tracking) rather than install it. allin1 and MT3 are also poor fits for this Mac.
 
 Unknown: real speed on CPU for each; whether `device="mps"` works for beat_this, MERT and Demucs; which Python the essentia arm64 wheels cover beyond cp314; Demucs weight licences.
 
