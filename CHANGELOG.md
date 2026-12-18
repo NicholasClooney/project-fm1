@@ -1,5 +1,12 @@
 # Changelog
 
+## Fuller, steadier ambient playback
+
+`v0.2.1` · 2026-12-18 · Fix
+
+- Keep the pad overlapping through the end and limit playback to four simultaneous notes.
+- Narrow note velocities and smooth filter changes. Listening on the FM1 is still pending.
+
 ## Ambient engine preview
 
 `v0.2.0` · 2026-12-18 · Feature

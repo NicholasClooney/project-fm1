@@ -26,32 +26,45 @@ def score(end, rng):
     notes = []
     t, root = 500, 38
     while t < end:
-        notes.append((t, root, rng.randint(42, 58), rng.randint(10000, 12000)))
+        notes.append((t, root, rng.randint(44, 49), rng.randint(10000, 12000)))
         t += rng.randint(8000, 9500)
         root = 88 - root  # D2 / D3
 
     # Let suspended fourths and ninths drift into minor thirds and sevenths.
-    t, previous = 2700, None
+    t, previous = 500, None
     while t < end:
         chord = [(57, 64, 67), (57, 60, 65), (55, 60, 64), (53, 57, 62)][t // 24000 % 4]
         pitch = rng.choice([p for p in chord if p != previous])
-        notes.append((t, pitch, rng.randint(31, 49), rng.randint(7000, 10000)))
+        notes.append((t, pitch, rng.randint(39, 44), rng.randint(8000, 9200)))
         previous = pitch
-        t += rng.randint(5100, 6800)
+        t += rng.randint(4800, 5700)
 
     t = rng.randint(12000, 21000)
     while t < end:
-        notes.append((t, rng.choice([74, 76, 81, 84]), rng.randint(20, 36), rng.randint(4000, 6000)))
+        notes.append((t, rng.choice([74, 76, 81, 84]), rng.randint(35, 39), rng.randint(4000, 6000)))
         t += rng.randint(15000, 29000)
 
+    # Each sustained layer overlaps at most two notes. Release the optional
+    # high voice first if a fourth sustained note needs its slot.
+    active = {}
     cutoff = 32
     for t, pitch, velocity, duration in sorted(notes):
-        if end >= 4500 and end - t < 4000:
+        if pitch >= 74 and end - t < 4000:
             continue
-        cutoff = max(5, min(92, cutoff + rng.choice([-14, -8, -4, 4, 8, 14])))
+        for key, off in list(active.items()):
+            if off <= t:
+                events.append((active.pop(key), (0x80, key, 0)))
+        if len(active) == 4:
+            if pitch >= 74:
+                continue
+            high = max(active)
+            del active[high]
+            events.append((t, (0x80, high, 0)))
+        cutoff = max(26, min(46, cutoff + rng.choice([-2, -1, 1, 2])))
         events.append((t, (0xB1, 2, cutoff)))
         events.append((t, (0x90, pitch, velocity)))
-        events.append((min(end, t + duration), (0x80, pitch, 0)))
+        active[pitch] = min(end, t + duration)
+    events.extend((off, (0x80, pitch, 0)) for pitch, off in active.items())
 
     for t in range(1000, end, 500):
         mix = round(45 + 30 * math.sin(math.tau * t / 47000))

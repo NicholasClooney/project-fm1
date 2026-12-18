@@ -30,13 +30,13 @@ Use `--port` to override the `FM-1_BLE` substring, `--gap-ms` for spacing (35 ms
 
 ## Ambient engine
 
-Preview two minutes of overlapping D drones, suspended chords and distant high notes without opening a MIDI port.
+Preview two minutes of overlapping D drones, a continuous pad of suspended chord tones and occasional high notes without opening a MIDI port.
 
 ```sh
 uv run engine.py --dry-run --seed 7
 ```
 
-With the FM1 connected over BLE, run `uv run engine.py --secs 120 --seed 7` to play the same schedule. Omit the seed for a new piece. The filter changes before each new note while delay mix moves across held notes. Playback ends automatically or with Ctrl-C, releases notes, returns to program 0 and disables filter, reverb and delay.
+With the FM1 connected over BLE, run `uv run engine.py --secs 120 --seed 7` to play the same schedule. Omit the seed for a new piece. The engine limits playback to four simultaneous notes with a narrower velocity range. Filter cutoff moves in small steps between 26 and 46 while delay mix moves across held notes. Playback ends automatically or with Ctrl-C, releases notes, returns to program 0 and disables filter, reverb and delay.
 
 ## Contributing
 
