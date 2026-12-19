@@ -70,10 +70,10 @@ uv pip install -p ../fm1-venvs/ess313 essentia-tensorflow==2.1b6.dev1389 librosa
 
 Models into `scratch/models/`: `discogs-effnet-bs64-1.pb` and the `mtg_jamendo_instrument`, `mtg_jamendo_moodtheme` and `voice_instrumental` heads (`-discogs-effnet-1.pb` plus `.json`).
 
-Run from the main checkout root (shared `scratch/`):
+Run from experiments/stone-age-fm (the shared data is still in the root `scratch/`, so use `../../scratch/...`):
 
 1. Decode the oggs to `scratch/stoneage/*.wav` (ffmpeg, 44.1 kHz stereo).
-2. Stems: `../fm1-venvs/torch312/bin/python -I -m demucs -n htdemucs -d cpu --out scratch/stems_raw scratch/stoneage/T.wav`, then move to `scratch/stems/T/`. About 0.5x real time on CPU when idle, 2 min per track under load.
+2. Stems: `../fm1-venvs/torch312/bin/python -I -m demucs -n htdemucs -d cpu --out ../../scratch/stems_raw ../../scratch/stoneage/T.wav`, then move to `../../scratch/stems/T/`. About 0.5x real time on CPU when idle, 2 min per track under load.
 3. Beats: `tools/beats_beat_this.py` (torch venv). Light, seconds per track.
 4. Instruments: `tools/analyze_instruments.py T` (essentia venv), about one minute per track.
 5. `python3 tools/build_instrument_profile.py` writes the profile and this doc.

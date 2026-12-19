@@ -51,3 +51,4 @@ When a constraint or assumption changes, mark the record `stale` and update the 
 - [m23-1-source-analysis.md](m23-1-source-analysis.md): what the first 9 s of `sabgm_t0` contain: a fixed PCM-like percussive hit at constant speed plus a separate 62/86 Hz bass tone, clean-hit files, cross-track search.
 - [m23-1-g-vs-latest.md](m23-1-g-vs-latest.md): M23-1 audit of why G beat the "latest" Marinas render: latest is a class-preset ensemble, 3.9 LU quieter with a different mix chain; the score weights noise bands about 15x more than bass, drums and pluck.
 - [m23-1-synth-models.md](m23-1-synth-models.md): five parametric models (modal, additive, FM, noise plus resonators, hybrid) fitted to the first hit of `sabgm_t0`, four versions each; multi-metric scores, held for blind listening.
+- [m24-layered-hit.md](m24-layered-hit.md): M24 known issues after pausing: the sub layer's hard step, unapplied review fixes, no blind verdict.

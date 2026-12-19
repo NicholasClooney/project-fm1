@@ -1,8 +1,8 @@
 """Unattended overnight driver: excerpts -> autoscore -> optimisation rounds -> held-out -> clustering ->
 renders -> blind A/B -> LISTEN.md. Everything checkpoints under --out; rerunning resumes.
 
-    python -m tools.marinas.night run --out scratch/marinas-lab/night --until 07:30
-    python -m tools.marinas.night status --out scratch/marinas-lab/night
+    python -m tools.marinas.night run --out ../../scratch/marinas-lab/night --until 07:30
+    python -m tools.marinas.night status --out ../../scratch/marinas-lab/night
     tools/marinas/night.sh <same args>      # restart-on-crash wrapper (launch with nohup caffeinate)
 
 Per-job and per-step failures are logged and skipped, never fatal. Scores are multi-dimensional.

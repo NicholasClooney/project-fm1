@@ -1,7 +1,7 @@
 """Render a composed multi-part MIDI as a full piece with the current best Marinas-lab presets.
 
-    nice -n 19 scratch/marinas-lab/venv/bin/python -m tools.marinas.ensemble IN.mid OUT.wav \
-        [--library scratch/marinas-lab/now/work/library.json] [--lead lead-voice-c2] [--seconds 85]
+    nice -n 19 ../../scratch/marinas-lab/venv/bin/python -m tools.marinas.ensemble IN.mid OUT.wav \
+        [--library ../../scratch/marinas-lab/now/work/library.json] [--lead lead-voice-c2] [--seconds 85]
 
 Parts (from the M21 composer's track names) map to presets: lead -> lead-voice, accompaniment -> other-sustain
 (long notes) and other-pluck (short notes), bass -> bass-sub + bass-synth, percussion -> drums-tonal (kick, snare

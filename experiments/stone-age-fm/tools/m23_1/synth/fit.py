@@ -1,6 +1,6 @@
 """Fit one model version to the reference hit with differential evolution.
 
-    scratch/marinas-lab/venv/bin/python -m tools.m23_1.synth.fit MODEL VERSION [--iters N]
+    ../../scratch/marinas-lab/venv/bin/python -m tools.m23_1.synth.fit MODEL VERSION [--iters N]
 
 Writes tools/m23_1/synth/params/MODEL-VERSION.json (parameters only, no audio). Versions differ in
 loss weighting and noise seed, so they sound different on purpose; see VERSIONS.

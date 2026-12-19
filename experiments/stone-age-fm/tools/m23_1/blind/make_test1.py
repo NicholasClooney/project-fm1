@@ -1,8 +1,8 @@
 """Build blind test 1 (original vs G vs latest, pre-flute opening) under scratch/m23-1-out/blind-1/.
 
-    scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_test1 [--out DIR]
+    ../../scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_test1 [--out DIR]
 
-Run from the repo root or a worktree (inputs are found in the main checkout).
+Run from experiments/stone-age-fm (inputs are found in the main checkout).
 Steps: cut every file at the flute entry, time-align G and latest to the original (onset-envelope
 cross-correlation, whole-sample shift), put all three at one K-weighted loudness, write the manifest.
 Candidates: G (marinas-G.wav, one tanh soft clip over the mix) and latest through the same single soft

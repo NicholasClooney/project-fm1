@@ -1,4 +1,4 @@
-"""Run uv run --no-project --with numpy python tools/rank_ambient.py scratch/eve
+"""Run uv run --no-project --with numpy python tools/rank_ambient.py ../../scratch/eve
 after decoding each WEM with vgmstream-cli -i -o FILE.wav FILE.wem.
 Lower ranks suggest ambient listening candidates, pending review by ear.
 """

@@ -1,6 +1,6 @@
 """Build blind test 2 (original first hit vs G first hit vs 3 synth renders) under scratch/m23-1-out/blind-2/.
 
-    scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_test2 [--out DIR]
+    ../../scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_test2 [--out DIR]
 
 D's synth renders are single first hits (0.13 s) at 22.05 kHz plus 0.5 s of silence for looping, while G is a
 9.7 s opening at 44.1 kHz. So the anchor is G's own first hit: G is aligned to the original by onset-envelope

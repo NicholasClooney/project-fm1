@@ -1,3 +1,7 @@
+# M24 layered hit: known issues
+
+M24 (layered percussion hit, see [the plan](m24-layered-hit-plan.md)) was paused after blind round 4. This lists the open problems and what was left unapplied.
+
 
 ## Known issues
 

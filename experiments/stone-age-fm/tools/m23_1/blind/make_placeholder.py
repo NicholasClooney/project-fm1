@@ -1,6 +1,6 @@
 """Write placeholder blind-listening audio and manifest from a wav (default: the G baseline).
 
-    scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_placeholder [--src WAV] [--out DIR]
+    ../../scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_placeholder [--src WAV] [--out DIR]
 
 Four candidates are variations of one segment (brighter, duller, detuned, quieter), so the page can be
 exercised end to end. Loudness gains are computed by loudness.py and written to the manifest. The

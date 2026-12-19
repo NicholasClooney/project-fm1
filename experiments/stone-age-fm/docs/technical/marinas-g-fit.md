@@ -27,7 +27,7 @@ Seed 98. Fit on bars 0-1 only. Held-out: bar 2 (F's test bar) and bars 3-7 (flut
 | wood resonance | 0.286 | 0.490 | 0.545 | 2.1 | 8 | 401 | 110 |
 | **all groups (G_all)** | 0.286 | 0.481 | 0.527 | 2.2 | 8 | 401 | 107 |
 
-Other score dims (b3-7) barely move: onset 0.20-0.21, decay_env 3.3-3.4, multiscale_spec 4.9-5.05; full dicts in `scratch/marinas-lab/g/summary.json`. Run: `python -m tools.marinas.g_run --ref ... --f-wav ... --out scratch/marinas-lab/g` (resumable; evaluations in `evals.jsonl`).
+Other score dims (b3-7) barely move: onset 0.20-0.21, decay_env 3.3-3.4, multiscale_spec 4.9-5.05; full dicts in `../../scratch/marinas-lab/g/summary.json`. Run: `python -m tools.marinas.g_run --ref ... --f-wav ... --out ../../scratch/marinas-lab/g` (resumable; evaluations in `evals.jsonl`).
 
 ## Reading it
 - Noise bandwidth helps the train bars most but not b3-7; tails and G_all help held-out b3-7 most. Gains are 1-3 % effects, within what a different noise seed changes: do not read them as proven.

@@ -1,8 +1,8 @@
 """Build blind test 3 (original vs G vs G with the hybrid-balanced synth click) under scratch/m23-1-out/blind-3/.
 
-    scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_test3 [--out DIR]
+    ../../scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_test3 [--out DIR]
 
-Run from the repo root or a worktree under scratch/ (inputs are found in the main checkout).
+Run from experiments/stone-age-fm (inputs are found in the main checkout).
 
 How G makes the opening click. G is `tools/marinas` rendering the Marinas score with the parameters in
 `baseline-G/marinas-G1.params.json` (seed 98); `marinas-G.wav` is exactly that render scaled by 1.26619

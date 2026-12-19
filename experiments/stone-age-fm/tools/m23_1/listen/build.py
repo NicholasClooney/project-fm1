@@ -1,6 +1,6 @@
 """Build labelled listening WAVs and the LISTEN.md index for the M23-1 opening.
 
-Run from the repo root:  scratch/marinas-lab/venv/bin/python -W ignore -m tools.m23_1.listen.build
+Run from experiments/stone-age-fm:  ../../scratch/marinas-lab/venv/bin/python -W ignore -m tools.m23_1.listen.build
 Needs the part A outputs (python -m tools.m23_1.analysis.separate / first_hit). Outputs go to
 scratch/m23-1-out/listen/ (git-ignored). Every file is labelled extracted, separated or synthesized.
 All files are RMS-matched (see gain in LISTEN.md) so loudness does not bias listening.

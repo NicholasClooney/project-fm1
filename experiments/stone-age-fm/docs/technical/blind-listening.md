@@ -6,9 +6,9 @@ A local page for judging M23-1 percussion candidates by ear without knowing whic
 
 ```sh
 # placeholder audio from the G baseline (4 variants of one 8 s segment), once
-scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_placeholder
+../../scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_placeholder
 # serve a manifest; open the printed URL
-scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.server --manifest scratch/m23-1-out/blind-placeholder/manifest.json
+../../scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.server --manifest ../../scratch/m23-1-out/blind-placeholder/manifest.json
 ```
 
 `--new` starts a fresh session (new shuffle) instead of resuming the newest `results-*.json`; `--seed N` fixes the shuffle.
@@ -38,16 +38,16 @@ Files are relative to the manifest. 1 to 8 candidates. `gain_db` on the referenc
 
 ## Test 1 (original vs G vs latest)
 
-`python -m tools.m23_1.blind.make_test1` builds `scratch/m23-1-out/blind-1/` (run it from the repo root or a worktree): every file is cut 30 ms before the first flute note (9.73 s, from the Marinas score), 10 ms fade-out, G and latest are shifted earlier by their onset-envelope lag against the original (whole samples), then all three get the same K-weighted loudness. Latest goes through the same single soft clip as G (audit stage G), not the shipped separately clipped mix. `build-report.json` holds the lags, LUFS and crest numbers. The manifest `loops` list adds one-click loop buttons; `server.py --host 0.0.0.0` serves the page to a phone on the LAN.
+`python -m tools.m23_1.blind.make_test1` builds `../../scratch/m23-1-out/blind-1/` (run from experiments/stone-age-fm): every file is cut 30 ms before the first flute note (9.73 s, from the Marinas score), 10 ms fade-out, G and latest are shifted earlier by their onset-envelope lag against the original (whole samples), then all three get the same K-weighted loudness. Latest goes through the same single soft clip as G (audit stage G), not the shipped separately clipped mix. `build-report.json` holds the lags, LUFS and crest numbers. The manifest `loops` list adds one-click loop buttons; `server.py --host 0.0.0.0` serves the page to a phone on the LAN.
 
 ## Test 2 (original first hit vs G vs three synth renders)
 
-`python -m tools.m23_1.blind.make_test2` builds `scratch/m23-1-out/blind-2/`: one reference and four candidates (G plus three of D's synth renders), each a 0.13 s hit followed by 0.5 s of silence so the page loops it (loop 0 to 0.63 s, a second preset 0 to 0.3 s). All files are 22.05 kHz mono with the same 10 ms fade at the cut and the same K-weighted loudness.
+`python -m tools.m23_1.blind.make_test2` builds `../../scratch/m23-1-out/blind-2/`: one reference and four candidates (G plus three of D's synth renders), each a 0.13 s hit followed by 0.5 s of silence so the page loops it (loop 0 to 0.63 s, a second preset 0 to 0.3 s). All files are 22.05 kHz mono with the same 10 ms fade at the cut and the same K-weighted loudness.
 
 - D's renders are single first hits, while G is a 9.7 s opening. So the anchor is G's own hit, not the opening: G is aligned to the recording clip (onset-envelope lag), then cut at the first clip position where the first-hit percussive sound matches (1.751 s, ncc 0.89 above 300 Hz). The recording clip starts 0.089 s into the track, so that is a replay of the first hit, not the first hit itself: G's cut contains whatever bass and decay surround that replay.
 - The reference is D's extracted first hit of the track (`reference_extracted.wav`), the exact target the synths were fitted to.
 - The three synths are picked by measured quality and diversity (model and version), never by listening; the reasons are in `build-report.json`. Three of D's renders have inverted polarity against the reference (waveform correlation about -0.87); that is inaudible on a single hit and left as D rendered it.
-- The page is the phone and dark version from branch `m23-2-mobile-dark` (`5f998e6`), served from the `m23-2-part` worktree (not this repo's `server.py`): `server.py --manifest scratch/m23-1-out/blind-2/manifest.json --port 8231 --host 0.0.0.0`.
+- The page is the phone and dark version from branch `m23-2-mobile-dark` (`5f998e6`), served from the `m23-2-part` worktree (not this repo's `server.py`): `server.py --manifest ../../scratch/m23-1-out/blind-2/manifest.json --port 8231 --host 0.0.0.0`.
 
 ## Test 2 result
 
@@ -55,7 +55,7 @@ The user said "A is the most like it", without scores (the page saved no ratings
 
 ## Test 3 (original vs G vs G with the hybrid-balanced click)
 
-`make_test3.py` builds `scratch/m23-1-out/blind-3/` (`python -m tools.m23_1.blind.make_test3` with the marinas venv, from the repo root or a worktree). Reference: the original clip, cut at 9.70 s with a 10 ms fade as in test 1. Candidates: G and G with the hybrid click, nothing else. Both are aligned by one lag (G's onset-envelope lag, 21 samples) and K-weighted loudness matched to the original (-16.63 LUFS, one common scale).
+`make_test3.py` builds `../../scratch/m23-1-out/blind-3/` (`python -m tools.m23_1.blind.make_test3` with the marinas venv, from experiments/stone-age-fm). Reference: the original clip, cut at 9.70 s with a 10 ms fade as in test 1. Candidates: G and G with the hybrid click, nothing else. Both are aligned by one lag (G's onset-envelope lag, 21 samples) and K-weighted loudness matched to the original (-16.63 LUFS, one common scale).
 
 - G's click: `marinas-G.wav` is G1's params (seed 98) rendered by `tools/marinas`, times 1.26619 (verified, residual 0). The original's click replays (above 300 Hz template match at 1.751, 2.360, 4.201, 4.808, 6.650, 7.257, 9.100 s) sit on G's `woodblock` knocks at bar steps 7 and 11 (588 Hz, vel .079/.083, 1.764 to 9.111 s). G's `drum` notes are not at the replays.
 - Replacement: those 7 knock notes are removed (all other G notes untouched), and the hybrid-balanced model's `high` branch is added at the same times before G's own soft clip. Params only, no source samples or residuals.

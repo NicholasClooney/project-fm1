@@ -1,6 +1,6 @@
 """Snapshot of the overnight run, without disturbing it.
 
-    nice -n 19 scratch/marinas-lab/venv/bin/python -m tools.marinas.snapshot [--night DIR] [--out DIR]
+    nice -n 19 ../../scratch/marinas-lab/venv/bin/python -m tools.marinas.snapshot [--night DIR] [--out DIR]
 
 Copies the job checkpoints (read only, they are written atomically) and reuses the night finalize/render
 code on the copy: Marinas G vs the original clip, each class's best presets (solo + new melody), and

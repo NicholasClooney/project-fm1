@@ -1,6 +1,6 @@
 """Behaviour tests for the audit descriptors (no lab export needed).
 
-    scratch/marinas-lab/venv/bin/python -m unittest tools.m23_1.audit.test_metrics
+    ../../scratch/marinas-lab/venv/bin/python -m unittest tools.m23_1.audit.test_metrics
 """
 import unittest
 

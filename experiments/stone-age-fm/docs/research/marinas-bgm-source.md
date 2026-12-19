@@ -39,7 +39,7 @@ Full hash: `8815e603b3b40a8fa7cc5ef875baa31a0e5047943b9c0dd453893c13737aec57`. T
 
 ### Match against the recording
 
-`python match.py scratch/marinas-lab/bgm80` (26 WAVs; `sabgm_s0`, `t11`, `t12` are shorter than the 16 s query and skipped):
+`python match.py ../../scratch/marinas-lab/bgm80` (26 WAVs; `sabgm_s0`, `t11`, `t12` are shorter than the 16 s query and skipped):
 
 | Rank | Candidate | corr | clip_start |
 |---|---|---|---|

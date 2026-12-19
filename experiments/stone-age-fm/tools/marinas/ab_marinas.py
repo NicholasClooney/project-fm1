@@ -1,6 +1,6 @@
 """Marinas F/G blind equal-loudness A/B page generator.
 
-    python -m tools.marinas.ab_marinas --out scratch/marinas-lab/ab/fg1 \
+    python -m tools.marinas.ab_marinas --out ../../scratch/marinas-lab/ab/fg1 \
         --cand F=path/F.wav --cand G=path/G.wav [--ref reference.wav] [--segment 0:8 --segment 8:16] [--seed 1]
 
 One trial per segment (seconds, `start:end`; default whole clip). Writes the page under --out, the key

@@ -1,7 +1,7 @@
 """Tempo, meter and beat regularity per track with beat_this (replaces librosa tempo).
 
-Run in the torch venv, from the main checkout root so scratch/ is shared:
-    ../fm1-venvs/torch312/bin/python -I tools/beats_beat_this.py scratch/stoneage/*.wav
+Run in the torch venv, from experiments/stone-age-fm (the shared data is in the root scratch/, so use ../../scratch/...):
+    ../fm1-venvs/torch312/bin/python -I tools/beats_beat_this.py ../../scratch/stoneage/*.wav
 
 Writes scratch/beats.json (aggregates only: no beat times).
 """

@@ -3,7 +3,7 @@
 The Marinas lab code (branch m23-marinas) is exported read-only to scratch/m23-1-out/audit/lab as the
 package `marinas_lab`. It is loaded on demand by `lab("<module>")` without touching sys.path or the
 working directory, so importing any audit module has no side effects. Run as
-`python -m tools.m23_1.audit.<stage>` from the repo root or a worktree. Output goes to `$M23_1_OUT/audit`
+`python -m tools.m23_1.audit.<stage>` from experiments/stone-age-fm. Output goes to `$M23_1_OUT/audit`
 (default scratch/m23-1-out/audit); inputs (lab export, decoded reference pair) stay in the default place."""
 from __future__ import annotations
 import importlib

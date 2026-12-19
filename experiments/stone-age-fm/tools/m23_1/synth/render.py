@@ -1,6 +1,6 @@
 """Render every fitted version from its parameter file, score it, and write index + blind manifest.
 
-    scratch/marinas-lab/venv/bin/python -m tools.m23_1.synth.render [--out DIR]
+    ../../scratch/marinas-lab/venv/bin/python -m tools.m23_1.synth.render [--out DIR]
 
 Audio comes only from tools/m23_1/synth/params/*.json through models.py (no reference samples).
 The reference audio is read here only to score and loudness-match. Output (git-ignored) goes to

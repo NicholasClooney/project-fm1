@@ -1,6 +1,6 @@
 """Plots for the listening files and the final scratch/m23-1-out/LISTEN.md.
 
-Needs matplotlib: scratch/m23-1-out/venv-plot/bin/python -W ignore -m tools.m23_1.listen.plots
+Needs matplotlib: ../../scratch/m23-1-out/venv-plot/bin/python -W ignore -m tools.m23_1.listen.plots
 Run build.py first. Plots go to scratch/m23-1-out/listen/plots/.
 """
 import json

@@ -4,7 +4,7 @@ Summary: `composer.py` writes an original multi-channel MIDI piece from a [gramm
 
 ```
 python3 composer.py --grammar profiles/stoneage-grammar.json --seed 7 --out out/piece.mid
-python3 composer.py --seed 7 --reference scratch/transcripts --out out/piece.mid
+python3 composer.py --seed 7 --reference ../../scratch/transcripts --out out/piece.mid
 ```
 
 Flags: `--grammar` (default: built-in `DEFAULT_GRAMMAR`), `--seed`, `--out`, `--reference` (a MIDI file or a folder searched for `.mid` and `.midi`), `--attempts` (default 20), `--max-overlap` (default 0.3). `python3 -m unittest test_composer` runs the tests.

@@ -1,6 +1,6 @@
 """Marinas (handoff clip transcription) played with the latest best class presets, plus the original, at equal loudness.
 
-    nice -n 19 scratch/marinas-lab/venv/bin/python -m tools.marinas.marinas_latest LIBRARY.json G_PARAMS.json OUT_DIR
+    nice -n 19 ../../scratch/marinas-lab/venv/bin/python -m tools.marinas.marinas_latest LIBRARY.json G_PARAMS.json OUT_DIR
 Each instrument uses its class preset (flute->lead-voice, bass->bass-sub + bass-synth, drum->drums-tonal,
 woodblock->drums-noisy, tone->other-pluck), balanced to that instrument's level in the G render. Score + params + seed only.
 """

@@ -1,6 +1,6 @@
 """Blind-listening server: static page, anonymous audio slots, results saved next to the manifest.
 
-    python -m tools.m23_1.blind.server --manifest scratch/m23-1-out/blind/manifest.json [--port 8023] [--seed N]
+    python -m tools.m23_1.blind.server --manifest ../../scratch/m23-1-out/blind/manifest.json [--port 8023] [--seed N]
 
 Manifest: {"reference": {"file": "ref.wav"}, "candidates": [{"id": "d-modal-1", "file": "..."}],
 "loop": {"start": 0.0, "end": 2.0}}. Files are relative to the manifest. A candidate or the reference

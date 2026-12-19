@@ -1,7 +1,7 @@
 """G ablations for Marinas. Resumable: finished configs are skipped, evaluations are logged.
 
-  python -m tools.marinas.g_run --ref scratch/marinas-lab/f-baseline/reference/clip.wav \
-      --f-wav scratch/marinas-lab/f-baseline/examples/Marinas-F.wav --out scratch/marinas-lab/g
+  python -m tools.marinas.g_run --ref ../../scratch/marinas-lab/f-baseline/reference/clip.wav \
+      --f-wav ../../scratch/marinas-lab/f-baseline/examples/Marinas-F.wav --out ../../scratch/marinas-lab/g
 
 Protocol (same for F and G): seed 98; fit on bars 0-1 only; held-out: bar 2 (F's own test bar) and
 bars 3-7 (never fitted, includes the flute). Selection uses train loss only."""

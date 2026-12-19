@@ -50,13 +50,13 @@ Bar and chord tables keep up to five patterns seen at least twice. Empty tables 
 
 ## Reproduce
 
-Copy the [survey](game-music-survey.md) music directory including manifest.json into ignored scratch storage. Run from the repo root. The script uses the mix analyzer and Basic Pitch ONNX on CPU, with setuptools pinned for resampy. Only summary statistics go to stdout.
+Copy the [survey](game-music-survey.md) music directory including manifest.json into ignored scratch storage. Run from experiments/stone-age-fm. The script uses the mix analyzer and Basic Pitch ONNX on CPU, with setuptools pinned for resampy. Only summary statistics go to stdout.
 
 ```sh
 mkdir -p scratch
 cp -R ~/Source/Projects/projects-stone-age/client/assets/legacy/music scratch/
 uv run --python 3.11 --with basic-pitch --with onnxruntime --with 'numpy<2' \
-  --with 'setuptools<81' python -I tools/analyze_stoneage.py scratch/music > scratch/profile.json
+  --with 'setuptools<81' python -I tools/analyze_stoneage.py ../../scratch/music > ../../scratch/profile.json
 ```
 
 Check the four playback references before replacing the profile and run `uv run python -m unittest`. Keep audio, stems and transcriptions out of Git.

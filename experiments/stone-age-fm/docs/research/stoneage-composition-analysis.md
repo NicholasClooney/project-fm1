@@ -59,9 +59,9 @@ Converted with `tools/midi_to_transcript.py`. Tempos range 81 to 130 BPM (half-t
 
 ```sh
 mkdir -p scratch/transcripts
-python tools/transcribe_stems.py scratch/stems scratch/transcripts sabgm_t1 sabgm_b0
-python tools/analyze_composition.py scratch/transcripts sabgm_t1 100 9.598277 2 major
-python tools/analyze_composition.py scratch/transcripts sabgm_b0 160 0 7 minor
+python tools/transcribe_stems.py ../../scratch/stems ../../scratch/transcripts sabgm_t1 sabgm_b0
+python tools/analyze_composition.py ../../scratch/transcripts sabgm_t1 100 9.598277 2 major
+python tools/analyze_composition.py ../../scratch/transcripts sabgm_b0 160 0 7 minor
 ```
 
 Stems come from Demucs on the legacy music (see [stoneage-style-profile.md](stoneage-style-profile.md)). Run with the Basic Pitch environment, as in that doc. Run `python3 -m unittest tools.test_stoneage_grammar` after editing the grammar.

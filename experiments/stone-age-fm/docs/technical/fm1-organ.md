@@ -1,6 +1,6 @@
 # FM1 drawbar organ
 
-Run `uv run python -m tools.fm1_organ` from the repo root with the BLE port free. Start at low speaker volume. After about seven seconds, listen for one three-second C3 G3 C4 E4 chord (MIDI 48, 55, 60, 64 at velocity 64). Add `--dry-run` to inspect the bytes offline or `--compare` to repeat the chord with just OP2 raised from 61 to 77.
+Run `uv run python -m tools.fm1_organ` from experiments/stone-age-fm with the BLE port free. Start at low speaker volume. After about seven seconds, listen for one three-second C3 G3 C4 E4 chord (MIDI 48, 55, 60, 64 at velocity 64). Add `--dry-run` to inspect the bytes offline or `--compare` to repeat the chord with just OP2 raised from 61 to 77.
 
 For another player, use `uv run python -m tools.fm1_organ --hold 180`. Wait at least eight seconds for the load, then start the player without a program change, e.g. `uv run engine.py --style eve --eve-program current --secs 120`. Stop it before the hold expires. The loader stays silent and restores program 0 on exit.
 

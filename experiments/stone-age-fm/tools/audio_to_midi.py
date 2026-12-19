@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audio to MIDI bake-off and batch transcription for the StoneAge scenes.
 
-Subcommands (run from the repo root, inside a venv with demucs, basic-pitch,
+Subcommands (run from experiments/stone-age-fm, inside a venv with demucs, basic-pitch,
 transkun, pretty_midi, librosa, mir_eval, soundfile and numpy<2):
 
   stems  WAV OUTDIR           Demucs htdemucs stems (bass, drums, other, vocals)
