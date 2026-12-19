@@ -2,6 +2,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Blind review</title>
 <style>
   :root { --bg:#0f1115; --panel:#181b22; --line:#343a46; --text:#e8eaf0; --dim:#a3abba; --accent:#6aa9ff; --on:#2b5fb3; --good:#59c28a; }
@@ -39,6 +41,26 @@
   .stems .st button.off { text-decoration:line-through; opacity:.55; }
   .stems .st button.solo.on { background:#7a3a8a; border-color:#c07ad0; }
   textarea { width:100%; min-height:4.5em; margin-top:14px; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:.6em; font:inherit; }
+  button, #wave { touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  header { padding-top:max(10px, env(safe-area-inset-top)); }
+  main { padding-bottom:max(40px, env(safe-area-inset-bottom)); }
+  @media (hover:none), (max-width:700px) {
+    kbd, .keys, .sw small { display:none; }
+    header { padding:8px 10px 6px; }
+    .bar { gap:8px; }
+    .bar button { min-height:56px; font-size:1.15rem; flex:1 1 40%; }
+    #ref { min-width:0; } #play { min-width:0; }
+    #progress { margin-left:0; flex:1 1 100%; display:flex; align-items:center; gap:8px; }
+    #prog { flex:1; width:auto; }
+    #now { flex:1 1 100%; font-weight:600; color:var(--text); margin:0; }
+    #wave { height:40px; }
+    main { padding:10px 10px 40px; }
+    #cands { grid-template-columns:1fr; gap:10px; }
+    .cand .sw { min-height:68px; font-size:1.8rem; }
+    .stars { gap:8px; } .stars button { min-height:56px; font-size:1.3rem; }
+    .tags button { min-height:44px; font-size:1rem; padding:.2em .9em; border-radius:22px; }
+    textarea { font-size:16px; }
+  }
   kbd { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:0 5px; }
   .keys { color:var(--dim); font-size:.9rem; margin-top:10px; }
   #saved { color:var(--dim); font-size:.9rem; }

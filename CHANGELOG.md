@@ -1,5 +1,13 @@
 # Changelog
 
+## Layer search and rounds 4 to 6 for the Stone Age FM experiment
+
+`v0.55.0` · 2026-12-19 · Feature
+
+- `candidates.search_other` searches FM layer parameters against the Demucs `other` stem; `candidates.build_rounds` builds three review rounds of anchor plus one layer, V7 notes next to transcribed notes. See `experiments/stone-age-fm-mk2/docs/technical/layer-rounds.md`.
+- The review page is easier to use on a phone: larger touch targets, audio unlock on tap including iOS silent mode.
+- Still depends on `candidates/search.py` from another branch.
+
 ## Per-note timbre numbers for every transcribed stem
 
 `v0.54.0` · 2026-12-19 · Feature
