@@ -48,5 +48,5 @@ When a constraint or assumption changes, mark the record `stale` and update the 
 - [stoneage-composition-analysis.md](stoneage-composition-analysis.md): musical reading of the StoneAge town and battle loops (mode, harmonic rhythm, bass cells, motifs, form, layer roles) and the abstract rules behind `profiles/stoneage-grammar.json`; other tracks low confidence.
 - [audio-to-midi-tools.md](audio-to-midi-tools.md): bake-off of free audio-to-MIDI tools on StoneAge scenes; Basic Pitch per Demucs stem wins, YourMT3 untested.
 - [m23-1-source-analysis.md](m23-1-source-analysis.md): what the first 9 s of `sabgm_t0` contain: a fixed PCM-like percussive hit at constant speed plus a separate 62/86 Hz bass tone, clean-hit files, cross-track search.
-||||||| parent of 6017edb (feat(research): audit why G beat the latest Marinas render)
 - [m23-1-g-vs-latest.md](m23-1-g-vs-latest.md): M23-1 audit of why G beat the "latest" Marinas render: latest is a class-preset ensemble, 3.9 LU quieter with a different mix chain; the score weights noise bands about 15x more than bass, drums and pluck.
+- [m23-1-synth-models.md](m23-1-synth-models.md): five parametric models (modal, additive, FM, noise plus resonators, hybrid) fitted to the first hit of `sabgm_t0`, four versions each; multi-metric scores, held for blind listening.

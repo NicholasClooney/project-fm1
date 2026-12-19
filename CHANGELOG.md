@@ -1,5 +1,12 @@
 # Changelog
 
+## First-hit resynthesis models
+
+`v0.37.0` · 2026-12-19 · Feature
+
+- `tools/m23-1/synth/` fits modal, additive, FM, noise plus resonator and hybrid models to the first hit of `sabgm_t0`, four versions each, and renders them with an index and a blind-page manifest (see docs/research/m23-1-synth-models.md).
+- Renders come from small parameter files only; no sample playback. They are scored on several metrics but not yet judged by ear.
+
 ## Marinas G vs latest audit
 
 `v0.36.0` · 2026-12-19 · Feature
