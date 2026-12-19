@@ -50,7 +50,7 @@ Only the Bluetooth change is meant for upstream. The fork [NicholasClooney/fork-
 ## Honest status
 
 - **Autosave does not work yet.** It passes the host simulator tests but does not seem to save on real hardware. It has not been investigated. Use the SAVE button.
-- **Bluetooth audio** has been run in the host and browser simulators here, with a stand-in radio. The only hardware test is the author's own offline build, which this repo cannot reproduce.
+- **Bluetooth audio** has been tested in the host simulator here, with a stand-in radio. The browser emulator builds but was not opened. The only hardware test is the author's own offline build, which this repo cannot reproduce.
 - **The device firmware build was not verified here**: the JieLi toolchain and SDK were not installed. Nothing in this repo flashes an FM1.
 - Installing custom firmware replaces the FM1's own firmware. It can lose recordings or leave the device unable to start. Read [Tidepool's own warnings](firmware/tidepool/README.md) first and keep a way back to the stock firmware.
 
