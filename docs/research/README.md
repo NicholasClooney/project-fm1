@@ -41,3 +41,4 @@ When a constraint or assumption changes, mark the record `stale` and update the 
 - [stoneage-instruments.md](stoneage-instruments.md): per-track StoneAge instrument tags (Demucs stems, Discogs-EffNet) and FM1 voice recipe hints, install steps and failures.
 - [Polymath evaluation](polymath-evaluation.md): installed and run on sabgm_t1; needs ~6 fixes on arm64, adds little over beat_this + Demucs + essentia, verdict skip.
 - [symbolic-music-model.md](symbolic-music-model.md): Anticipatory Music Transformer prompted with Basic Pitch transcriptions of StoneAge t1 and b0; two of four continuations usable, no copying found, speed on this Mac.
+- [marinas-f-reproduction.md](marinas-f-reproduction.md): Marinas Lab F baseline reproduces (render byte-identical in 5 s, verify passes; refit loss matches, gains drift slightly).
