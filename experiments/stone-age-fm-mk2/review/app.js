@@ -168,6 +168,19 @@ document.addEventListener("keydown", (e) => {
   if (n >= 0 && n < session.slots.length && !e.shiftKey) select(session.slots[n].slot);
 });
 
+// iOS Safari: audio must start inside a tap, and a looping silent <audio> moves output to the media
+// channel so it also plays with the ring switch on silent. Both happen in the first tap on Start.
+function unlockIOS() {
+  const n = 800, v = new DataView(new ArrayBuffer(44 + n * 2));
+  const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, "data"); v.setUint32(40, n * 2, true);
+  const a = new Audio(URL.createObjectURL(new Blob([v], { type: "audio/wav" })));
+  a.loop = true; a.setAttribute("playsinline", ""); a.play().catch(() => {});
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && ctx && !paused && ctx.state !== "running") ctx.resume(); });
+
 async function init() {
   session = await (await fetch("/api/session")).json();
   state = Object.assign({ ratings: {}, tags: {}, notes: "" }, session.state);
@@ -185,7 +198,7 @@ async function init() {
   build(); render();
   const go = $("go");
   go.textContent = `${session.round != null ? "Round " + session.round + ": s" : "S"}tart listening (${rateable().length} candidates)`;
-  go.onclick = () => { ctx.resume(); startAll(0); paused = false; applyGains(); select("ref"); $("start").remove(); requestAnimationFrame(tick); };
+  go.onclick = () => { unlockIOS(); ctx.resume(); startAll(0); paused = false; applyGains(); select("ref"); $("start").remove(); requestAnimationFrame(tick); };
   go.onkeydown = null;
   $("play").onclick = togglePlay;
   $("ref").onclick = () => select("ref");

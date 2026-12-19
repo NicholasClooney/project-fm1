@@ -1,5 +1,13 @@
 # Changelog
 
+## Review page on a phone
+
+`v0.51.0` · 2026-12-19 · Feature
+
+- Narrow screens get one column, bigger buttons for the reference, play, ratings and tags, and no keyboard hints.
+- Audio starts on the first tap (AudioContext resume plus a silent looping audio so iOS plays with the ring switch on silent); switching candidates by tap keeps the playhead.
+- Checked at 390x844 in headless Chrome: no script errors, no horizontal overflow. Not tried on a real iPhone.
+
 ## Review page keeps stale data and rejects bad posts
 
 `v0.50.1` · 2026-12-19 · Fix

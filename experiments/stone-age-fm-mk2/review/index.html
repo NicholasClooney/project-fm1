@@ -6,10 +6,11 @@
 <style>
   :root { --bg:#0f1115; --panel:#181b22; --line:#343a46; --text:#e8eaf0; --dim:#a3abba; --accent:#6aa9ff; --on:#2b5fb3; --good:#59c28a; }
   * { box-sizing: border-box; }
-  body { font:16px/1.4 system-ui,-apple-system,sans-serif; margin:0; background:var(--bg); color:var(--text); }
+  html { -webkit-text-size-adjust:100%; }
+  body { overflow-x:hidden; font:16px/1.4 system-ui,-apple-system,sans-serif; margin:0; background:var(--bg); color:var(--text); }
   header { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 16px 8px; border-bottom:1px solid var(--line); }
   main { padding:12px 16px 40px; max-width:1200px; margin:0 auto; }
-  button { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:10px; cursor:pointer; padding:.35em .8em; }
+  button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:10px; cursor:pointer; padding:.35em .8em; }
   button:active { filter:brightness(1.4); }
   button.on { background:var(--on); border-color:var(--accent); color:#fff; }
   .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
@@ -21,7 +22,7 @@
   #prog i { display:block; height:100%; background:var(--good); width:0; }
   #wave { width:100%; height:56px; display:block; margin-top:8px; background:var(--panel); border-radius:8px; cursor:pointer; }
   #now { color:var(--dim); margin-top:4px; }
-  #cands { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:12px; margin-top:12px; }
+  #cands { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr)); gap:12px; margin-top:12px; }
   .cand { border:2px solid var(--line); background:var(--panel); border-radius:12px; padding:10px; }
   .cand.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
   .cand .sw { width:100%; min-height:60px; font-size:1.5rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; }
@@ -43,12 +44,26 @@
   #saved { color:var(--dim); font-size:.9rem; }
   #start { position:fixed; inset:0; background:#0f1115ee; z-index:20; display:flex; align-items:center; justify-content:center; font-size:1.4rem; }
   #start button { font-size:1.4rem; padding:.8em 1.6em; background:var(--on); }
+  @media (max-width:640px) {
+    header { padding:8px 10px 6px; }
+    main { padding:10px 10px 40px; }
+    .bar { display:grid; grid-template-columns:1fr 1.6fr; gap:8px; }
+    .bar button { min-height:56px; }
+    #ref { min-width:0; }
+    #now { grid-column:1; } #progress { grid-column:2; margin-left:0; text-align:right; }
+    #prog { width:70px; }
+    .kb, .sw small { display:none; }
+    .cand .sw { min-height:64px; }
+    .stars button { min-height:54px; font-size:1.3rem; }
+    .stems .st button, .tags button { min-height:44px; padding:.3em .85em; font-size:1rem; }
+  }
+  @media (pointer:coarse) { .tags button { min-height:44px; padding:.3em .85em; font-size:1rem; } .keys { display:none; } textarea { font-size:16px; } }
 </style>
 <div id="start"><button id="go">Loading audio...</button></div>
 <header>
   <div class="bar">
     <button id="play">Play</button>
-    <button id="ref"><kbd>R</kbd> Original reference</button>
+    <button id="ref"><kbd class="kb">R</kbd> Original reference</button>
     <span id="now"></span>
     <span id="progress"><span id="ptext"></span><span id="prog"><i></i></span> <span id="saved"></span></span>
   </div>
@@ -57,6 +72,6 @@
 <main>
   <div id="cands"></div>
   <textarea id="notes" placeholder="Notes (optional)"></textarea>
-  <p class="keys"><kbd>1</kbd>-<kbd>9</kbd> <kbd>0</kbd> then <kbd>Q W E T Y U I O P</kbd> pick a candidate, <kbd>R</kbd> original, <kbd>space</kbd> play/pause, <kbd>←</kbd><kbd>→</kbd> previous/next, <kbd>Shift</kbd>+<kbd>1</kbd>-<kbd>5</kbd> rate the current one, <kbd>Home</kbd> restart. Everything plays in sync: switching keeps the position.</p>
+  <p class="keys kb"><kbd>1</kbd>-<kbd>9</kbd> <kbd>0</kbd> then <kbd>Q W E T Y U I O P</kbd> pick a candidate, <kbd>R</kbd> original, <kbd>space</kbd> play/pause, <kbd>←</kbd><kbd>→</kbd> previous/next, <kbd>Shift</kbd>+<kbd>1</kbd>-<kbd>5</kbd> rate the current one, <kbd>Home</kbd> restart. Everything plays in sync: switching keeps the position.</p>
 </main>
 <script src="app.js"></script>

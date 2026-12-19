@@ -19,7 +19,7 @@ Summary: round 1 held the c11 FM render fixed and varied one thing at a time aga
 
 > okay most of them other than 8, has the right groove, all else lack in groove. if we are comparing different higher freq notes / voices, i'd recommend using better grove as base and just change. it's hard to tell the difference of them, they all sound similar and not good
 
-"8" is ambiguous (page key 8 is slot H, the anchor, which was rated 3 "good groove", so it may mean r1-08); ask before relying on it.
+The user confirmed "other than 8" means page key 8, slot H, the anchor r1-01: only the anchor has the right groove.
 
 ## Readings
 
