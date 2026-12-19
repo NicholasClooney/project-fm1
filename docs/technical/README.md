@@ -6,3 +6,4 @@ Architecture, interfaces, data formats. One topic per file; add a line here for 
 - [EVE style](eve.md) — half-time pads and RAM voice selection.
 - [FM1 drawbar organ](fm1-organ.md) — RAM voice, audition and carrier probes.
 - [Mac emulator backend](mac-emulator.md) — render on a Mac emulator with several voices; what the FM1 can match.
+- [Marinas lab tooling](marinas-lab.md) — excerpt selection, overnight runner and clustering for the Stone Age instrument library.
