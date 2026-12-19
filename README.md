@@ -1,42 +1,27 @@
 # project-fm1
 
-Real-time generative music engine for the M-VAVE FM1 FM synthesizer, controlled over BLE MIDI.
+Music experiments for the M-VAVE FM1 FM synthesizer, controlled over BLE MIDI, with the shared code they build on.
 
-## Why
+## Layout
 
-What problem this solves and who it is for.
+- [lib/](lib/fm1-core/README.md): shared code. `fm1-core` holds the FM1 BLE MIDI driver (`fm1`) and the offline DX7 emulator (`emu`).
+- [experiments/](experiments/README.md): one folder per experiment, each with its own README, docs and tests.
+- [docs/](docs/README.md): repo-level docs (development workflow, decisions).
 
 ## Status
 
-The MIDI CLI and a first ambient engine are available as prototypes.
+Prototype. The first experiment, [stone-age-fm](experiments/stone-age-fm/README.md), has a MIDI CLI, an ambient engine, a grammar driven composer and an offline renderer.
 
 ## Getting started
 
-Install [uv](https://docs.astral.sh/uv/) and connect the FM1 over Bluetooth MIDI in macOS Audio MIDI Setup. From the repository root, run:
+Install [uv](https://docs.astral.sh/uv/) and connect the FM1 over Bluetooth MIDI in macOS Audio MIDI Setup. This repo is a uv workspace; run an experiment from its own folder, for example:
 
 ```sh
-uv run fm1.py list
-uv run fm1.py listen --secs 3
-uv run fm1.py note 60 --vel 100 --dur 1 --ch 1
-uv run fm1.py chord 60 64 67
-uv run fm1.py pc 0
-uv run fm1.py cc 1 0 --ch 1
-uv run fm1.py send 80 3C 00
-```
-
-Use `--port` to override the `FM-1_BLE` substring, `--gap-ms` for spacing (35 ms) and `--tail` for listening after sends (0.5 s). TX and RX appear on stdout and append to `logs/midi.jsonl`. Press Ctrl-C to stop an open-ended listener.
-
-`send` takes one hex message. Check [parameter ranges and safety limits](docs/research/fm1-midi-protocol.md) first. Only use `--force` for independently verified safe SysEx. Known FM1 update and bulk messages remain blocked.
-
-## Ambient engine
-
-Preview two minutes of overlapping D drones, a continuous pad of suspended chord tones and occasional high notes without opening a MIDI port.
-
-```sh
+cd experiments/stone-age-fm
 uv run engine.py --dry-run --seed 7
 ```
 
-With the FM1 connected over BLE, run `uv run engine.py --secs 120 --seed 7` to play the same schedule. Omit the seed for a new piece. The engine limits playback to four simultaneous notes with a narrower velocity range. Filter cutoff moves in small steps between 26 and 46 while delay mix moves across held notes. Playback ends automatically or with Ctrl-C, releases notes, returns to program 0 and disables filter, reverb and delay.
+The driver's commands and safety limits are in [lib/fm1-core](lib/fm1-core/README.md).
 
 ## Contributing
 

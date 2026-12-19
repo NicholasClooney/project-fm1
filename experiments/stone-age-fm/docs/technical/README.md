@@ -12,3 +12,4 @@ Architecture, interfaces, data formats. One topic per file; add a line here for 
 - [Composer grammar](composer-grammar.md) — JSON schema of the rules `composer.py` reads.
 - [Performance](performance.md) — render composed multi-channel MIDI to WAV, one FM voice per layer.
 - [Composer](composer.md) — grammar driven piece writer, MIDI output, originality check.
+- [Blind listening](blind-listening.md) — local page to judge M23-1 candidates by ear, shuffled and loudness matched.

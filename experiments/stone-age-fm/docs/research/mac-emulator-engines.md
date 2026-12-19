@@ -1,8 +1,8 @@
 # Mac DX7 emulator engines
 
-Researched 2026-12-18. Status: concluded, engine chosen and wired in as `emu.py`.
+Researched 2026-12-18. Status: concluded, engine chosen and wired in as `lib/fm1-core/emu.py`.
 
-**Summary:** We render FM1 voices offline with the msfa core from Google's music-synthesizer-for-android (Apache-2.0), vendored in `third_party/msfa/` and compiled on first use with the system `c++` (no sudo, no Homebrew, no pip wheel). It is the same core Dexed is derived from, plays our 155-byte VCED voices as they are, and is checked in `test_emu.py` against known DX7 properties, not against a hardware recording.
+**Summary:** We render FM1 voices offline with the msfa core from Google's music-synthesizer-for-android (Apache-2.0), vendored in `lib/fm1-core/third_party/msfa/` and compiled on first use with the system `c++` (no sudo, no Homebrew, no pip wheel). It is the same core Dexed is derived from, plays our 155-byte VCED voices as they are, and is checked in `test_emu.py` against known DX7 properties, not against a hardware recording.
 
 **Question:** What can render DX7 voices on this Mac, scriptable from Python, with no windows and no installs that need sudo? Used by [fm1-voice-map-sources.md](fm1-voice-map-sources.md) voices and the M14 organ ([fm1-organ.md](../technical/fm1-organ.md)).
 
@@ -17,12 +17,12 @@ Researched 2026-12-18. Status: concluded, engine chosen and wired in as `emu.py`
 | FluidSynth, sample based GM | Not DX7 maths. Not tried. |
 | pip packages | No maintained DX7 renderer found; none installed. |
 
-Provenance: cloned from GitHub over HTTPS, files copied unmodified into `third_party/msfa/` (with its `LICENSE`), except `fm1emu.cc` (ours, the C wrapper) and `build.sh`. Dropped: Android glue, NEON assembly, the MIDI `SynthUnit`, the ring buffer, the resonant filter, `main.cc`.
+Provenance: cloned from GitHub over HTTPS, files copied unmodified into `lib/fm1-core/third_party/msfa/` (with its `LICENSE`), except `fm1emu.cc` (ours, the C wrapper) and `build.sh`. Dropped: Android glue, NEON assembly, the MIDI `SynthUnit`, the ring buffer, the resonant filter, `main.cc`.
 
 ## How it works
 
-- `third_party/msfa/fm1emu.cc` gives each part 16 `Dx7Note` slots, its own LFO and the 155 voice bytes (operator switch byte set to all six on). It copies `SynthUnit`'s note allocation and output scaling, minus the filter, which is not a DX7 stage.
-- `emu.py` loads the library through `ctypes`, builds it into `build/` (git-ignored) when the sources are newer, and mixes parts in numpy. Output is mono duplicated to two channels at the requested rate (44.1 kHz default).
+- `lib/fm1-core/third_party/msfa/fm1emu.cc` gives each part 16 `Dx7Note` slots, its own LFO and the 155 voice bytes (operator switch byte set to all six on). It copies `SynthUnit`'s note allocation and output scaling, minus the filter, which is not a DX7 stage.
+- `lib/fm1-core/emu.py` loads the library through `ctypes`, builds it into `lib/fm1-core/build/` (git-ignored) when the sources are newer, and mixes parts in numpy. Output is mono duplicated to two channels at the requested rate (44.1 kHz default).
 - Events snap down to a 64-sample block start (1.5 ms at 44.1 kHz). That is timing jitter well below a musical grid, not a pitch effect.
 - The `channel` field is accepted and ignored: every part is its own synth, so there is no V16-style shared voice pool or shared FX chain. The FM1's filter, reverb and delay are not modelled.
 - No FM1 specifics: the real unit has a DAC and analog stage after the DX7 maths, and its firmware may differ in EG and LFO details.

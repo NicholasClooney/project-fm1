@@ -1,13 +1,11 @@
 # Docs
 
-Each folder's `README.md` indexes the docs in it.
+Repo-level docs. Each folder's `README.md` indexes the docs in it. Experiment docs live with the experiment, see [experiments/](../experiments/README.md).
 
 Every doc opens with a short summary: what it covers and the key takeaway. Details follow.
 
-- [technical/](technical/README.md): architecture, interfaces, data formats.
-- [development/](development/README.md): workflow, tooling, testing, estimates.
-- [product/](product/README.md): features, scope decisions, ideas.
-- [research/](research/README.md): research records, one topic each.
-- [decisions/](decisions/README.md): project-wide decisions, one file each.
+- [development/](development/README.md): workflow, tooling, changelog notes.
+- [decisions/](decisions/README.md): repo-wide decisions, one file each.
+- Experiment docs, such as [stone-age-fm](../experiments/stone-age-fm/docs/README.md): technical, research, product and decisions.
 
 Add a folder when a topic outgrows these, and list it here.

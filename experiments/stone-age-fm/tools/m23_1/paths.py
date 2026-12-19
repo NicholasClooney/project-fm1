@@ -1,6 +1,6 @@
 """Where the git-ignored data lives, found the same way from the main checkout or any worktree.
 
-The data (`scratch/marinas-lab`, `scratch/m23-1-out`, ...) sits in the main checkout only. Worktrees
+The data (`scratch/marinas-lab`, `scratch/m23-1-out`, ...) sits in `experiments/stone-age-fm/scratch/` or in a parent checkout's `scratch/`. Worktrees
 live under its `scratch/`, so walking up from this file (then from the working directory) finds it.
 Importing this module has no side effects; `M23_1_OUT` overrides the output root."""
 import os

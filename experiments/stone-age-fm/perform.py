@@ -3,7 +3,7 @@
     python perform.py song.mid out.wav [--voice 0=lead --voice 1=bass] [--tail 2]
     python perform.py song.mid --hardware      # lead layer only, on the FM1 over BLE MIDI
 
-Wraps the M18 emulator (emu.py, voices.py) without editing it. Each channel is one
+Wraps the M18 emulator (lib/fm1-core emu.py, voices.py) without editing it. Each channel is one
 layer and gets one 155-byte VCED voice from voices/. Layers are named by --voice,
 then by the track name (bass, lead, pad, accompaniment, organ), then by register: the lowest layer
 is bass, the highest is lead, the rest are pad. Channel 10 (drums) is skipped.

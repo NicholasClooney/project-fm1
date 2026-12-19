@@ -26,7 +26,7 @@ It renders offline, faster than real time, then plays the audio, or writes the W
 
 So the mac output is a preview of a multi-part arrangement, not what the FM1 plays now.
 
-## API for MIDI playback (`emu.py`)
+## API for MIDI playback (`lib/fm1-core/emu.py`)
 
 - `emu.render_events(events, voices, seconds=None, sr=44100, default=None)`: `events` is a stream of `(t_seconds, channel, "on"|"off", note, velocity)`; `voices` maps MIDI channel 0-15 to a 155-byte voice (or a voice file path). A channel not in `voices` uses `default`, or is skipped when there is none. `seconds` defaults to the last event plus a 2 s release tail. Returns float32 `(n, 2)`.
 - `emu.render_midi(path, voices, seconds=None, sr=44100, default=None)`: the same for a `.mid` file, read with `mido` (tempo changes honoured). Only notes are used; CC, bend and program changes are ignored. `emu.midi_events(path)` returns just the event list.

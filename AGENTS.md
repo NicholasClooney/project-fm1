@@ -3,9 +3,11 @@
 Real-time generative music engine for the M-VAVE FM1 FM synthesizer, controlled over BLE MIDI.
 
 - Work from the repository root with relative paths. Run `git` directly, never through `git -C` or after a `cd` elsewhere.
-- `README.md` is for people: what the project is, why, its status, how to try it and how to contribute. Technical detail goes in `docs/`, one topic per file under the matching folder (`docs/technical/`, `docs/development/`, `docs/product/`, `docs/research/` for research records, `docs/decisions/` for decisions, see [Decisions](#decisions)), with a one-line entry in that folder's `README.md`, which is its index. A new folder gets its own `README.md` and a line in [docs/README.md](docs/README.md). Name each file after its topic (`docs/technical/save-format.md`) so it can be found by name or search.
+- This is a monorepo: shared code in `lib/`, one folder per experiment in `experiments/` (indexed in [experiments/README.md](experiments/README.md)), repo-level files at the root. **Before working in an experiment, read its `AGENTS.md`** (for example [experiments/stone-age-fm/AGENTS.md](experiments/stone-age-fm/AGENTS.md)). Run an experiment's code and tests from its own folder. Each experiment has its own gitignored `scratch/`.
+- The root `pyproject.toml` is a uv workspace over `lib/*` and `experiments/*`; run `uv run` from inside the member folder. Shared code (`lib/fm1-core`: `fm1`, `emu`) is imported by its module name.
+- `README.md` is for people: what the project is, why, its status, how to try it and how to contribute. Repo-level technical detail goes in `docs/` (`docs/development/`, `docs/decisions/`, see [Decisions](#decisions)); an experiment keeps its own `docs/{technical,research,product,decisions}/` the same way. One topic per file, with a one-line entry in that folder's `README.md`, which is its index. A new folder gets its own `README.md` and a line in the parent index. Name each file after its topic (`docs/technical/save-format.md`) so it can be found by name or search.
 - Keep docs concise and practical. Open each doc with a short summary. When agents are likely to repeat a mistake, add a short note in the doc they will read for that task.
-- Record every idea the user raises in [docs/product/ideas.md](docs/product/ideas.md), with its status and outcome.
+- Record every idea the user raises in the matching experiment's `docs/product/ideas.md`, with its status and outcome.
 - Track source and docs only: build output, generated files, screenshots and secrets stay out of Git.
 - Run tests in the background, without opening windows or taking focus. Tests advance an injected clock instead of waiting on wall time, and wait for conditions with a generous deadline.
 

@@ -15,7 +15,7 @@ python perform.py song.mid --hardware     # lead layer only, on the FM1
 
 ## Dependencies and gaps
 
-- Needs M18 (`emu.py`, `voices.py`, `voices/`, numpy), landed on `main`.
+- Needs M18 (`lib/fm1-core/emu.py`, `voices.py`, `voices/`, numpy), landed on `main`.
 - M15 recipes are not landed, so the voices are M18's placeholders (bass, lead, pad, deep-organ). Drop new `.vced` files in `voices/` and name them in `LAYERS` or `--voice`.
 - The emulator is not the FM1: timbre is a DX7 approximation and events snap to 1.5 ms blocks.
 
