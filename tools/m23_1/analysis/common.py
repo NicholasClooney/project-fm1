@@ -1,13 +1,13 @@
-"""Shared helpers for M23-1 part A. Paths are relative to the repo scratch dir."""
+"""Shared helpers for M23-1 part A. Paths come from `tools.m23_1.paths`."""
 import os
 import numpy as np
 from scipy.io import wavfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-# worktree is scratch/m23-1-a, so scratch/ is three levels up from tools/m23_1/analysis
-SCRATCH = os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))
+from .. import paths
+
+SCRATCH = str(paths.scratch())   # the main checkout's scratch/, from the main checkout or any worktree
 BGM = os.path.join(SCRATCH, "marinas-lab", "bgm80")
-OUT = os.path.join(SCRATCH, "m23-1-out", "analysis")
+OUT = os.path.join(str(paths.out_root()), "analysis")
 SR = 22050
 
 

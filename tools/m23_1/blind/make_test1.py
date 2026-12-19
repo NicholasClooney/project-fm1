@@ -1,8 +1,8 @@
 """Build blind test 1 (original vs G vs latest, pre-flute opening) under scratch/m23-1-out/blind-1/.
 
-    scratch/marinas-lab/venv/bin/python tools/m23_1/blind/make_test1.py [--out DIR]
+    scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_test1 [--out DIR]
 
-Run from a worktree under scratch/ or from the repo root (inputs are found in the main checkout).
+Run from the repo root or a worktree (inputs are found in the main checkout).
 Steps: cut every file at the flute entry, time-align G and latest to the original (onset-envelope
 cross-correlation, whole-sample shift), put all three at one K-weighted loudness, write the manifest.
 Candidates: G (marinas-G.wav, one tanh soft clip over the mix) and latest through the same single soft
@@ -12,15 +12,14 @@ own separately clipped chain). Audio stays git-ignored.
 """
 import argparse
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import loudness  # noqa: E402
+from .. import paths
+from . import loudness
 
 FLUTE_ENTRY = 9.73   # first flute note in the Marinas score (tools/m23_1/audit, marinas_score)
 CUT = 9.70           # cut here, 30 ms before the flute
@@ -29,10 +28,7 @@ PEAK = 0.95
 
 
 def find_root():
-    for d in (Path.cwd(), *Path.cwd().parents):
-        if (d / "scratch/marinas-lab/f-baseline").exists():
-            return d
-    raise SystemExit("main checkout with scratch/marinas-lab not found")
+    return paths.find_root(strict=True)
 
 
 def mono(path):

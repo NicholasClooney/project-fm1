@@ -1,6 +1,6 @@
 """Write placeholder blind-listening audio and manifest from a wav (default: the G baseline).
 
-    scratch/marinas-lab/venv/bin/python tools/m23_1/blind/make_placeholder.py [--src WAV] [--out DIR]
+    scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_placeholder [--src WAV] [--out DIR]
 
 Four candidates are variations of one segment (brighter, duller, detuned, quieter), so the page can be
 exercised end to end. Loudness gains are computed by loudness.py and written to the manifest. The
@@ -8,15 +8,13 @@ output goes under scratch/m23-1-out/ (git-ignored); never commit audio.
 """
 import argparse
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, lfilter, resample
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import loudness  # noqa: E402
+from . import loudness
 
 
 def variants(x, rate):

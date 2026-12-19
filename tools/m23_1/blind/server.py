@@ -1,6 +1,6 @@
 """Blind-listening server: static page, anonymous audio slots, results saved next to the manifest.
 
-    python tools/m23_1/blind/server.py --manifest scratch/m23-1-out/blind/manifest.json [--port 8023] [--seed N]
+    python -m tools.m23_1.blind.server --manifest scratch/m23-1-out/blind/manifest.json [--port 8023] [--seed N]
 
 Manifest: {"reference": {"file": "ref.wav"}, "candidates": [{"id": "d-modal-1", "file": "..."}],
 "loop": {"start": 0.0, "end": 2.0}}. Files are relative to the manifest. A candidate or the reference
@@ -12,14 +12,12 @@ resumes the newest session unless --new is given.
 import argparse
 import json
 import random
-import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import loudness  # noqa: E402
+from . import loudness
 
 HERE = Path(__file__).resolve().parent
 SLOTS = "ABCDEFGH"

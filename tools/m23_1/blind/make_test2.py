@@ -1,6 +1,6 @@
 """Build blind test 2 (original first hit vs G first hit vs 3 synth renders) under scratch/m23-1-out/blind-2/.
 
-    scratch/marinas-lab/venv/bin/python tools/m23_1/blind/make_test2.py [--out DIR]
+    scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_test2 [--out DIR]
 
 D's synth renders are single first hits (0.13 s) at 22.05 kHz plus 0.5 s of silence for looping, while G is a
 9.7 s opening at 44.1 kHz. So the anchor is G's own first hit: G is aligned to the original by onset-envelope
@@ -12,7 +12,6 @@ the reasons go into build-report.json. Slot to id mapping is only in the results
 """
 import argparse
 import json
-import sys
 from math import gcd
 from pathlib import Path
 
@@ -20,9 +19,8 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import loudness  # noqa: E402
-from make_test1 import find_root, lag_samples, shift_early, write16  # noqa: E402
+from . import loudness
+from .make_test1 import find_root, lag_samples, shift_early, write16
 
 HIT = 0.13        # D's extracted first hit: 0 to 0.13 s of the clip
 TAIL = 0.5        # silence after the hit, for looping

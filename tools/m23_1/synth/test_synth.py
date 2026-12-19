@@ -1,13 +1,11 @@
 """Tests for the D synth: each model renders finite audio from defaults, and the synth never reads the reference."""
 import ast
-import sys
 import unittest
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import models  # noqa: E402
+from . import models
 
 
 class SynthTests(unittest.TestCase):

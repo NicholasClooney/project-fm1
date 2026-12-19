@@ -1,13 +1,21 @@
 """Render G and the 'latest' ensemble per instrument, and hybrids (swap one instrument)."""
-from common import *
+from functools import lru_cache
+from .common import *
 
-R = Renderer(cache_size=4096)
-SC = marinas_score()
+
+@lru_cache(None)
+def renderer():
+    return lab("render").Renderer(cache_size=4096)
+
+
+@lru_cache(None)
+def score():
+    return lab("marinas_score").marinas_score()
 
 
 def stem(inst, params, seed=98):
-    sub = SC.for_instrument(inst)
-    return R.render(sub, params, None, seed)
+    sub = score().for_instrument(inst)
+    return renderer().render(sub, params, None, seed)
 
 
 def g_stems(i=1):

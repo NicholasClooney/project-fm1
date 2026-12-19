@@ -12,7 +12,6 @@ from ..analysis.common import *
 
 LISTEN = os.path.join(os.path.dirname(OUT), "listen")
 PL = os.path.join(LISTEN, "plots")
-os.makedirs(PL, exist_ok=True)
 
 
 def rd(name):
@@ -60,6 +59,7 @@ def decay_tracks(name, title, tmax=0.2):
 
 
 def main():
+    os.makedirs(PL, exist_ok=True)
     plots = []
     for n, t in (("01_original_opening_extracted.wav", 9), ("02b_percussion_above150_separated.wav", 9), ("03a_bass_below150_separated.wav", 9),
                  ("07_residual_separated.wav", 9), ("04_candidate_G_render_synthesized.wav", 9)):

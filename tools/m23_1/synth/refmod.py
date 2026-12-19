@@ -3,10 +3,9 @@ import numpy as np
 from scipy.io import wavfile
 from scipy import signal
 
-import os
+from .. import paths
 
-# From the repo root the output root is scratch/m23-1-out; from a scratch/ worktree it is ../m23-1-out.
-OUT_ROOT = "scratch/m23-1-out" if os.path.isdir("scratch/m23-1-out") else "../m23-1-out"
+OUT_ROOT = str(paths.out_root())   # scratch/m23-1-out of the main checkout, from the main checkout or any worktree
 REF_DIR = OUT_ROOT + "/analysis/first_hit/"
 SR = 22050
 

@@ -1,22 +1,18 @@
 """Fit one model version to the reference hit with differential evolution.
 
-    scratch/marinas-lab/venv/bin/python tools/m23_1/synth/fit.py MODEL VERSION [--iters N]
+    scratch/marinas-lab/venv/bin/python -m tools.m23_1.synth.fit MODEL VERSION [--iters N]
 
 Writes tools/m23_1/synth/params/MODEL-VERSION.json (parameters only, no audio). Versions differ in
 loss weighting and noise seed, so they sound different on purpose; see VERSIONS.
 """
 import argparse
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 from scipy.optimize import differential_evolution
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import metrics  # noqa: E402
-import models  # noqa: E402
-import refmod  # noqa: E402
+from . import metrics, models, refmod
 
 #            band weights:  0-130 130-300 300-700 700-1.5k 1.5-3k 3-6k 6-11k
 VERSIONS = {

@@ -1,8 +1,8 @@
 """Demucs stems of sabgm_t0 aligned to the Marinas clip (proxy per-instrument references; stems leak)."""
-from common import *
 from scipy import signal
+from .common import *
 
-STEM_DIR = Path("scratch/stems/sabgm_t0")
+STEM_DIR = ROOT / "scratch/stems/sabgm_t0"
 # which Demucs stem is the reference for each lab instrument (hypothesis; stems of synth game music bleed)
 MAP = {"bass": ["bass"], "drum": ["drums"], "woodblock": ["drums"], "tone": ["other"], "flute": ["other", "vocals"]}
 

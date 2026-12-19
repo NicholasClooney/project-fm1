@@ -5,7 +5,7 @@ compared with what the Marinas scorer rewards."""
 from __future__ import annotations
 import numpy as np
 from scipy import signal
-from common import S, SR, rms, db
+from .common import SR, lab, rms, db
 
 BANDS = (("sub<120", 20, 120), ("low120-500", 120, 500), ("mid500-2k", 500, 2000), ("hi2k-6k", 2000, 6000), ("air>6k", 6000, 20000))
 
@@ -66,7 +66,7 @@ def centroid(x, sr=SR):
 
 def onsets(x, sr=SR, hop=256):
     """Onset times (s) and strengths from the lab's mel flux, picked with a fixed relative threshold."""
-    fl, h = S._mel_flux(x, sr, hop=hop)
+    fl, h = lab("score")._mel_flux(x, sr, hop=hop)
     fl = fl / (fl.max() + 1e-12)
     pk, _ = signal.find_peaks(fl, height=.12, distance=int(.04 * sr / hop))
     return pk * hop / sr, fl[pk]
@@ -98,7 +98,7 @@ def clip_stats(x):
 
 
 def describe(x, sr=SR):
-    d = {"rms_db": db(rms(x)), "lufs": lufs(x, sr), "a_loud_db": S.loudness_db(x, sr), "st_range_db": short_term_range(x, sr),
+    d = {"rms_db": db(rms(x)), "lufs": lufs(x, sr), "a_loud_db": lab("score").loudness_db(x, sr), "st_range_db": short_term_range(x, sr),
          "centroid_hz": centroid(x, sr)}
     d.update(clip_stats(x)); d.update(transient_stats(x, sr)); d["bands"] = band_db(x, sr)
     return d

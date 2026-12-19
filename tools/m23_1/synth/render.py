@@ -1,6 +1,6 @@
 """Render every fitted version from its parameter file, score it, and write index + blind manifest.
 
-    scratch/marinas-lab/venv/bin/python tools/m23_1/synth/render.py [--out DIR]
+    scratch/marinas-lab/venv/bin/python -m tools.m23_1.synth.render [--out DIR]
 
 Audio comes only from tools/m23_1/synth/params/*.json through models.py (no reference samples).
 The reference audio is read here only to score and loudness-match. Output (git-ignored) goes to
@@ -9,19 +9,13 @@ scratch/m23-1-out/synth/: audio/, manifest.json (opaque ids, for tools/m23_1/bli
 """
 import argparse
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent / "blind"))
-import loudness  # noqa: E402
-import metrics  # noqa: E402
-import models  # noqa: E402
-import refmod  # noqa: E402
+from ..blind import loudness
+from . import metrics, models, refmod
 
 TAIL_S = 0.5  # silence after the hit so the page can loop it
 
@@ -43,7 +37,7 @@ def main():
     ref_lufs = loudness.lufs(ref_pad, models.SR)
     write(out / "audio" / "reference_extracted.wav", ref_pad)
     cands, key, allm = [], {}, {}
-    files = sorted((HERE / "params").glob("*.json"))
+    files = sorted((Path(__file__).resolve().parent / "params").glob("*.json"))
     # deterministic opaque order: interleave so neighbours are not the same model
     rows = []
     for f in files:

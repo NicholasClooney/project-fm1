@@ -2,7 +2,6 @@
 import json
 import shutil
 import subprocess
-import sys
 import tempfile
 import threading
 import unittest
@@ -14,9 +13,7 @@ import numpy as np
 from scipy.io import wavfile
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import loudness  # noqa: E402
-import server  # noqa: E402
+from . import loudness, server
 
 RATE = 22050
 

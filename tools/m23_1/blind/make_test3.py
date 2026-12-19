@@ -1,6 +1,6 @@
 """Build blind test 3 (original vs G vs G with the hybrid-balanced synth click) under scratch/m23-1-out/blind-3/.
 
-    PYTHONPATH=. scratch/marinas-lab/venv/bin/python tools/m23_1/blind/make_test3.py [--out DIR]
+    scratch/marinas-lab/venv/bin/python -m tools.m23_1.blind.make_test3 [--out DIR]
 
 Run from the repo root or a worktree under scratch/ (inputs are found in the main checkout).
 
@@ -31,7 +31,6 @@ matched to the original, one common scale. Slot to id mapping is only in the res
 """
 import argparse
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -39,17 +38,15 @@ from scipy.io import wavfile
 from scipy.signal import butter, resample_poly, sosfilt
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parents[2]))   # worktree / repo root, for tools.marinas
-import loudness  # noqa: E402
-from make_test1 import CUT, FADE, PEAK, find_root, lag_samples, mono, shift_early, write16  # noqa: E402
+from . import loudness
+from .make_test1 import CUT, FADE, PEAK, find_root, lag_samples, mono, shift_early, write16
 
 from tools.marinas.marinas_score import BAR, START, marinas_score  # noqa: E402
 from tools.marinas.params import TimbreParams  # noqa: E402
 from tools.marinas.registry import REGISTRY  # noqa: E402
 from tools.marinas.render import SR, Renderer  # noqa: E402
 from tools.marinas.events import Score  # noqa: E402
-from tools.m23_1.synth import models  # noqa: E402
+from ..synth import models
 
 STEPS = (7, 11)          # bar steps (sixteenths) of the click replays
 HIT_S = 0.13
