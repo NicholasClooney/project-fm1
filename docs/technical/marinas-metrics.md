@@ -26,3 +26,7 @@
 `build_set(out_dir, trials, sr, seed, title, key_path)`; each trial is `{"name", "candidates": {id: array|wav path}, "reference": optional}`. It writes `index.html` (audio tags, preference radios) and `index.md` with neutral file names (`audio/t01_a.wav`), randomized labels, and level-matched audio. The key goes to a separate file (default `<out_dir>-key.json`, outside the page folder). `unblind(key, answers)` maps answers like `{"t1": "A"}` back to candidate ids. Keep output under `scratch/` (audio is not tracked).
 
 Run tests: `python -m unittest discover -s tools/marinas/tests -t .` (needs numpy and scipy).
+
+## F/G page
+
+`python -m tools.marinas.ab_marinas --out scratch/marinas-lab/ab/<name> --cand F=f.wav --cand G=g.wav --ref reference/clip.wav --segment 0:9 --segment 9:18 [--seed N]` makes one blind trial per segment (original shown as unshuffled reference), the key at `<out>-key.json` and the six-axis scores vs the reference at `<out>-scores.json`. First run: F vs refit, `scratch/marinas-lab/ab/f-vs-refit` (the two are near-identical, as expected).
