@@ -1,0 +1,230 @@
+# The Blank Canvas's instruments in fm1-base's host simulator: the drum kits (a sound a key, the octave ignored),
+# a take with the drum kit, then each of the 36 played (instruments.wav, to listen to).
+#   firmware/build/host/tidepool_host firmware/tests/instruments.txt firmware/build/host
+wait 800
+spin PRESET 13
+wait 900
+expect bank 13
+tap GLO
+wait 30
+expect recmode 1
+# PRESET: the drum kit (19); OCT+ says the kit has no octave, the screen shows KIT
+spin PRESET 19
+wait 30
+expect instr 19
+tap OCT+
+wait 30
+expect oct 1
+shot instr_kit.png
+wav instruments.wav
+# a beat on the kit: kick, hat, snare, hat
+tapkey 0 100
+wait 220
+tapkey 5 100
+wait 220
+tapkey 2 100
+wait 220
+tapkey 5 100
+wait 220
+tapkey 0 100
+wait 220
+tapkey 0 100
+wait 220
+tapkey 2 100
+wait 220
+tapkey 10 100
+wait 220
+expect voices >0
+tap OCT-
+wait 30
+expect oct 0
+# a take: one bar, kick and snare
+spin K1 -2
+wait 30
+tap REC
+wait 30
+tap REC
+wait 30
+wait 7400
+expect rs 3
+tapkey 0 100
+wait 800
+tapkey 2 100
+wait 800
+tapkey 0 100
+wait 800
+tapkey 2 100
+wait 800
+tap REC
+wait 100
+expect rs 0
+expect used0 1
+expect notes0 4
+expect linstr0 19
+wait 1500
+# each instrument after the kit: three notes, a chord's worth
+spin PRESET 1
+wait 30
+expect instr 20
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 21
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 22
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 23
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 24
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 25
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 26
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 27
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 28
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 29
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 30
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 31
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 32
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 33
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 34
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 35
+tapkey 7 100
+wait 300
+tapkey 11 100
+wait 300
+tapkey 14 100
+wait 300
+wait 900
+spin PRESET 1
+wait 30
+expect instr 35
+wait 3000
+wavstop

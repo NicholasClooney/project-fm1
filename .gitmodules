@@ -1,0 +1,3 @@
+[submodule "firmware/tidepool/base"]
+	path = firmware/tidepool/base
+	url = https://github.com/charlesvestal/fm1-base
