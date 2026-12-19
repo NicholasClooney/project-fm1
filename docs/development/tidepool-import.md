@@ -16,7 +16,7 @@ Upstream history stays upstream. Native `git subtree add/pull` makes merge commi
 
 1. Import of upstream `3c2e588` (the exact revision the offline Tidepool BT zip was based on, found by diffing the zip's tree against every upstream commit).
 2. Bluetooth: bump fm1-base to the Bluetooth-audio revision and send A2DP audio from the FX button. Self-contained: it must export alone onto upstream, so it never touches autosave or WebAssembly code.
-3. Autosave: per-scene loop persistence, debounced autosave, the HOME config screen. Ours only, not for upstream. **Known not working**: on real use autosave does not seem to save yet. Not investigated.
+3. Autosave: per-scene loop persistence, debounced autosave, the HOME config screen. Ours only, not for upstream. Works on a real FM1 (user's hardware test).
 4. WebAssembly emulator and WebMIDI installer. Ours only, not for upstream.
 
 Only the Bluetooth commit is meant to go upstream.

@@ -1,6 +1,6 @@
 # Tidepool Bluetooth audio: draft upstream pull request
 
-Summary: the draft title and description for sending our Bluetooth audio commit to https://github.com/pjh-133/tidepool-fm1 from the fork https://github.com/NicholasClooney/fork-tidepool-fm1. Nothing is pushed and no pull request is open. The branch waits for the user's approval.
+Summary: the draft title and description for sending our Bluetooth audio commit to https://github.com/pjh-133/tidepool-fm1 from the fork https://github.com/NicholasClooney/fork-tidepool-fm1. The pull request is open: https://github.com/pjh-133/tidepool-fm1/pull/2, from branch `bt-audio-output` (commit `05dd003`) of the fork.
 
 ## Where it stands
 

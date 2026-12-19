@@ -6,4 +6,4 @@ Custom firmware for the M-VAVE FM1, one folder each. See [Tidepool firmware impo
 
 ## Autosave status
 
-**Known not working.** Autosave (per-scene loop persistence, a debounced save two seconds after the last edit, the HOME config screen with its toggle) passes the host simulator tests, but in use on real hardware it does not seem to save yet. It has not been investigated. Use the SAVE button until it is. Do not rely on a power cycle keeping a mix.
+Autosave (per-scene loop persistence, a debounced save two seconds after the last edit, the HOME config screen with its toggle) works on a real FM1, confirmed by the user.
