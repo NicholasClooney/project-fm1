@@ -1,6 +1,6 @@
-# Layer rounds 4 to 6 (anchor plus one FM layer)
+# Layer rounds 5 to 7 (anchor plus one FM layer)
 
-Summary: from round 3 every candidate is the anchor c06 (Mix7 without Air) plus only the Air-role FM layer. `candidates/search_other.py` searches the layer parameters against the Demucs `other` stem; `candidates/build_rounds.py` builds three review rounds (numbered 4 to 6: round 3 is `build_round3.py`, raw/cleaned/V7 notes) from the result. The anchor is a reference_only control (sample-based); the layer is synthesised. Scores are distances, never "% restored".
+Summary: from round 3 every candidate is the anchor c06 (Mix7 without Air) plus only the Air-role FM layer. `candidates/search_other.py` searches the layer parameters against the Demucs `other` stem; `candidates/build_rounds.py` builds three review rounds (numbered 5 to 7: round 3 is `build_round3.py`, round 4 `build_round4.py`) from the result. The anchor is a reference_only control (sample-based); the layer is synthesised. Scores are distances, never "% restored".
 
 ## Search
 
@@ -13,11 +13,11 @@ Same space as `candidates/search.py` (organ-darker, 6 carriers, envelope, note l
 
 ## Rounds
 
-`uv run python -m candidates.build_rounds [--rounds 4 5 6] [--transcribed PATH]`, output `scratch/rounds/roundN/candidates/` (review page layout, plus `params.json`).
+`uv run python -m candidates.build_rounds [--rounds 5 6 7] [--transcribed PATH]`, output `scratch/rounds/roundN/candidates/` (review page layout, plus `params.json`).
 
-- Round 4: anchor and 8 farthest-first picks of the search, V7 notes.
-- Round 5: anchor and 4 of those parameter sets, each as a V7 version and a transcribed-notes version.
-- Round 6: anchor and 4 existing voice families (pad, lead, organ-reedier, deep-organ), V7 and transcribed.
+- Round 5: anchor and 8 farthest-first picks of the search, V7 notes.
+- Round 6: anchor and 4 of those parameter sets, each as a V7 version and a transcribed-notes version.
+- Round 7: anchor and 4 existing voice families (pad, lead, organ-reedier, deep-organ), V7 and transcribed.
 
 Spread rule: drop a pick whose layer alone correlates above 0.85 with an accepted one, and any clip whose full mix correlates above 0.98 with another (the shared anchor makes full-mix correlation alone far too lenient). Equal RMS over the window, one common gain. Transcribed notes: `--transcribed`, else `scratch/notes/air_transcribed.json`, else the basic-pitch `other` MIDI (fallback, noted in the candidate text).
 

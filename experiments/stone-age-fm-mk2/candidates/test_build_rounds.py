@@ -42,5 +42,10 @@ class RoundsTest(unittest.TestCase):
                 self.assertTrue((out / name).exists())
 
 
+class RoundNumbers(unittest.TestCase):
+    def test_default_rounds_do_not_collide_with_rounds_3_and_4(self):
+        self.assertEqual(br.DEFAULT_ROUNDS, [5, 6, 7])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
-"""Rounds 4 to 6: the anchor c06 plus one FM layer, V7 notes next to transcribed notes.
+"""Rounds 5 to 7: the anchor c06 plus one FM layer, V7 notes next to transcribed notes.
 
-    uv run python -m candidates.build_rounds [--rounds 4 5 6] [--transcribed PATH]
+    uv run python -m candidates.build_rounds [--rounds 5 6 7] [--transcribed PATH]
 
 Every candidate is the anchor mix c06 (Mix7 without Air: groove, drums, bass; reference_only
 samples) with only the Air-role layer added. The anchor is candidate 01 of each round. No bare FM
@@ -8,9 +8,9 @@ renders. Variants are spread out on purpose: a pick is dropped when its full mix
 0.98 with an accepted clip, or its layer's band spectrogram is under 2 dB from an accepted one (waveform correlation of
 layers that share notes is above 0.99 whatever the voice, so it cannot measure audibility), and picks are chosen farthest-first.
 
-  round 4: search top (scored against the Demucs 'other' stem), 8 spread layers, V7 MIDI notes
-  round 5: 4 of those parameter sets, each as a V7 version and a transcribed-notes version
-  round 6: 4 existing voice families (pad, lead, organ-reedier, deep-organ), V7 and transcribed
+  round 5: search top (scored against the Demucs 'other' stem), 8 spread layers, V7 MIDI notes
+  round 6: 4 of those parameter sets, each as a V7 version and a transcribed-notes version
+  round 7: 4 existing voice families (pad, lead, organ-reedier, deep-organ), V7 and transcribed
 
 Transcribed notes: --transcribed (worker-A schema start_s/dur_s/midi/vel) or, when absent,
 scratch/notes/air_transcribed.json, else the basic-pitch 'other' MIDI. Output:
@@ -111,6 +111,9 @@ def write_round(out, entries, orig, anchor):
     return manifest
 
 
+DEFAULT_ROUNDS = [5, 6, 7]  # rounds 3 and 4 are build_round3 and build_round4
+
+
 def build_rounds(samgir, rounds, transcribed, search_tag="v7"):
     r = s.Renderer(samgir)
     tmp = ROUNDS / "_t0.wav"
@@ -136,13 +139,13 @@ def build_rounds(samgir, rounds, transcribed, search_tag="v7"):
     picks = spread_pick(list(cache.values()),
                         lambda p: sc.features(layer_v7(p))["db"][2048], 8)
     info = {}
-    if 4 in rounds:
+    if 5 in rounds:
         E = [anchor_entry]
         for i, row in enumerate(picks):
             E.append((r.anchor + layer_v7(row["params"]), "emu", txt(row, f"spread pick {i + 1}", "V7 MIDI notes"),
                       False, row["params"]))
-        info[4] = write_round(ROUNDS / "round4" / "candidates", E, orig, r.anchor)
-    if 5 in rounds:
+        info[5] = write_round(ROUNDS / "round5" / "candidates", E, orig, r.anchor)
+    if 6 in rounds:
         E = [anchor_entry]
         for i, row in enumerate(picks[:4]):
             E.append((r.anchor + layer_v7(row["params"]), "emu", txt(row, f"pair {i + 1}", "V7 MIDI notes"),
@@ -150,8 +153,8 @@ def build_rounds(samgir, rounds, transcribed, search_tag="v7"):
             E.append((r.anchor + r.layer(row["params"], tnotes), "emu",
                       txt(row, f"pair {i + 1}", f"TRANSCRIBED notes ({len(tnotes)} vs {len(r.air)}; {tsrc})"),
                       False, row["params"]))
-        info[5] = write_round(ROUNDS / "round5" / "candidates", E, orig, r.anchor)
-    if 6 in rounds:
+        info[6] = write_round(ROUNDS / "round6" / "candidates", E, orig, r.anchor)
+    if 7 in rounds:
         E = [anchor_entry]
         rms_a = b.rms(r.anchor)
         for name, (voice, dur) in FAMILIES.items():
@@ -160,14 +163,14 @@ def build_rounds(samgir, rounds, transcribed, search_tag="v7"):
                 lay = b.match(lay, rms_a * 0.6)
                 E.append((r.anchor + lay, "emu", f"anchor + voice family {name} (note length x{dur}), {nname}; "
                           f"layer gain 0.6", False, dict(voice=voice, air_dur=dur, layer_gain=0.6)))
-        info[6] = write_round(ROUNDS / "round6" / "candidates", E, orig, r.anchor)
+        info[7] = write_round(ROUNDS / "round7" / "candidates", E, orig, r.anchor)
     return info
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--samgir", type=Path, default=b.MK2 / "scratch" / "samgir-agent")
-    ap.add_argument("--rounds", type=int, nargs="+", default=[4, 5, 6])
+    ap.add_argument("--rounds", type=int, nargs="+", default=DEFAULT_ROUNDS)
     ap.add_argument("--transcribed", type=Path, default=None)
     ap.add_argument("--search-tag", default="v7")
     a = ap.parse_args()
