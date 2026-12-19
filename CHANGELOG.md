@@ -1,5 +1,12 @@
 # Changelog
 
+## Transcribe all 11 StoneAge sources and check them against V7
+
+`v0.52.0` · 2026-12-19 · Feature
+
+- `tools/transcribe_all.py` runs Demucs and basic-pitch over every source ogg (cached, resumable); `tools/crosscheck.py` scores the t0 window against the V7 MIDI and writes per-layer note files.
+- Results: Air and Dry onsets are mostly found but with many extra notes; the bass stem does not match V7. Cross-ogg repeats are unproven. See docs/technical/transcription-crosscheck.md.
+
 ## Review page on a phone
 
 `v0.51.0` · 2026-12-19 · Feature
