@@ -5,6 +5,7 @@
 | Blind review page with instant switching and original reference | done | `review/` |
 | Ear model calibrated from the user's first 1-5 ratings | open | round 0 collects the ratings |
 | Round-aware review page (`--round N`, one data dir and result set per round) | done | `uv run python -m review --round 1` |
+| Review page A/B button and high-band-only (1 kHz high-pass) toggle | done | `review/` |
 | FM needs its own drum answer: every "good groove" candidate uses V7 sampled drums | open | from [round 0](../research/round0-ratings.md) |
 | Fix notes before timbre: "wrong notes" is on most low scores | open | from round 0 |
 | Anchor-based rounds: every candidate is c06 with only the layer under test changed | open | rule from [round 1](../research/round1-ratings.md), for round 2+ |
