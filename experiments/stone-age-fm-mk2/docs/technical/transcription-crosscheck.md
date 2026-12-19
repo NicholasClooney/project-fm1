@@ -22,14 +22,14 @@ Inputs: `scratch/samgir-agent/upload/*.ogg` (11 files), `scratch/samgir-agent/V7
 - Drums: basic-pitch is not used; onsets come from spectral flux on `drums.wav`, so only the onset column means anything for drums.
 - Cross-ogg: 12 x frame (0.25 s) chroma of the t0 window template slid over each ogg's stem notes; cosine; also best over 12 transpositions. The t0 placement itself is excluded. No tempo scaling.
 
-## Results (80 ms, window 4.9 s; 8-bar figures in `scratch/crosscheck.md`)
+## Results (80 ms, window 4.9 s; rerun on the batch-run stems of 2026-12-19, which differ slightly from the first run (est 54 / 14 Air then, 50 / 12 now: another demucs pass);  8-bar figures in `scratch/crosscheck.md`)
 
 | pair | est | ref | onset P/R | pitch-class P/R | exact P/R |
 |---|---|---|---|---|---|
-| other>=66 vs V7 Air | 14 | 8 | 0.43/0.75 | 0.43/0.75 | 0.43/0.75 |
-| other<66 vs V7 Dry | 40 | 28 | 0.65/0.93 | 0.42/0.61 | 0.38/0.54 |
-| other(all) vs V7 Air+Dry | 54 | 36 | 0.65/0.97 | 0.48/0.72 | 0.39/0.58 |
-| bass vs V7 Dry | 15 | 28 | 0.87/0.46 | 0.13/0.07 | 0/0 |
+| other>=66 vs V7 Air | 12 | 8 | 0.50/0.75 | 0.50/0.75 | 0.50/0.75 |
+| other<66 vs V7 Dry | 38 | 28 | 0.66/0.89 | 0.42/0.57 | 0.39/0.54 |
+| other(all) vs V7 Air+Dry | 50 | 36 | 0.64/0.89 | 0.50/0.69 | 0.42/0.58 |
+| bass vs V7 Dry | 14 | 28 | 0.79/0.39 | 0.07/0.04 | 0/0 |
 | drums onsets vs V7 Hands+Low | 32 | 45 | 0.88/0.62 | n/a | n/a |
 | drums onsets vs V7 Low | 32 | 17 | 0.50/0.94 | n/a | n/a |
 

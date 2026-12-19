@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crosscheck  # noqa: E402
 import midi_io  # noqa: E402
 
+VERSION = 1  # bump when a step's behaviour changes, so old cache entries are not reused
 HERE = crosscheck.HERE
 STEMS = HERE / "scratch" / "stems"
 OUT = HERE / "scratch" / "cleaned"
@@ -108,7 +109,7 @@ def digest(*parts):
 def cache_key(folder, stem, p):
     midi = (folder / "midi" / f"{stem}.mid").read_bytes()
     wav = (folder / "stems" / f"{stem}.wav").read_bytes()
-    return digest(json.dumps(asdict(p), sort_keys=True), midi, wav)
+    return digest(f"v{VERSION}", json.dumps(asdict(p), sort_keys=True), midi, wav)
 
 
 def clean_stem(name, folder, stem, p, out=OUT, load=raw_notes, detect=stem_onsets):

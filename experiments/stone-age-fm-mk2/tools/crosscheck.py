@@ -145,9 +145,10 @@ def load_v7(path=V7_MIDI):
 def read_wav_mono(path):
     from scipy.io import wavfile
     sr, x = wavfile.read(path)
-    x = x.astype(np.float64)
-    if x.dtype.kind == "i" or np.abs(x).max() > 1.5:
-        x = x / 32768.0
+    if x.dtype.kind == "i":
+        x = x.astype(np.float64) / float(np.iinfo(x.dtype).max + 1)
+    else:
+        x = x.astype(np.float64)
     return sr, (x.mean(1) if x.ndim == 2 else x)
 
 

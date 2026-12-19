@@ -62,9 +62,11 @@ def _events(track):
 def read_notes(path, tempo_us=500000):
     """Return {track_index: [dict(start_s, dur_s, midi, vel)]} sorted by start. Tempo map from all tracks."""
     ppq, chunks = _chunks(Path(path).read_bytes())
-    tempos = [(0, tempo_us)]
+    tempos = []
     for c in chunks:
         tempos += [(t, a) for t, s, a, _ in _events(c) if s == "tempo"]
+    if not any(t == 0 for t, _ in tempos):
+        tempos.append((0, tempo_us))
     tempos = sorted(set(tempos))
 
     def secs(tick):

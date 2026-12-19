@@ -1,5 +1,13 @@
 # Changelog
 
+## Fix MIDI tempo and WAV scaling in the transcription tools
+
+`v0.53.1` · 2026-12-19 · Fix
+
+- `read_notes` no longer adds a 500000 us tempo when the file sets one at tick 0, so note times are right for non-120 BPM files.
+- `read_wav_mono` scales int16 and int32 wavs by their own range; the cleanup cache key now includes a VERSION.
+- The crosscheck table now matches the stems actually used (50 notes in the t0 window, not 54).
+
 ## Clean transcribed notes by script and compare them by ear
 
 `v0.53.0` · 2026-12-19 · Feature
