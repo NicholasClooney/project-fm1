@@ -1,21 +1,22 @@
 # project-fm1
 
-Music experiments for the M-VAVE FM1 FM synthesizer, controlled over BLE MIDI, with the shared code they build on.
+Music and firmware experiments for the M-VAVE FM1 pocket FM synthesizer: generative music played over Bluetooth MIDI, and custom firmware that runs on the FM1 itself.
 
-## Layout
+This is a hobby project, not made or supported by M-VAVE. Nothing here is a finished product.
 
-- [lib/](lib/fm1-core/README.md): shared code. `fm1-core` holds the FM1 BLE MIDI driver (`fm1`) and the offline DX7 emulator (`emu`).
-- [firmware/](firmware/README.md): custom FM1 firmware; Tidepool as a squashed subtree. Clone with `--recursive`.
-- [experiments/](experiments/README.md): one folder per experiment, each with its own README, docs and tests.
-- [docs/](docs/README.md): repo-level docs (development workflow, decisions).
+## What is in it
 
-## Status
+| Folder | What | Status |
+|---|---|---|
+| [experiments/stone-age-fm](experiments/stone-age-fm/README.md) | Generative Stone Age style game music: a grammar driven composer, an ambient engine and an offline DX7 style renderer | Prototype, works on a Mac with an FM1 |
+| [lib/fm1-core](lib/fm1-core/README.md) | Shared code: the FM1 BLE MIDI driver (`fm1`) and the offline DX7 emulator (`emu`) | Used by the experiments |
+| [firmware/tidepool](firmware/README.md) | [Tidepool](https://github.com/pjh-133/tidepool-fm1), an ambient loop instrument that replaces the FM1's firmware, with Bluetooth audio output added | Experimental, see the limits below |
 
-Prototype. The first experiment, [stone-age-fm](experiments/stone-age-fm/README.md), has a MIDI CLI, an ambient engine, a grammar driven composer and an offline renderer.
+More experiments get their own folder under [experiments/](experiments/README.md).
 
-## Getting started
+## Try it
 
-Install [uv](https://docs.astral.sh/uv/) and connect the FM1 over Bluetooth MIDI in macOS Audio MIDI Setup. This repo is a uv workspace; run an experiment from its own folder, for example:
+Install [uv](https://docs.astral.sh/uv/). For the music experiments, connect the FM1 over Bluetooth MIDI in macOS Audio MIDI Setup, then run an experiment from its own folder:
 
 ```sh
 cd experiments/stone-age-fm
@@ -24,10 +25,37 @@ uv run engine.py --dry-run --seed 7
 
 The driver's commands and safety limits are in [lib/fm1-core](lib/fm1-core/README.md).
 
+For Tidepool, clone with submodules, because the firmware builds on [fm1-base](https://github.com/charlesvestal/fm1-base):
+
+```sh
+git clone --recursive <this repo>
+scripts/tidepool-build.sh test      # host simulator and its test scripts
+scripts/tidepool-build.sh bundle    # browser emulator as one HTML page (needs Emscripten)
+```
+
+The build needs Python with Pillow, and Emscripten for the browser emulator. [Tidepool import](docs/development/tidepool-import.md) has the details, the pinned versions and how the toolchains were checked.
+
+## Tidepool and its upstream
+
+`firmware/tidepool` is a squashed copy of upstream [pjh-133/tidepool-fm1](https://github.com/pjh-133/tidepool-fm1), imported as one commit, with our changes as separate commits on top:
+
+1. **Bluetooth audio**: A2DP output to speakers and headphones from the FX button, on a newer fm1-base. Kept self-contained so it can go upstream on its own.
+2. **Autosave**: remembers each scene's loops and saves after an edit, with a HOME config screen.
+3. **Browser emulator and bundle**: demo Bluetooth devices in the emulator and a one-file offline page.
+
+Only the Bluetooth change is meant for upstream. The fork [NicholasClooney/fork-tidepool-fm1](https://github.com/NicholasClooney/fork-tidepool-fm1) is where that pull request will come from. Nothing has been pushed or proposed yet. Scripts in `scripts/` update from upstream and export commits back out; see the [import doc](docs/development/tidepool-import.md).
+
+## Honest status
+
+- **Autosave does not work yet.** It passes the host simulator tests but does not seem to save on real hardware. It has not been investigated. Use the SAVE button.
+- **Bluetooth audio** has been run in the host and browser simulators here, with a stand-in radio. The only hardware test is the author's own offline build, which this repo cannot reproduce.
+- **The device firmware build was not verified here**: the JieLi toolchain and SDK were not installed. Nothing in this repo flashes an FM1.
+- Installing custom firmware replaces the FM1's own firmware. It can lose recordings or leave the device unable to start. Read [Tidepool's own warnings](firmware/tidepool/README.md) first and keep a way back to the stock firmware.
+
 ## Contributing
 
 Ideas and fixes are welcome. Start with the [docs](docs/README.md); [AGENTS.md](AGENTS.md) lists the conventions for commits and branches.
 
 ## License
 
-See [LICENSE](LICENSE).
+The repository is under the [MIT License](LICENSE). `firmware/tidepool` keeps its own licenses: Tidepool is under MPL 2.0, and fm1-base and felucca-bsp carry theirs.
