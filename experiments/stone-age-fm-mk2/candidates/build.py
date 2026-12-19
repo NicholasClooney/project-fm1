@@ -108,7 +108,7 @@ def emu_render(notes, voice, dur_scale, seconds, vel_scale=1.0):
         on = t / TICKS_PER_SEC
         ev.append((on, "on", k, max(1, min(127, int(v * vel_scale)))))
         ev.append((on + max(0.03, d / TICKS_PER_SEC * dur_scale), "off", k, 0))
-    audio = emu.render([dict(voice=emu.load_voice(VOICES / voice), channel=0,
+    audio = emu.render([dict(voice=emu.load_voice(VOICES / voice if isinstance(voice, str) else voice), channel=0,
                              events=ev)], seconds + 0.5, sr=44100)
     mono = audio[:, 0].astype(np.float64)
     return resample_poly(mono, 1, 2)[:N]

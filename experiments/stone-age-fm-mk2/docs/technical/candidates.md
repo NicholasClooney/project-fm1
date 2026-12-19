@@ -45,3 +45,20 @@ The mix inside each emu clip is a fixed 0.6 Air, 0.4 Dry, 0.5 drums (peak-normal
 - `V7/Mix7.wav` cross-correlates with the decoded t0 at lag 0 over this window (normalised peak 0.59).
 - Stems in `V7/` sum to `Mix7.wav` (same gain), so swapping a stem is a plain subtraction and add.
 - Equal-RMS matching is the loudness model here, not LUFS. Peak after matching is 0.97 at most.
+
+## Round 1: single-variable variants around c11
+
+Round 0 result: c06 and c01 on top; c11 was the only FM render that worked (organ-darker Air, bass Dry, synthesised drums). Round 1 changes one thing per clip against c11, same MIDI, same window, same equal-RMS match, no source audio except the anchor.
+
+Regenerate from `experiments/stone-age-fm-mk2`: `../../../marinas-lab/venv/bin/python -m candidates.build_round1` (output `scratch/rounds/round1/candidates/`, same layout and manifest as round 0, the hidden note names the variable and value).
+
+| id | variable | change vs c11 |
+|---|---|---|
+| r1-01 | anchor | c06 (Mix7 without Air), reference_only |
+| r1-02 | baseline | c11 reproduced (correlation 1.000) |
+| r1-03 / r1-04 | brightness up / down | output level of harmonics 2, 3, 4 by +15 / -20 |
+| r1-05 / r1-06 | decay shorter / longer | Air note length x0.75 / x3.0 (c11 x1.5) |
+| r1-07 / r1-08 | detune wide / none | operator detune alternating 14/0 / all 7 (c11 6 to 8) |
+| r1-09 / r1-10 | layers fewer / more | 3 of 6 operators / a second Air part an octave up at half level |
+
+organ-darker is six additive carriers (algorithm 32, harmonics x0.5, 1, 1, 2, 3, 4), so "brightness" is the upper harmonics' levels, not modulation index. Brightness down and fewer operators are quiet changes (waveform correlation with c11 about 0.997), so they may be hard to hear.
