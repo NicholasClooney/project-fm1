@@ -10,3 +10,4 @@
 | Anchor-based rounds: every candidate is c06 with only the layer under test changed | open | rule from [round 1](../research/round1-ratings.md), for round 2+ |
 | Drop near-duplicate candidates (correlation above about 0.98) and space parameters far apart | open | rule for round 2+ |
 | FM layer built from transcribed notes of the original stem (Demucs + basic-pitch), compared with the V7 MIDI version | open | rule for round 2+ |
+| Scripted note clean-up (snap onsets, drop octave/twelfth duplicates, velocity threshold) before synthesis, no hand editing | tried | [note-cleanup.md](../technical/note-cleanup.md): small gain on t0 (extras 18 to 15); round 3 compares it by ear |

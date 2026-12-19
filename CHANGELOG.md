@@ -1,5 +1,12 @@
 # Changelog
 
+## Clean transcribed notes by script and compare them by ear
+
+`v0.53.0` · 2026-12-19 · Feature
+
+- `tools/cleanup_notes.py` snaps note onsets to stem onsets, drops octave and twelfth duplicates and applies a velocity threshold, cached per stem for all 26 stems; `tools/compare_v7.py` reports matched, extra and missing notes against V7.
+- On t0 the clean-up trims extra notes (18 to 15) but fixes no wrong pitches. `candidates/build_round3.py` queues a listening round (raw, cleaned and V7 notes on the c06 anchor). See docs/technical/note-cleanup.md.
+
 ## Transcribe all 11 StoneAge sources and check them against V7
 
 `v0.52.0` · 2026-12-19 · Feature

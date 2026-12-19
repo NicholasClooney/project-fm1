@@ -5,3 +5,4 @@
 - [next-steps.md](next-steps.md): work after round 0 (model downloads to vet, CMA-ES fitting, the ear model).
 - [toolchain.md](toolchain.md): demucs and basic-pitch venvs, pins, weights and `tools/run_stems.py`.
 - [transcription-crosscheck.md](transcription-crosscheck.md): demucs + basic-pitch over the 11 oggs vs the V7 MIDI, `tools/transcribe_all.py`, `tools/crosscheck.py`, note files.
+- [note-cleanup.md](note-cleanup.md): scripted note clean-up (onset snap, harmonic dedupe, threshold), cleaned vs raw vs V7 on t0, round 3.
