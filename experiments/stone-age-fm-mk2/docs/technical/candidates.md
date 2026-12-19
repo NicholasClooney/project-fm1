@@ -62,3 +62,33 @@ Regenerate from `experiments/stone-age-fm-mk2`: `uv run python -m candidates.bui
 | r1-09 / r1-10 | layers fewer / more | 3 of 6 operators / a second Air part an octave up at half level |
 
 organ-darker is six additive carriers (algorithm 32, harmonics x0.5, 1, 1, 2, 3, 4), so "brightness" is the upper harmonics' levels, not modulation index. Brightness down and fewer operators are quiet changes (waveform correlation with c11 about 0.997), so they may be hard to hear.
+
+## Parameter search and round 2
+
+Rule from the round 1 feedback: every candidate is the anchor mix **c06** (Mix7 without Air: groove, drums, bass) plus one FM layer for the Air/lead role, never a bare FM render. The anchor is built from samples cut from the original, so all of round 2 carries that source audio; the anchor is the `reference_only` control and the layer is the thing under test.
+
+`candidates/search.py` explores the layer's FM voice parameters in emu, offline, with no new dependencies. CMA-ES (`cma`) is not in the uv env, so it is seeded random sampling followed by a (mu+lambda) evolution strategy (mutate the 8 best, step shrinking from 25% to 7% of each range over the budget). The layer plays the V7 Air MIDI notes through a variation of `organ-darker`; its RMS is `layer_gain` (0.3 to 0.9) times the anchor's, so the anchor groove stays dominant.
+
+Run in the background (logs and cache under `scratch/search/`, gitignored):
+
+```sh
+nohup uv run python -m candidates.search --minutes 12 --workers 8 > scratch/search/run.log 2>&1 &
+```
+
+Every evaluation is appended to `scratch/search/evals.jsonl` keyed by the SHA-1 of the canonical parameter JSON, so a rerun resumes and never re-renders a point. One render plus score takes about 0.1 s. (`scratch/search/old-bare/` holds the abandoned first search over bare FM renders.)
+
+**Parameters** (ranges in `SPACE`): output level and harmonic ratio of each of the six additive operators (brightness, layers, ratios), detune spread, feedback on operator 6 (the only modulation index while the voice is algorithm 32, six carriers), envelope sustain, decay and release rates, note-length scale (decay), an optional octave-up layer, and `layer_gain`. Not searched: real FM algorithms with modulators, the anchor's drums and bass (they are fixed samples).
+
+**Objective** (a distance of the *mixed result* from the original window, lower is closer; loudness equalised to the original's RMS first):
+
+`score = band_LSD/10 + (1 - onset_corr) + (1 - chroma_cos)`
+
+- band LSD: mean absolute difference of log band power in dB, STFT sizes 512, 1024, 2048, 4096 (75% overlap), 48 log-spaced bands 60 Hz to 9 kHz, both spectra floored 80 dB below the original's peak, **only over the bands where the V7 Air stem is within 30 dB of its peak** (bands 20 to 37, the layer's band).
+- onset_corr: Pearson correlation of the positive spectral flux (1024 window, summed over all bands) with the original's.
+- chroma_cos: mean frame cosine similarity of 12-bin chroma (55 to 2000 Hz).
+
+Reference points on this window: anchor c06 1.04, Mix7 0.85 (plays the source Air), c11 layer on the anchor 0.95, white noise 2.26. The search finds about 0.62, better than Mix7, which says the objective is easy to satisfy and is **not** "% restored" and does not predict the listening rating. The listening rounds stay the judge.
+
+**Round 2**: `uv run python -m candidates.build_round2` writes `scratch/rounds/round2/candidates/` (same layout, plus `params.json` and a copy of the transcribed MIDI): r2-01 the anchor alone, r2-02 the c11 layer, r2-03 and r2-04 the best distinct search results, r2-05 and r2-06 diverse ones (farthest in waveform correlation among results within 0.4 of the best score), r2-07 and r2-08 the same kind of layer driven by **transcribed notes** (Demucs `other` stem through basic-pitch, from worker C's `scratch/stems/<sha>/midi/other.mid`, 440 ticks per second, 51 notes against 25 in the V7 MIDI) with the c11 voice and the first searched voice that stays distinct. Selection rules: no pair of clips, anchor included, correlates above 0.98 (equal-RMS clips; `max_pairwise_corr` is in the manifest), and picks differ by more than 0.15 mean normalised parameter distance. Each hidden note has the score and the parameters changed against c11. Pass `--stems DIR` if the stems live elsewhere.
+
+Search run recorded: 50229 evaluations in 12 minutes, best score 0.60 (LSD 4.3 dB, onset 0.90, chroma 0.92).
