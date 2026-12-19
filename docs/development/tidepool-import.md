@@ -23,7 +23,7 @@ Only the Bluetooth commit is meant to go upstream.
 
 ## Update from upstream
 
-`scripts/tidepool-import.sh <repo-or-path> <sha>` imports the first time, or, when `firmware/tidepool` exists, applies the upstream diff from the recorded sha to the new one as a single commit, with a 3-way merge so our commits survive.
+`scripts/tidepool-import.sh <repo-or-path> <sha>` imports the first time, or, when `firmware/tidepool` exists, applies the upstream diff from the recorded sha to the new one as a single commit, with a 3-way merge so our edits to files survive. Submodule pins are handled apart: only a pin that changed upstream between the two shas is moved, and only if ours still equals the old upstream pin. Our Bluetooth commit moves `base`, so an upstream pin change there stops the script with a conflict message and you decide by hand. A pin upstream deletes is dropped.
 
 ## Export to upstream
 
@@ -32,3 +32,30 @@ Only the Bluetooth commit is meant to go upstream.
 ## Toolchains
 
 Host simulator tests need a C compiler and Python only. The browser emulator needs Emscripten. A real-device build needs the JieLi toolchain and SDK, which are downloaded by upstream scripts without checksums. Do not download without checking provenance first. Do not flash the FM1 from this repo's tests.
+
+## Fork and pull request
+
+The user's fork https://github.com/NicholasClooney/fork-tidepool-fm1 is the vehicle for the Bluetooth pull request. `scripts/tidepool-export.sh` prints the push command for it (override with `TIDEPOOL_FORK`) but never runs it, and this repo has no remote for it. Pushing and opening the pull request wait for the user's approval.
+
+## Pins are fetchable
+
+Both pins were fetched from the real URLs on 2026-12-19 with `git clone --recursive`, so they exist today:
+
+- fm1-base `3a1320992d02fc030cc195558d0dfad0368e1085` is the head of `origin/main` of https://github.com/charlesvestal/fm1-base. It carries no tag, so it lives only on `main`; if upstream ever rewrites `main`, the pin could vanish. Keep a local copy of the objects (`git submodule update --init --recursive` caches them in `.git/modules`) or ask for a tag.
+- felucca-bsp `033f8279df35af942973964fae01872be12759a1` is the head of `origin/main` of https://github.com/hugelton/felucca-bsp, the pin fm1-base `3a13209` records.
+
+Check again with `git submodule update --init --recursive`.
+
+## Notes for agents
+
+- `firmware/tidepool/web/tp.wasm` is upstream's own committed artifact. It stays so the import tree equals upstream's. Never rebuild and commit it; build the emulator with `scripts/tidepool-build.sh web`, whose output is gitignored.
+- `fm1.toml`'s `bt_audio_sim = true` only affects the host simulator and the browser emulator (fm1-base `tools/build.py`, `bta_sim()`): a stand-in radio so the app links and the tests run. The device build never uses it, so the exported Bluetooth commit ships no simulator into the firmware.
+- Export needs `TIDEPOOL_EXPORT` under `scratch/`; the script deletes that folder first.
+
+## Verified (2026-12-19)
+
+- Host simulator: all nine scripts in `firmware/tidepool/firmware/tests` pass from a clean recursive clone. Pillow 13.0.0 comes from fm1-base's `uv.lock` (hash locked) in a venv outside the repo.
+- Export: the Bluetooth commit alone lands on upstream `3c2e588`, and its tree equals the commit's `firmware/tidepool` tree.
+- Update: `3c2e588` to `34e2e40` applies as one commit and keeps our `base` pin. A moved upstream pin stops with a conflict message.
+- Browser emulator: built with Emscripten 7.0.5 (`8a4769663e53a3b44b1da03809cb079b45e032a4`) from emsdk `7f4280111b8477703938110161e480c85229f710` (release build `0c579737e35d4ae5609d3984dbda51ac113f7dff`, installed with `emsdk install 7.0.5` from storage.googleapis.com into a scratch folder). **emsdk does no archive SHA verification**: it downloads over HTTPS from storage.googleapis.com and trusts that, then deletes the archives, so no checksum was recorded. Python 3.13.3 for emsdk came the same way. `scripts/tidepool-build.sh bundle` makes the one-file page. Not opened in a browser, and the screen reader voice is not included (no fm1-reader).
+- **Skipped on purpose**: the JieLi device firmware build (JieLi toolchain, AC79 SDK, Docker) and so the web installer page, which needs a release `.fwsc`. Nothing was flashed or sent to an FM1.

@@ -5,6 +5,7 @@ Music experiments for the M-VAVE FM1 FM synthesizer, controlled over BLE MIDI, w
 ## Layout
 
 - [lib/](lib/fm1-core/README.md): shared code. `fm1-core` holds the FM1 BLE MIDI driver (`fm1`) and the offline DX7 emulator (`emu`).
+- [firmware/](firmware/README.md): custom FM1 firmware; Tidepool as a squashed subtree. Clone with `--recursive`.
 - [experiments/](experiments/README.md): one folder per experiment, each with its own README, docs and tests.
 - [docs/](docs/README.md): repo-level docs (development workflow, decisions).
 

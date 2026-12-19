@@ -5,6 +5,7 @@ Repo-level docs. Each folder's `README.md` indexes the docs in it. Experiment do
 Every doc opens with a short summary: what it covers and the key takeaway. Details follow.
 
 - [development/](development/README.md): workflow, tooling, changelog notes.
+- [product/](product/README.md): firmware ideas.
 - [decisions/](decisions/README.md): repo-wide decisions, one file each.
 - Experiment docs, such as [stone-age-fm](../experiments/stone-age-fm/docs/README.md): technical, research, product and decisions.
 

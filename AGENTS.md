@@ -19,7 +19,7 @@ Standing decisions, which apply to every task:
 
 Area decisions are indexed by area in [docs/decisions/README.md](docs/decisions/README.md): before working in an area, read its entries there. The areas:
 
-- None yet.
+- `firmware`: custom FM1 firmware under `firmware/` (Tidepool as a squashed subtree). Read [docs/development/tidepool-import.md](docs/development/tidepool-import.md) before touching it; firmware ideas live in [docs/product/ideas.md](docs/product/ideas.md).
 
 Areas grow with the project. Record a new decision as its own file there; when no area fits, add one here as `` `area`: what it covers ``. A standing decision also gets a line in this section.
 
