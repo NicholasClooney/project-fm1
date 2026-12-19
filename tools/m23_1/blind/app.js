@@ -32,12 +32,20 @@ function start(at) {
   offset = at; startedAt = when; playing = true;
 }
 
-function play() { if (ctx.state === "suspended") ctx.resume(); start(offset >= duration ? 0 : offset); render(); }
-function pause() { offset = position(); stopSources(); playing = false; render(); }
+// iOS Safari: everything audio-related must run synchronously inside the tap. The silent <audio> moves
+// output to the media channel (plays with the ring switch on silent); resume() unlocks the AudioContext.
+function unlock() {
+  if (ctx.state !== "running") ctx.resume();
+  const a = $("unlock");
+  if (a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); }
+}
+function play() { unlock(); start(offset >= duration ? 0 : offset); render(); }
+function pause() { offset = position(); stopSources(); playing = false; $("unlock").pause(); render(); }
 function seek(t) { offset = Math.max(0, Math.min(t, duration)); if (playing) start(offset); render(); }
 
 function select(key) {
   active = key;
+  if (playing) unlock();
   const g = gains();
   for (const k of Object.keys(nodes)) nodes[k].gain.setTargetAtTime(k === key ? db(g[k]) : 0, ctx.currentTime, 0.004);
   render();
@@ -58,7 +66,7 @@ function save(complete) {
 }
 
 function render() {
-  $("play").textContent = playing ? "Pause (space)" : "Play (space)";
+  $("play").textContent = playing ? "Pause" : "Play";
   $("play").classList.toggle("on", playing);
   $("ref").classList.toggle("on", active === "ref");
   $("loopbtn").classList.toggle("on", loop);
@@ -115,11 +123,11 @@ async function init() {
   duration = Math.min(...Object.values(buffers).map((b) => b.duration));
   const lp = session.loop || { start: 0, end: Math.min(2, duration) };
   loopStart = lp.start; loopEnd = Math.min(lp.end, duration);
-  $("ls").value = loopStart; $("le").value = loopEnd;
+  $("ls").value = +loopStart.toFixed(2); $("le").value = +loopEnd.toFixed(2);
   for (const o of session.loops || []) {
     const b = document.createElement("button");
     b.textContent = `loop ${o.start}-${o.end} s`;
-    b.onclick = () => { loopStart = o.start; loopEnd = Math.min(o.end, duration); $("ls").value = loopStart; $("le").value = loopEnd; setLoop(true); };
+    b.onclick = () => { loopStart = o.start; loopEnd = Math.min(o.end, duration); $("ls").value = +loopStart.toFixed(2); $("le").value = +loopEnd.toFixed(2); setLoop(true); };
     $("loops").appendChild(b);
   }
   build(); select("ref");

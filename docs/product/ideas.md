@@ -4,6 +4,7 @@ Every idea the user raises, newest first. Status is `new`, `planned`, `done` or 
 
 | Date | Idea | Status | Outcome |
 |---|---|---|---|
+| 2026-12-19 | Make the blind listening page phone-friendly (big tap targets, single column, iOS playback) with a dark theme for night listening | done | [Blind page](../../tools/m23_1/blind/index.html) |
 | 2026-12-19 | Re-study how the opening percussion of the Marinas track is produced (repeated samples, layers, clean hit), resynthesize it as an independent instrument, and judge candidates by blind listening instead of a single score | planned | [Plan](../research/m23-1-percussion-plan.md) |
 | 2026-12-19 | Extract editable score and playable instruments from the Marinas village music; find whether Shamgil shares the track | planned | [Original track located: shared `sabgm_t0`](../research/marinas-bgm-source.md) |
 | 2026-12-19 | Port the Marinas synth DSP to FM1 custom firmware for stand-alone playing | new | [Feasibility note](../research/fm1-dsp-port-feasibility.md): unproven, needs SDK facts and a toy-voice measurement |
