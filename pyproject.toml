@@ -2,8 +2,7 @@
 name = "project-fm1"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = [
-    "mido>=1.3.3",
-    "numpy>=2.2.6",
-    "python-rtmidi>=1.5.8",
-]
+dependencies = []
+
+[tool.uv.workspace]
+members = ["lib/*", "experiments/*"]

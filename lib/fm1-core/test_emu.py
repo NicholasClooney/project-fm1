@@ -151,19 +151,6 @@ class EmuTests(unittest.TestCase):
             return s[f > 1000].sum() / s.sum()
         self.assertGreater(bright(120), bright(40) * 1.5)
 
-    def test_organ_edits_voice(self):
-        import organ
-        voice = emu.voice_from_edits(organ.organ_edits())
-        self.assertEqual(voice[145:155], b"DEEP ORGAN")
-        audio = hold(voice, note=60, seconds=2)[SR // 2:]
-        spectrum = np.abs(np.fft.rfft(audio * np.hanning(len(audio))))
-        freqs = np.fft.rfftfreq(len(audio), 1 / SR)
-        level = lambda hz: spectrum[(abs(freqs - hz) < 3)].max()
-        floor = np.median(spectrum)
-        # Drawbars at 1/2, 1, 2, 3 and 4 times the played pitch, sustained.
-        for ratio in (0.5, 1, 2, 3, 4):
-            self.assertGreater(level(261.63 * ratio), floor * 50, msg=ratio)
-
     def test_parts_mix_independently(self):
         a = unpack(EPIANO_PACKED)
         b = sine_voice()

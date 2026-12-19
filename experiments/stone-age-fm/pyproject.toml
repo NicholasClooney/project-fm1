@@ -1,0 +1,8 @@
+[project]
+name = "stone-age-fm"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["fm1-core"]
+
+[tool.uv.sources]
+fm1-core = { workspace = true }

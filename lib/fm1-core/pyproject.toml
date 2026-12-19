@@ -1,0 +1,17 @@
+[project]
+name = "fm1-core"
+version = "0.1.0"
+description = "Shared FM1 code: BLE MIDI driver (fm1) and DX7 offline emulator (emu)."
+requires-python = ">=3.10"
+dependencies = [
+    "mido>=1.3.3",
+    "numpy>=2.2.6",
+    "python-rtmidi>=1.5.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+include = ["fm1.py", "emu.py"]
