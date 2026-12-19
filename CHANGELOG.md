@@ -1,5 +1,14 @@
 # Changelog
 
+## Tidepool: browser emulator with Bluetooth demo devices, one-file bundle
+
+`v0.48.0` · 2026-12-19 · Feature
+
+- The browser emulator lists two demo Bluetooth devices, so the FX page can be tried without an FM1. `scripts/tidepool-build.sh web` builds it and `bundle` packs it into one offline HTML file.
+- Built with Emscripten 7.0.5 and bundled into one offline HTML page; the page was not opened in a browser and has no screen reader voice.
+- `scripts/tidepool-build.sh installer` would make the WebMIDI installer page from a release package, but the device firmware build was skipped, so the installer is untested. Nothing was flashed.
+- Needs Emscripten on your PATH, which this repo does not install for you.
+
 ## Tidepool: per-scene loop memory, autosave and a config screen
 
 `v0.47.0` · 2026-12-19 · Feature

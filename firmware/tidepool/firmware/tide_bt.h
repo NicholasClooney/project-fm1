@@ -8,6 +8,10 @@ static void bt_key(unsigned k) {
     if(k==B_FX || k==B_HOME) {
         bt_page=!bt_page;
         if(bt_page && s==PLAT_BTA_OFF) {
+#ifdef PLAT_WEB
+            bta_script("add","Demo Speaker",0);
+            bta_script("add","Demo Headphones",0);
+#endif
             plat_bta_on(1);
             bt_index=0;
             bt_saved=plat_bta_known(0,0)!=0;
@@ -40,7 +44,11 @@ static void bt_draw(void) {
     int i;
     for(i=0;i<16 && name[i];i++) if((unsigned char)name[i]<32 || (unsigned char)name[i]>126) name[i]='?';
     cv_begin(240,80,RGB(9,28,42));
+#ifdef PLAT_WEB
+    cv_text(8,4,&FONT_B,"BT DEMO",C_WHITE);
+#else
     cv_text(8,4,&FONT_B,"BT AUDIO",C_WHITE);
+#endif
     cv_text(100,4,&FONT_B,s<12?status[s]:"?",RGB(99,227,199));
     cv_text(8,24,&FONT_B,found?name:"--",C_WHITE);
     cv_text(8,45,&FONT_T,active?"SAVE: DISCONNECT   FX: EXIT":bt_saved?"SAVED   OCT: PICK   SAVE: LINK":"OCT: PICK   SAVE: LINK   FX: EXIT",C_WHITE);
