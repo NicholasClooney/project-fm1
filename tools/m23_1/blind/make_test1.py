@@ -7,7 +7,8 @@ Steps: cut every file at the flute entry, time-align G and latest to the origina
 cross-correlation, whole-sample shift), put all three at one K-weighted loudness, write the manifest.
 Candidates: G (marinas-G.wav, one tanh soft clip over the mix) and latest through the same single soft
 clip (audit stage_g: same stems as the shipped latest, summed raw, one tanh, not the shipped
-separately-clipped mix). Audio stays git-ignored.
+separately-clipped mix). A third candidate is the shipped latest as the user heard it (decoded m4a, its
+own separately clipped chain). Audio stays git-ignored.
 """
 import argparse
 import json
@@ -71,7 +72,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     lab, aud = root / "scratch/marinas-lab", root / "scratch/m23-1-out/audit"
     ref, rate = mono(lab / "f-baseline/reference/clip.wav")
-    srcs = {"g": lab / "baseline-G/marinas-G.wav", "latest-joint": aud / "mixchain-latest-joint.wav"}
+    srcs = {"g": lab / "baseline-G/marinas-G.wav", "latest-joint": aud / "mixchain-latest-joint.wav",
+            "latest-as-heard": aud / "ref/marinas-latest-20s-decoded.wav"}
     n = int(CUT * rate)
     report = {"flute_entry_s": FLUTE_ENTRY, "cut_s": CUT, "fade_s": FADE, "rate": rate, "lag_samples": {}}
     sig = {"original": ref[:n].copy()}
@@ -99,7 +101,8 @@ def main():
     report["lufs_after"] = after
     report["crest_db"] = {k: 20 * np.log10(np.abs(v).max() / np.sqrt(np.mean(v * v))) for k, v in sig.items()}
     manifest = {"reference": {"file": "original.wav"},
-                "candidates": [{"id": "g", "file": "g.wav"}, {"id": "latest-joint", "file": "latest-joint.wav"}],
+                "candidates": [{"id": "g", "file": "g.wav"}, {"id": "latest-joint", "file": "latest-joint.wav"},
+                               {"id": "latest-as-heard", "file": "latest-as-heard.wav"}],
                 "loop": {"start": 0.0, "end": CUT},
                 "loops": [{"start": 0.0, "end": CUT}, {"start": 0.0, "end": 4.0}, {"start": 4.0, "end": 8.0}]}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2))

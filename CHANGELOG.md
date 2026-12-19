@@ -1,5 +1,11 @@
 # Changelog
 
+## As-heard latest in blind test 1
+
+`v0.39.0` · 2026-12-19 · Feature
+
+- `make_test1.py` adds the shipped latest, as the user heard it, as a third candidate next to G and the single-soft-clip latest.
+
 ## Blind test 1 for the Marinas opening
 
 `v0.38.0` · 2026-12-19 · Feature
