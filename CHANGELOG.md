@@ -1,5 +1,12 @@
 # Changelog
 
+## Blind test 1 for the Marinas opening
+
+`v0.38.0` · 2026-12-19 · Feature
+
+- `tools/m23_1/blind/make_test1.py` builds a loudness-matched, time-aligned blind test of the original, G and latest for the pre-flute opening.
+- The blind page gains loop preset buttons from the manifest and a `--host` option for opening it from a phone.
+
 ## First-hit resynthesis models
 
 `v0.37.0` · 2026-12-19 · Feature
