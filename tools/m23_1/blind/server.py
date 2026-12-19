@@ -66,7 +66,7 @@ class Session:
     def public(self):
         """What the page may see: no candidate ids, no file names."""
         d = self.data
-        return {"session": d["session"], "loop": self.manifest.get("loop"),
+        return {"session": d["session"], "loop": self.manifest.get("loop"), "loops": self.manifest.get("loops", []),
                 "reference": {"url": "/audio/ref", "gain_db": self.files["ref"]["gain_db"]},
                 "slots": [{"slot": s, "url": f"/audio/{s}", "gain_db": self.files[s]["gain_db"]}
                           for s in d["mapping"]],
@@ -85,7 +85,7 @@ class Session:
         return self.data
 
 
-def make_server(session, port=0):
+def make_server(session, port=0, host="127.0.0.1"):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -119,7 +119,7 @@ def make_server(session, port=0):
                 return self._send(400, json.dumps({"error": str(e)}).encode(), TYPES[".json"])
             self._send(200, b'{"ok": true}', TYPES[".json"])
 
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    return ThreadingHTTPServer((host, port), Handler)
 
 
 def main():
@@ -127,10 +127,11 @@ def main():
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--port", type=int, default=8023)
     ap.add_argument("--seed", type=int)
+    ap.add_argument("--host", default="127.0.0.1", help="bind address; 0.0.0.0 to open from a phone on the LAN")
     ap.add_argument("--new", action="store_true", help="start a fresh session instead of resuming")
     args = ap.parse_args()
     session = Session(args.manifest, seed=args.seed, new=args.new)
-    server = make_server(session, args.port)
+    server = make_server(session, args.port, args.host)
     print(f"blind page: http://127.0.0.1:{server.server_port}/  results: {session.path}")
     server.serve_forever()
 

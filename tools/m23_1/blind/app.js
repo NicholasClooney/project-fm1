@@ -116,6 +116,12 @@ async function init() {
   const lp = session.loop || { start: 0, end: Math.min(2, duration) };
   loopStart = lp.start; loopEnd = Math.min(lp.end, duration);
   $("ls").value = loopStart; $("le").value = loopEnd;
+  for (const o of session.loops || []) {
+    const b = document.createElement("button");
+    b.textContent = `loop ${o.start}-${o.end} s`;
+    b.onclick = () => { loopStart = o.start; loopEnd = Math.min(o.end, duration); $("ls").value = loopStart; $("le").value = loopEnd; setLoop(true); };
+    $("loops").appendChild(b);
+  }
   build(); select("ref");
   $("play").onclick = () => (playing ? pause() : play());
   $("ref").onclick = () => select("ref");
