@@ -20,3 +20,12 @@ Python tools in `tools/marinas/` for the Stone Age instrument library: excerpt s
 
 - Each job writes `<id>.json` atomically with params, seed, wall time, status; failures are kept with their trace. A rerun skips finished and failed jobs; `--retry-failed` redoes failures. `run.log` has one line per job.
 - `cluster.cluster_presets` k-means over bound-scaled params; `rank_shared` lists per class coverage, median and worst per score dimension, never one number.
+
+## Overnight driver (`night.py`, `night.sh`)
+
+One unattended pipeline: excerpts (10 tracks) -> `autoscore.py` rough transcription (unconfirmed pitches are down-weighted) -> rounds of `fit.fit_round` (Marinas clip gets 3x the rounds; one shared `MultiInner` job per class, last excerpt held out) until `--until` minus a 25 min reserve -> finalize: Marinas F vs top-3 G renders with six-axis scores on train, held-out bar 3 and later bars, preset clustering per class, solo demos and a new melody per preset, blind A/B pages and `LISTEN.md`.
+
+- Launch from the main checkout (it holds `scratch/`): `nohup caffeinate -i tools/marinas/night.sh scratch/marinas-lab/night 07:30 > scratch/marinas-lab/night.out 2>&1 &`. Run it from a checkout that has `tools/marinas`.
+- `python -m tools.marinas.night status --out scratch/marinas-lab/night` prints about 10 lines. `--smoke` does one short round per job.
+- Every round saves `jobs/<id>.json` atomically; the wrapper restarts a crashed driver, which resumes. A failing job is retried 3 times, then skipped; failures stay in `failures.log`. `FINISHED` marks the end; a step that keeps failing is given up after 3 attempts.
+- Limits: the registry holds F's Marinas instruments only (bass, drum, woodblock, tone, flute), so class fits reuse them on auto-transcribed excerpts; flute timbre is frozen and is recorded as a single fixed preset.
