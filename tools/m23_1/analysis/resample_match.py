@@ -1,7 +1,7 @@
 """Does the first hit recur as the same waveform at a different speed/gain?  Template is resampled over a ratio grid, then slid over the track (normalised xcorr)."""
 import sys
-from common import *
-from xcorr import ncc, peaks
+from .common import *
+from .xcorr import ncc, peaks
 from scipy.signal import resample, butter, sosfiltfilt
 
 def band(x, lo=None, hi=None):

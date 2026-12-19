@@ -4,7 +4,7 @@ usage: python separate.py [track.wav] [seconds]
 Stems go to scratch/m23-1-out/analysis/stems/ (git-ignored, labelled `separated`).
 """
 import sys, json
-from common import *
+from .common import *
 from scipy.signal import stft, istft
 from scipy.ndimage import median_filter
 from sklearn.decomposition import NMF

@@ -1,7 +1,7 @@
 """Multi-resolution anatomy of the first hit: click envelope/spectrum, sub tone pitch per replay."""
 import json
-from common import *
-from resample_match import band
+from .common import *
+from .resample_match import band
 x = load("sabgm_t0.wav", 9.0); m = x.mean(1)
 sr_, av = wavfile.read(os.path.join(OUT, "first_hit", "hit1_click_above300_avg_of_replays_extracted.wav"))
 av = (av.astype(float)/32768).mean(1)

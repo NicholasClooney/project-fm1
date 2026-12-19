@@ -1,6 +1,6 @@
 # M23-1 source analysis: how the opening of `sabgm_t0` is built
 
-Summary: the first hit is two layers, a fixed PCM-like percussive sound replayed at exactly the same speed, plus a separate bass tone (about 62 Hz, other notes 86 Hz). The percussive sound is panned right and recurs unchanged at several positions and in two other tracks. Instrument names (kick, tom, conga) stay hypotheses. Everything here is measured on `scratch/marinas-lab/bgm80/sabgm_t0.wav` (22.05 kHz, 8-bit, stereo); tools in `tools/m23-1/analysis/`, outputs in `scratch/m23-1-out/analysis/` (git-ignored).
+Summary: the first hit is two layers, a fixed PCM-like percussive sound replayed at exactly the same speed, plus a separate bass tone (about 62 Hz, other notes 86 Hz). The percussive sound is panned right and recurs unchanged at several positions and in two other tracks. Instrument names (kick, tom, conga) stay hypotheses. Everything here is measured on `scratch/marinas-lab/bgm80/sabgm_t0.wav` (22.05 kHz, 8-bit, stereo); tools in `tools/m23_1/analysis/`, outputs in `scratch/m23-1-out/analysis/` (git-ignored).
 
 ## Answers to the six questions
 

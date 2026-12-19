@@ -1,6 +1,6 @@
 """Quick band-energy / onset overview of the first seconds of a track."""
 import sys
-from common import *
+from .common import *
 from scipy.signal import stft
 
 name = sys.argv[1] if len(sys.argv) > 1 else "sabgm_t0.wav"

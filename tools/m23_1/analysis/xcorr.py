@@ -1,6 +1,6 @@
 """Normalised cross-correlation of a template (first hit) against tracks."""
 import sys, glob
-from common import *
+from .common import *
 from scipy.signal import fftconvolve
 
 def ncc(sig, tpl):

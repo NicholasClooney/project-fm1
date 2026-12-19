@@ -1,6 +1,6 @@
 """Detect onsets in the percussive stem and compare their waveforms pairwise (normalised xcorr, small lag search)."""
 import sys, json
-from common import *
+from .common import *
 from scipy.signal import butter, sosfiltfilt
 
 def onsets(y, hop=110, thr=2.0):

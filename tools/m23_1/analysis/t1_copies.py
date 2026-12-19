@@ -1,8 +1,8 @@
 """Cleaner copies of the first hit in sabgm_t1: aligned, averaged, compared with the t0 hit."""
 import json
-from common import *
-from xcorr import ncc
-from resample_match import band
+from .common import *
+from .xcorr import ncc
+from .resample_match import band
 sr_,tpl=wavfile.read(os.path.join(OUT,"first_hit","hit1_click_above300_avg_of_replays_extracted.wav"))
 tpl=(tpl.astype(float)/32768).mean(1)[int(0.012*SR):int(0.075*SR)]
 x=load("sabgm_t1.wav"); m=x.mean(1); hp=band(m,300,None)

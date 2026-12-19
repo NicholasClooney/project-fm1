@@ -5,9 +5,9 @@ Click layer    : >300 Hz part, averaged over aligned replays of the same PCM cli
 Sub layer      : <300 Hz part of the raw first hit (label: separated).
 """
 import json
-from common import *
-from resample_match import band
-from xcorr import ncc
+from .common import *
+from .resample_match import band
+from .xcorr import ncc
 
 SECS = 9.0
 x = load("sabgm_t0.wav", SECS)            # stereo

@@ -1,8 +1,8 @@
 """Search every track in bgm80 for the first-hit click (>300 Hz) at several speed ratios."""
 import glob, json
-from common import *
-from xcorr import ncc, peaks
-from resample_match import band
+from .common import *
+from .xcorr import ncc, peaks
+from .resample_match import band
 from scipy.signal import resample
 
 sr_, tpl = wavfile.read(os.path.join(OUT, "first_hit", "hit1_click_above300_avg_of_replays_extracted.wav"))
