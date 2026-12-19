@@ -29,3 +29,7 @@ One unattended pipeline: excerpts (10 tracks) -> `autoscore.py` rough transcript
 - `python -m tools.marinas.night status --out scratch/marinas-lab/night` prints about 10 lines. `--smoke` does one short round per job.
 - Every round saves `jobs/<id>.json` atomically; the wrapper restarts a crashed driver, which resumes. A failing job is retried 3 times, then skipped; failures stay in `failures.log`. `FINISHED` marks the end; a step that keeps failing is given up after 3 attempts.
 - Limits: the registry holds F's Marinas instruments only (bass, drum, woodblock, tone, flute), so class fits reuse them on auto-transcribed excerpts; flute timbre is frozen and is recorded as a single fixed preset.
+
+## G core and fit
+
+Score/timbre/render/fit split, ablations and the F vs G table: [Marinas G fit](marinas-g-fit.md).

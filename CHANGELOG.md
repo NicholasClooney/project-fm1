@@ -1,5 +1,12 @@
 # Changelog
 
+## Marinas G ablations and lab doc
+
+`v0.22.0` · 2026-12-19 · Feature
+
+- `tools/marinas/g_run.py` runs resumable per-group ablations and an all-groups search with a fixed seed and held-out bars; `g_demo.py` renders stems and a new melody; `docs/technical/marinas-lab.md` records the F/G table.
+- Gains over F are small (train 0.293 to 0.286); the all-groups search stopped at its 400-evaluation cap.
+
 ## Marinas fit: inner gain fit, outer search, resumable rounds
 
 `v0.21.0` · 2026-12-19 · Feature

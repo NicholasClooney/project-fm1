@@ -8,3 +8,4 @@ Architecture, interfaces, data formats. One topic per file; add a line here for 
 - [Mac emulator backend](mac-emulator.md) — render on a Mac emulator with several voices; what the FM1 can match.
 - [Marinas lab tooling](marinas-lab.md) — excerpt selection, overnight runner and clustering for the Stone Age instrument library.
 - [Marinas metrics](marinas-metrics.md) — six-axis scoring, equal loudness and blind A/B pages.
+- [Marinas G fit](marinas-g-fit.md) — score/timbre/perf/renderer split, two-level fit, F vs G table.
