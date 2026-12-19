@@ -1,7 +1,7 @@
 """Build the M28 calibration candidate set for the t0 window.
 
 Run from experiments/stone-age-fm-mk2 (see docs/technical/candidates.md):
-    <python with numpy+scipy> -m candidates.build [--samgir DIR] [--out DIR]
+    uv run python -m candidates.build [--samgir DIR] [--out DIR]
 
 Everything is cut to one window (sample 647868 at 22050 Hz, 4.897 s), mono,
 equal RMS. Audio goes to scratch/review/candidates/ (gitignored). The Samgir
@@ -9,9 +9,7 @@ zip comes from another agent and is data only: its scripts are never run.
 """
 import argparse
 import json
-import re
 import subprocess
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -101,7 +99,6 @@ def midi_notes(track):
 
 # ---- emu FM renders ----------------------------------------------------------
 def emu_render(notes, voice, dur_scale, seconds, vel_scale=1.0):
-    sys.path.insert(0, str(MK2.parents[1] / "lib" / "fm1-core"))
     import emu
     ev = []
     for t, k, d, v in notes:

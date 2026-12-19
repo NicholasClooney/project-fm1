@@ -2,4 +2,7 @@
 name = "stone-age-fm-mk2"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["fm1-core", "numpy>=2.2.6", "scipy>=1.15"]
+
+[tool.uv.sources]
+fm1-core = { workspace = true }

@@ -1,6 +1,6 @@
 """Round 1: single-variable FM variants around c11, plus the c06 anchor.
 
-    <python with numpy+scipy> -m candidates.build_round1 [--samgir DIR] [--out DIR]
+    uv run python -m candidates.build_round1 [--samgir DIR] [--out DIR]
 
 c11 = organ-darker Air (notes x1.5) + bass Dry (x1.0) + synthesised kick/tick, from
 candidates.build. Each variant changes ONE thing about the Air voice (or its notes) and

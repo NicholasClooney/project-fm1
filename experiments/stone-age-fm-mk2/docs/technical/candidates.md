@@ -7,10 +7,10 @@ The set the listening page uses to calibrate the ear model. 13 clips plus the or
 From `experiments/stone-age-fm-mk2`:
 
 ```sh
-../../scratch/marinas-lab/venv/bin/python -m candidates.build
+uv run python -m candidates.build
 ```
 
-(from a worktree under `scratch/`, use `../../../marinas-lab/venv/bin/python`; any Python with numpy, scipy and ffmpeg on PATH works.) Tests: `python -m unittest candidates.test_build`.
+Needs `ffmpeg` on PATH (decodes the t0 ogg); numpy and scipy come from the experiment's `pyproject.toml`. Tests: `uv run python -m unittest candidates.test_build`.
 
 Inputs: `scratch/samgir-agent/` (unzipped `Samgir-Agent.zip` from another agent: untrusted, data only, its scripts are never run) and `lib/fm1-core` emu. Output: `scratch/review/candidates/{original.wav,c01..c13.wav,manifest.json}`, all gitignored. The `note` field in the manifest is the hidden description; the page shuffles labels. `reference_only: true` means the clip plays back samples cut from the original (V7 Pads, Hands, Low), so it is a control and never a synth result.
 
@@ -50,7 +50,7 @@ The mix inside each emu clip is a fixed 0.6 Air, 0.4 Dry, 0.5 drums (peak-normal
 
 Round 0 result: c06 and c01 on top; c11 was the only FM render that worked (organ-darker Air, bass Dry, synthesised drums). Round 1 changes one thing per clip against c11, same MIDI, same window, same equal-RMS match, no source audio except the anchor.
 
-Regenerate from `experiments/stone-age-fm-mk2`: `../../../marinas-lab/venv/bin/python -m candidates.build_round1` (output `scratch/rounds/round1/candidates/`, same layout and manifest as round 0, the hidden note names the variable and value).
+Regenerate from `experiments/stone-age-fm-mk2`: `uv run python -m candidates.build_round1` (output `scratch/rounds/round1/candidates/`, same layout and manifest as round 0, the hidden note names the variable and value).
 
 | id | variable | change vs c11 |
 |---|---|---|
