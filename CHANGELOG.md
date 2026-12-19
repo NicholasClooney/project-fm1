@@ -1,5 +1,12 @@
 # Changelog
 
+## Marinas G vs latest audit
+
+`v0.36.0` · 2026-12-19 · Feature
+
+- Adds `tools/m23_1/audit/` (parameter diff, loudness and dynamics descriptors, instrument and group rollback renders, scorer blind-spot checks) and the report `docs/research/m23-1-g-vs-latest.md`.
+- Measured only; no listening verdict. Renders stay in git-ignored `scratch/m23-1-out/audit/`.
+
 ## Labelled listening set for the opening percussion
 
 `v0.35.0` · 2026-12-19 · Feature
