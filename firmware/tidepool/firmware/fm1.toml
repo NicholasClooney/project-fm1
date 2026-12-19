@@ -9,7 +9,12 @@ o2 = ["../src/tp_engine.c", "../src/banks.c", "../src/bank_*.c", "../src/tp_harm
 o2_cflags = ["-DTP_MAXVOICE=32", "-DTP_METERS", "-DTP_POOL", "-DTP_PROFILE"]
 words = "words.tsv"
 font_full = ["T"]             # the small font with lower case too: the loop names, "Dm9"
-ble = false                    # no Bluetooth: it needs JieLi's full SDK and most of the RAM the engine uses
+ble = true
+ble_stack = "own"
+bt_audio = true
+bt_audio_sim = true            # host simulator and browser emulator only (fm1-base build.py bta_sim): a stand-in for the radio so the
+                               # app links and the tests run; the device build never sees it
+ram_layout = "packed"
 # the site (tools/make_site.py): published to GitHub Pages with base/tools/publish_site.sh firmware VERSION
 tagline = "Tidepool on the FM-1: thirteen ambient scenes and a blank canvas"
 repo = "https://github.com/pjh-133/tidepool-fm1"

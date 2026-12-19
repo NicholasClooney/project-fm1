@@ -133,8 +133,9 @@ wait 2000
 shot surprise.png
 # REC no longer does anything but say so
 tap REC
-# a black key and an unused button only say so
+# a black key, then enter and exit BT before the preset test
 tapkey b3
+tap FX
 tap FX
 wait 30
 shot unused.png

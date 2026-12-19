@@ -1165,6 +1165,7 @@ static void rec_knob(uint32_t k, int32_t e)
     ui.redraw |= 6;
 }
 
+#include "tide_bt.h"
 static void input(void)
 {
     uint32_t keys, btn = plat_buttons(), k;
@@ -1206,6 +1207,7 @@ static void input(void)
         uint32_t bit = 1u << k;
         if (!(btn & bit) || (ui.btn & bit))
             continue;
+        if (bt_page || (k == B_FX && !rec && !ui.play_down && !ui.home_t)) { bt_key(k); continue; }
         if ((k == B_OCTDN || k == B_OCTUP) && rec) {   /* recording: the keys' octave */
             char t[12];
             set.oct = (int8_t)clamp(set.oct + (k == B_OCTUP ? 1 : -1), -2, 2);
@@ -1848,6 +1850,7 @@ void app_frame(void)
         last_foot = now;
         ui.redraw |= 4;
     }
+    if (bt_page) { bt_draw(); return; }
     if (ui.redraw & 1)
         draw_header(now);
     if ((ui.redraw & 2) && IS_CANVAS && ui.rec_mode && !ui.edit_down)

@@ -1,5 +1,13 @@
 # Changelog
 
+## Tidepool: A2DP Bluetooth audio on the FX button
+
+`v0.46.0` · 2026-12-19 · Feature
+
+- On the normal play screen, FX opens a Bluetooth audio page: it scans, OCT +/- picks a device, SAVE connects, FX leaves. SEL rescans, EDIT lists saved devices, ENV turns Bluetooth audio off.
+- The firmware now builds against a newer fm1-base (Bluetooth audio stack, own BLE stack, packed RAM layout).
+- Only checked in the host simulator, with a stand-in Bluetooth device. Not flashed to an FM1: sound, pairing, power use and long play are untried on hardware.
+
 ## Tidepool firmware imported into firmware/tidepool
 
 `v0.45.0` · 2026-12-19 · Feature
