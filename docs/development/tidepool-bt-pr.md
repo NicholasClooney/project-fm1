@@ -31,7 +31,7 @@ The change is `firmware/app.c` (three lines), `app.h`, `fm1.toml`, the new `tide
 
 - Host simulator: all seven test scripts pass on this branch (`autoplay`, `basic`, `bluetooth`, `canvas`, `instruments`, `migrate`, `newbanks`), built from a fresh recursive clone with fm1-base `3a13209`. The Bluetooth script drives fm1-base's stand-in radio (`bta add`, connect, disconnect, drop), not a real one.
 - The browser emulator builds with Emscripten 7.0.5.
-- Hardware: the author ran an offline build of this change on their FM-1 (build FM-1_8600). That is the only hardware test, and I cannot reproduce it from this branch. It is not a test of sound quality, pairing that survives a power cycle, power use or long play.
+- Hardware: I flashed an earlier build with the same changes (FM-1_8600) on my FM-1, and Bluetooth audio worked. This exact branch was not built for or flashed to the device.
 
 **Known limits**
 
