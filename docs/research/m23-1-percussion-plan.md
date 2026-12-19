@@ -11,20 +11,22 @@ Re-study how the opening percussion of `sabgm_t0.wav` (first ~9 s) is made, star
 ## Ground rules
 
 - Frozen: `scratch/marinas-lab/baseline-G/` and both night archives are read-only. Never overwrite or resume the night run.
-- Source: `scratch/marinas-lab/bgm80/sabgm_t0.wav` (sha in `scratch/marinas-lab/SOURCE.json`); other tracks in `scratch/marinas-lab/bgm80/` and `bgm25/`, stems in `scratch/stems/`.
+- Source: `scratch/marinas-lab/bgm80/sabgm_t0.wav`, verified byte-identical (shasum b640df49...) to the client original `projects-stone-age/client/assets/legacy/sabgm_t0.wav`; `scratch/music/` does not exist (SOURCE.json has the file list; `scratch/stoneage/sabgm_t0.wav` is a different file, do not use) `scratch/marinas-lab/SOURCE.json`); other tracks in `scratch/marinas-lab/bgm80/` and `bgm25/`, stems in `scratch/stems/`.
 - Audio, stems, transcriptions, plots stay out of git (under `scratch/m23-1/` outputs). Only code and reports are committed.
 - FM1 hardware stays off. No sample playback, spectral reconstruction, per-frame memory or residual replay in the final synth. Extraction is allowed in analysis only, and every file is labelled `extracted`, `separated`, or `synthesized`.
 - Output root: `scratch/m23-1-out/` (git-ignored), listening index at `scratch/m23-1-out/LISTEN.md`.
 
-## Parts (one worker, one worktree each)
+Code lives in the package `tools/m23_1/` (run as `python -m tools.m23_1.<part>...`, like `tools.marinas`).
+
+## Parts (one worker, one worktree each; B merged into A)
 
 | Part | Phase | Owns | Deliverable |
 | --- | --- | --- | --- |
-| A analysis | 1, P0/P1 | `tools/m23-1/analysis/`, `docs/research/m23-1-source-analysis.md` | HPSS, NMF, transient detection, onset cross-correlation, multi-resolution spectra on the first 9 s; answers the six questions; cross-track search of 25 tracks for the same sample; best clean single hit |
-| B listening | 2 | `tools/m23-1/listen/` | labelled WAVs: opening, percussion, bass, candidate voices, single hit, repeated hits, residual; waveform, spectrogram, decay-track plots. Depends on A's separation |
-| C audit | 4 (first half) | `tools/m23-1/audit/`, `docs/research/m23-1-g-vs-latest.md` | G vs latest param diff, group-wise rollback and ablation, scorer vs ear check, loudness/transient/mix bias. Independent of A, starts now |
-| D synth | 3, P2 | `tools/m23-1/synth/` | several competing models (modal, additive, FM, noise+resonators, hybrid), fit to A's reference hit, multiple audibly different versions each. Starts after A's reference hit |
-| E blind page | 4 (second half) | `tools/m23-1/blind/` | local page: reference always playable, A/B/C/D switch at the same position, loop a short segment, loudness matching, rating and ranking saved to JSON. Starts now with placeholder audio |
+| A analysis | 1, P0/P1 | `tools/m23_1/analysis/`, `docs/research/m23-1-source-analysis.md` | HPSS, NMF, transient detection, onset cross-correlation, multi-resolution spectra on the first 9 s; answers the six questions; cross-track search of 25 tracks for the same sample; best clean single hit |
+| B listening | 2 | `tools/m23_1/listen/` | merged into A's worker (B only depends on A's separation): labelled WAVs: opening, percussion, bass, candidate voices, single hit, repeated hits, residual; waveform, spectrogram, decay-track plots |
+| C audit | 4 (first half) | `tools/m23_1/audit/`, `docs/research/m23-1-g-vs-latest.md` | G vs latest param diff, group-wise rollback and ablation, scorer vs ear check, loudness/transient/mix bias. Independent of A, starts now |
+| D synth | 3, P2 | `tools/m23_1/synth/` | several competing models (modal, additive, FM, noise+resonators, hybrid), fit to A's reference hit, multiple audibly different versions each. Starts after A's reference hit |
+| E blind page | 4 (second half) | `tools/m23_1/blind/` | local page: reference always playable, A/B/C/D switch at the same position, loop a short segment, loudness matching, rating and ranking saved to JSON. Starts now with placeholder audio |
 
 Phase 5 (velocity, pitch, new rhythms, other tracks) follows once D has a candidate; P3 and P4 are not started.
 

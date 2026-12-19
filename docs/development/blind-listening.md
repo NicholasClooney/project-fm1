@@ -1,14 +1,14 @@
 # Blind listening page
 
-A local page for judging M23-1 percussion candidates by ear without knowing which is which. It lives in `tools/m23-1/blind/` and needs only Python (numpy, scipy) and a browser. Audio and results stay git-ignored under `scratch/m23-1-out/`.
+A local page for judging M23-1 percussion candidates by ear without knowing which is which. It lives in `tools/m23_1/blind/` and needs only Python (numpy, scipy) and a browser. Audio and results stay git-ignored under `scratch/m23-1-out/`.
 
 ## Run
 
 ```sh
 # placeholder audio from the G baseline (4 variants of one 8 s segment), once
-scratch/marinas-lab/venv/bin/python tools/m23-1/blind/make_placeholder.py
+scratch/marinas-lab/venv/bin/python tools/m23_1/blind/make_placeholder.py
 # serve a manifest; open the printed URL
-scratch/marinas-lab/venv/bin/python tools/m23-1/blind/server.py --manifest scratch/m23-1-out/blind-placeholder/manifest.json
+scratch/marinas-lab/venv/bin/python tools/m23_1/blind/server.py --manifest scratch/m23-1-out/blind-placeholder/manifest.json
 ```
 
 `--new` starts a fresh session (new shuffle) instead of resuming the newest `results-*.json`; `--seed N` fixes the shuffle.
@@ -34,4 +34,4 @@ Files are relative to the manifest. 1 to 8 candidates. `gain_db` on the referenc
 ## Notes
 
 - Loudness matching is by level only. Candidates with very different spectra or transients can still feel louder; say so in notes rather than adjusting by hand.
-- Tests (`python -m unittest tools/m23-1/blind/test_blind.py`) run the server in-process with synthetic wavs; no browser opens. The page script is only syntax-checked (`node --check`), so open it once by hand after changing `app.js`.
+- Tests (`python -m unittest tools/m23_1/blind/test_blind.py`) run the server in-process with synthetic wavs; no browser opens. The page script is only syntax-checked (`node --check`), so open it once by hand after changing `app.js`.
