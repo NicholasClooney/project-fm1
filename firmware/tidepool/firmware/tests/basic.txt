@@ -85,7 +85,9 @@ wait 800
 expect u8_3 56
 expect bpm 76
 expect prog 3
-expect want8 0
+expect want8 1
+expect held 1
+tapkey w4
 # every loop on: the whole bank, recorded
 wav allloops.wav
 strum 0 15 20
@@ -176,7 +178,7 @@ wait 50
 reboot
 wait 800
 expect bank 4
-expect want0 0
+expect want0 1
 shot dungeon_boot.png
 # and back to Forest Floor
 spin PRESET -2

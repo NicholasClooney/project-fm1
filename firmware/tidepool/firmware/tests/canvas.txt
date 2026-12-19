@@ -52,12 +52,10 @@ shot canvas_kept.png
 wait 4000
 expect state0 5
 shot canvas_playing.png
-# a power cycle keeps the loop (saved when it was recorded, SAVE not pressed: the bank is the saved one, the first)
+# Auto-save restores the canvas and the armed loop, without starting playback.
 reboot
 wait 800
-expect bank 0
-spin PRESET 13
-wait 900
+expect held 1
 expect bank 13
 expect recmode 0
 expect used0 1
@@ -65,7 +63,7 @@ expect notes0 3
 expect linstr0 1
 expect lbars0 1
 # loop 1 playing, a second loop recorded over it: it joins the mix at once
-tapkey w0
+expect want0 1
 wait 30
 expect want0 1
 tap GLO
@@ -116,7 +114,7 @@ reboot
 wait 800
 expect used0 1
 expect used1 0
-spin PRESET 13
+expect bank 13
 wait 900
 # GLO during a take cancels it: the slot stays free
 tap GLO

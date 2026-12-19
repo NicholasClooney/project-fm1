@@ -1,0 +1,42 @@
+wait 3000
+tapkey w4
+expect want8 1
+wait 1300
+expect dirty 1
+tapkey w5
+wait 1200
+expect dirty 1
+wait 1100
+expect dirty 0
+reboot
+wait 3000
+expect wanted 2
+expect held 1
+tap PLAY
+wait 600
+tap PLAY
+spin PRESET 1
+wait 1400
+expect bank 1
+expect wanted 0
+tapkey w0
+spin PRESET -1
+wait 1400
+expect bank 0
+expect wanted 2
+expect held 1
+tapkey w4
+tapkey w5
+wait 2300
+expect dirty 0
+reboot
+wait 3000
+expect wanted 0
+spin PRESET 1
+wait 3000
+expect wanted 1
+expect held 1
+reboot
+wait 3000
+expect bank 1
+expect wanted 1

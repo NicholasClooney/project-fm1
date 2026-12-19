@@ -47,7 +47,8 @@ static const char *const BTN_NAME[NB] = {"FX", "SEL", "ENV", "LFO", "EDIT", "GLO
 
 #define NBK (TP_NBANK + 1)               /* the preset banks, then the Blank Canvas */
 #define CANVAS_B TP_NBANK
-#define SET_MAGIC 0x38504454u            /* "TDP8": the settings record, thirteen preset banks; the older ones (below)
+#define SET_MAGIC 0x39504454u /* TDP9: manual loop selections */
+#define SET_MAGIC8 0x38504454u            /* "TDP8": the settings record, thirteen preset banks; the older ones (below)
                                           * are read and kept */
 #define SET_MAGIC7 0x37504454u           /* twelve preset banks and the canvas */
 #define SET_MAGIC6 0x36504454u           /* ten preset banks and the canvas */
@@ -65,7 +66,9 @@ typedef struct {
     uint8_t instr, bars, snap, click;    /* the canvas's recorder (TDP4): the keys' instrument, a new loop's length
                                           * (1, 2, 4 bars), snap (TP_SNAP_*: off, 1/16, 1/8, bar), the click */
     int8_t oct;                          /* the keys' octave, -2 .. 2 */
+    uint16_t selected[NBK];
 } settings_t;
+#define OLD8_SIZE ((__builtin_offsetof(settings_t, oct)+4u)&~3u)
 /* the older records, as they were: five preset banks, then (TDP4, TDP5) the canvas; TDP3 and TDP2 the five banks'
  * settings and (TDP3) their progressions */
 #define OLD_NBANK 5
@@ -227,6 +230,10 @@ static void settings_load(void)
     uint32_t magic = ld.s.magic;
     if (got == (int)sizeof(settings_t) && magic == SET_MAGIC)
         set = ld.s;
+    else if (got == (int)OLD8_SIZE && magic == SET_MAGIC8) {
+        set = ld.s;
+        memset(set.selected, 0, sizeof set.selected);
+    }
     else if (got == (int)sizeof(settings7_t) && magic == SET_MAGIC7)
         FROM_OLDER(&ld.s7, OLD7_NBANK);
     else if (got == (int)sizeof(settings6_t) && magic == SET_MAGIC6)
@@ -396,12 +403,49 @@ void app_overload(void) { tp_shed(2); }
 
 static void ui_reset(void);
 
+static uint32_t last_edit, retry_start;
+static int retry_pending;
+#include "config.h"
+static void mark_changed(void) {
+    set_dirty = 1;
+    last_edit = plat_ms();
+}
+static void remember_mix(void) {
+    uint16_t bits = 0;
+    for (int l=0; l<TP_NLOOP; ++l)
+        if (ui.want[l]) bits |= (uint16_t)(1u<<l);
+    if (set.selected[set.bank] != bits) {
+        set.selected[set.bank] = bits;
+        mark_changed();
+    }
+}
+static void restore_mix(void) {
+    for (int l=0; l<TP_NLOOP; ++l)
+        if ((set.selected[set.bank] & (1u<<l)) && (!IS_CANVAS || tp_user[l].used)) {
+            ui.want[l]=1;
+            tp_toggle(l,1);
+        }
+}
+static void commit_mix(int manual) {
+    int bad = plat_store_save(OBJ_SETTINGS, &set, sizeof set) != 0;
+    for (int l=0; l<TP_NLOOP; ++l)
+        if ((cv_dirty >> l) & 1u) bad |= canvas_save(l) != 0;
+    retry_pending = bad;
+    set_dirty = bad;
+    if (bad) {
+        retry_start = plat_ms();
+        app_say("SAVE", "FAILED");
+    } else if (manual) app_say("SAVED", "MIX AND TEMPO");
+}
+
 void app_init(void)
 {
     int l;
     muted = 0;
     ui_reset();                              /* nothing asked to play: a start begins quiet */
+    set_dirty = retry_pending = cv_dirty = 0;
     settings_load();
+    config_load();
     canvas_load();
     tp_init(BANK, plat_ticks24() | 1u);
     tp_hold(1);                              /* nothing moves until PLAY or SEQ: loops picked first start together */
@@ -417,6 +461,7 @@ void app_init(void)
     }
     tp_bpm((float)set.bpm);
     ui.pick = set.bank;
+    restore_mix();
 }
 
 /* --------------------------------------------------------------------- UI --- */
@@ -553,6 +598,8 @@ static void toggle(int l)
         return;
     }
     set_loop(l, !ui.want[l]);
+    remember_mix();
+    ui.last_set = 0;
     ui.row = (uint8_t)(pos_of(l) / 4);       /* the knobs follow the row you last touched */
     loop_name(l, n);
     app_say(n, !ui.want[l] ? "FADING OUT" : tp_held() ? "READY - PLAY: START" : "JOINS ON THE BEAT");
@@ -591,7 +638,8 @@ static void surprise(void)                   /* the web app's Surprise me: 1-2 l
             played++;
         }
     }
-    set_dirty = 1;
+    mark_changed();
+    remember_mix();
     int_text(played, t);
     text_cat(t, " LOOPS");
     tp_hold(0);                              /* it plays at once */
@@ -669,7 +717,7 @@ static void chord_knob(int32_t e)
     uint8_t kal[64];
     int i;
     set.prog[set.bank] = (uint8_t)clamp((int32_t)set.prog[set.bank] + e, 0, TP_HARMONY_MAX);
-    set_dirty = 1;
+    mark_changed();
     ui.prog_waiting = 1;                     /* app_frame applies it (at the next bar line) */
     tp_harmony(TP_BANKS[set.bank], set.prog[set.bank], c, kal);
     t[0] = 0;
@@ -709,7 +757,7 @@ static void knob(int k, int32_t e)           /* KNOB1-4: the setting of loop k o
         }
         U->instr = (uint8_t)clamp((int32_t)U->instr + e, 0, TP_NINSTR - 1);
         cv_dirty |= (uint16_t)(1u << l);
-        set_dirty = 1;
+        mark_changed();
         instr_name(U->instr, v);
         app_say(n, v);
         ui.redraw |= 2;
@@ -718,7 +766,7 @@ static void knob(int k, int32_t e)           /* KNOB1-4: the setting of loop k o
     u = clamp((int32_t)USET[l][ui.setting] + 2 * e, 0, 100);
     USET[l][ui.setting] = (uint8_t)u;
     tp_param(l, ui.setting, u_value(ui.setting, u));
-    set_dirty = 1;
+    mark_changed();
     loop_name(l, n);
     t[0] = 0;
     text_cat(t, n);
@@ -738,13 +786,17 @@ static void home_hold(uint32_t btn)
         return;
     held = plat_ms() - ui.home_t;
     if (!(btn >> B_HOME & 1u)) {             /* let go */
-        if (!ui.home_fired)
+        if (!ui.home_fired && held < 600u && !ui.switching && !ui.play_down && !ui.rec_mode) {
+            config_open = 1;
+            config_failed = 0;
+            ui.msg_until = 0;
+        } else if (!ui.home_fired && !IS_CANVAS)
             app_say("SURPRISE", "HOLD HOME 3 S");
         ui.home_t = 0;
         ui.redraw |= 1;
         return;
     }
-    if (ui.home_fired)
+    if (ui.home_fired || IS_CANVAS || held < 600u)
         return;
     if (held >= 3000u) {
         ui.home_fired = 1;
@@ -807,7 +859,6 @@ static void auto_chords(void)                /* a new progression for the preset
     while (p == set.prog[set.bank])          /* now and then back to the bank's own */
         p = (uint8_t)(rnd(5) == 0 ? 0 : 1 + rnd(TP_HARMONY_MAX));
     set.prog[set.bank] = p;
-    set_dirty = 1;
     ui.prog_waiting = 1;
     ui.auto_chord_moves++;
 }
@@ -1072,6 +1123,8 @@ static void rec_poll(void)
         slot_text("LOOP ", l, t);
         if (tp_user[l].used) {
             ui.want[l] = ui.rkeep;
+            set.selected[set.bank] |= (uint16_t)(1u<<l);
+            mark_changed();
             if (!ui.rkeep)
                 ui.last_set |= (uint16_t)(1u << l);   /* PLAY brings it in */
             ui.last_slot = (int8_t)l;
@@ -1097,6 +1150,8 @@ static void del_key(int l)
         tp_user[l].used = 0;
         tp_user[l].n = 0;
         ui.last_set &= (uint16_t)~bit;
+        set.selected[set.bank] &= (uint16_t)~bit;
+        mark_changed();
         if (ui.last_slot == l)
             ui.last_slot = -1;
         ui.del_sel = -1;
@@ -1161,7 +1216,7 @@ static void rec_knob(uint32_t k, int32_t e)
         app_say("KNOB 4", "NOT USED HERE");
         return;
     }
-    set_dirty = 1;
+    mark_changed();
     ui.redraw |= 6;
 }
 
@@ -1178,6 +1233,17 @@ static void input(void)
         keys = plat_keys();
     if ((keys & ~ui.keys) || (btn & ~ui.btn))
         ui.touched = 1;
+    if (config_open) {
+        uint32_t pressed = btn & ~ui.btn;
+        for (k=0; k<NE; k++) (void)plat_enc((int)k);
+        if (pressed & (1u<<B_HOME)) {
+            config_open = 0;
+            ui.redraw = 7;
+        } else if (pressed & ((1u<<B_OCTDN)|(1u<<B_OCTUP))) config_toggle();
+        ui.keys = keys;
+        ui.btn = btn;
+        return;
+    }
     if (rec && !ui.edit_down)                /* recording: the keys play */
         live_keys(keys);
     else {
@@ -1211,7 +1277,7 @@ static void input(void)
         if ((k == B_OCTDN || k == B_OCTUP) && rec) {   /* recording: the keys' octave */
             char t[12];
             set.oct = (int8_t)clamp(set.oct + (k == B_OCTUP ? 1 : -1), -2, 2);
-            set_dirty = 1;
+            mark_changed();
             live_release();
             oct_text(t);
             app_say("OCTAVE", tp_instr_drums(set.instr) ? "DRUMS: NONE" : t);
@@ -1228,19 +1294,9 @@ static void input(void)
             ui.play_t = stamp();
         }
         else if (k == B_SAVE) {
-            int l, bad = plat_store_save(OBJ_SETTINGS, &set, sizeof set) != 0;
-            for (l = 0; l < TP_NLOOP; l++)   /* and the canvas's loops whose instrument changed */
-                if (cv_dirty >> l & 1u)
-                    bad |= canvas_save(l) != 0;
-            if (!bad) {
-                set_dirty = 0;
-                app_say("SAVED", "BANKS AND TEMPO");
-            } else
-                app_say("SAVE", "FAILED");
+            commit_mix(1);
         } else if (k == B_HOME && rec)      /* recording mode: HOME leaves it, as GLO does */
             rec_mode_set(0);
-        else if (k == B_HOME && IS_CANVAS)
-            app_say("SURPRISE", "NOT ON A CANVAS");
         else if (k == B_HOME) {              /* held 3 s: a surprise (home_hold counts it down) */
             ui.home_t = stamp();
             ui.home_fired = 0;
@@ -1305,7 +1361,7 @@ static void input(void)
         if (k == EN_SELECT) {
             set.bpm = (uint8_t)clamp((int32_t)set.bpm + e, 56, 140);
             tp_bpm((float)set.bpm);
-            set_dirty = 1;
+            mark_changed();
             int_text(set.bpm, t);
             text_cat(t, " BPM");
             app_say("TEMPO", t);
@@ -1717,6 +1773,11 @@ void app_frame(void)
     uint32_t now = plat_ms(), keys = 0, btn = 0, l, playing = 0;
     input();
     rec_poll();
+    uint32_t save_now = plat_ms();
+    if (!manual_only && set_dirty && save_now-last_edit >= 2000u && !ui.switching && ui.pick == set.bank &&
+        !ui.rsaving && ui.rs != R_COUNT && ui.rs != R_TAKE &&
+        (!retry_pending || save_now-retry_start >= 30000u))
+        commit_mix(0);
     play_hint(now);
     speak();
     if (ui.intro_t) {                        /* the splash: the sea moves for 2.6 s, or until something is touched */
@@ -1751,11 +1812,12 @@ void app_frame(void)
         ui.prog_waiting = 0;
         for (l = 0; l < TP_NLOOP; l++)
             apply_loop((int)l);
-        set_dirty = 1;
+        mark_changed();
         ui.switching = 0;
         bank_name(set.bank, b);
         if (!ui.autoplay)                    /* held at bar 1 until PLAY or SEQ: loops can be picked first */
             tp_hold(1);
+        if (!ui.autoplay) restore_mix();
         app_say(b, ui.autoplay ? "AUTOPLAY" : "KEYS, THEN PLAY");
         if (ui.autoplay == 1) {              /* straight on in the new bank (an ending: nothing new) */
             ui.auto_cycle = (uint32_t)(tp_step + 4) >> 6;
@@ -1850,6 +1912,7 @@ void app_frame(void)
         last_foot = now;
         ui.redraw |= 4;
     }
+    if (config_open) { config_draw(); return; }
     if (bt_page) { bt_draw(); return; }
     if (ui.redraw & 1)
         draw_header(now);
@@ -2044,6 +2107,8 @@ int app_expect(const char *what, int *got)
         *got = ui.row;
     else if (!strcmp(what, "bpm"))
         *got = set.bpm;
+    else if (!strcmp(what, "config")) *got = config_open;
+    else if (!strcmp(what, "autosave")) *got = !manual_only;
     else if (!strcmp(what, "dirty"))
         *got = set_dirty;
     else if (!strcmp(what, "voices"))

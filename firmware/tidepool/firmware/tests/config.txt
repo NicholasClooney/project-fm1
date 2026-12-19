@@ -1,0 +1,34 @@
+wait 3000
+expect autosave 1
+tapkey w0
+tap HOME
+expect config 1
+tap OCT-
+expect autosave 0
+tap HOME
+expect config 0
+wait 3100
+expect dirty 1
+reboot
+wait 3000
+expect autosave 0
+expect wanted 0
+tapkey w4
+wait 3000
+expect dirty 1
+tap SAVE
+expect dirty 0
+reboot
+wait 3000
+expect want8 1
+tap HOME
+tap OCT+
+tap HOME
+expect autosave 1
+tapkey w0
+wait 2500
+expect dirty 0
+reboot
+wait 3000
+expect autosave 1
+expect wanted 2

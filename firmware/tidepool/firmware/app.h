@@ -10,9 +10,9 @@
 
 /* the store: the app's settings, the panel calibration (the platform's), and the Blank Canvas's 16 loops, one object
  * each (saved as each is recorded or deleted), in the data area from 0x97000; and their flash offsets */
-enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_CANVAS, OBJ_BLE = OBJ_CANVAS + 16, OBJ_NOBJ };
+enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_CANVAS, OBJ_BLE = OBJ_CANVAS + 16, OBJ_CONFIG, OBJ_NOBJ };
 #define APP_STORE_MAP {0xFC000u, 0xDC000u, 0x97000u, 0x99000u, 0x9B000u, 0x9D000u, 0x9F000u, 0xA1000u, 0xA3000u, \
-                       0xA5000u, 0xA7000u, 0xA9000u, 0xAB000u, 0xAD000u, 0xAF000u, 0xB1000u, 0xB3000u, 0xB5000u, 0xDE000u}
+                       0xA5000u, 0xA7000u, 0xA9000u, 0xAB000u, 0xAD000u, 0xAF000u, 0xB1000u, 0xB3000u, 0xB5000u, 0xDE000u, 0xB7000u}
 
 /* the keys' velocity (lib/touch.h): on in the Blank Canvas's recording mode only */
 #define APP_TOUCH
