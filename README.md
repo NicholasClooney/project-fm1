@@ -14,6 +14,8 @@ This is a hobby project, not made or supported by M-VAVE. Nothing here is a fini
 
 More experiments get their own folder under [experiments/](experiments/README.md).
 
+The repository contains no game audio or game assets. The StoneAge profiles in stone-age-fm are aggregate statistics only.
+
 ## Try it
 
 Install [uv](https://docs.astral.sh/uv/). For the music experiments, connect the FM1 over Bluetooth MIDI in macOS Audio MIDI Setup, then run an experiment from its own folder:

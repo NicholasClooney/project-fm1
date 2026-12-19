@@ -2,7 +2,7 @@
 
 Researched 2026-12-18. Status: concluded (composer not found).
 
-**Summary:** We looked for who composed the music of StoneAge (石器时代) and how. No public source names a composer or sound team. The only hard evidence is the leaked client source in `projects-stone-age`: the shipped BGM are 28 stereo WAV files streamed through DirectSound, and the engine also carries an unused-in-shipping MML sequencer with wave-sample tones.
+**Summary:** We looked for who composed the music of StoneAge (石器时代) and how. No public source names a composer or sound team. The only hard evidence is a private reference copy of the game client (`projects-stone-age`, not part of this repo): the shipped BGM are 28 stereo WAV files streamed through DirectSound, and the engine also carries an unused-in-shipping MML sequencer with wave-sample tones.
 
 **Question:** how was StoneAge's "primitive" music made (composer, format, hardware, style choices), so the FM1 engine can imitate it faithfully?
 
