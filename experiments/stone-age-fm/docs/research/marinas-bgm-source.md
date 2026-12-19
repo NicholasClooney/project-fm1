@@ -6,7 +6,7 @@ Researched 2026-12-19. Status: concluded (original track located; two source-cod
 
 **Question:** Which original track is in the Marinas recording, and do Marinas and Shamgil share it? Needed by Marinas Lab (mission M23) to score its synthesised version against the real source.
 
-**Constraints:** Read-only on `projects-stone-age`. The audio stays local and git-ignored (copies under `scratch/marinas-lab/`, never committed). Matching uses `scratch/marinas-handoff/match.py` unchanged.
+**Constraints:** Read-only on the local reference copy of the game client (not in this repo). The audio stays local and git-ignored (copies under `scratch/marinas-lab/`, never committed). Matching uses `scratch/marinas-handoff/match.py` unchanged.
 
 **Assumptions:**
 - The reference recording (`scratch/marinas-handoff/reference/clip.wav`) was played at original speed and is a continuous excerpt, as `match.py` requires.
@@ -18,12 +18,12 @@ Researched 2026-12-19. Status: concluded (original track located; two source-cod
 
 | Item | Value | Where |
 |---|---|---|
-| Marinas | map **2000**, 玛丽娜丝渔村 (the manifest writes 丝, not 斯), kind village | `projects-stone-age/client/assets/legacy/world/manifest.json`, `maps."2000"` |
+| Marinas | map **2000**, 玛丽娜丝渔村 (the manifest writes 丝, not 斯), kind village | `world/manifest.json` in the local reference copy, `maps."2000"` |
 | Shamgil | map **1000**, 萨姆吉尔村, kind village | same manifest, `maps."1000"` |
 | Music chosen for both | `world/audio/sabgm_t0.wav` | same entries, field `music` |
 | Why | each map has four map object markers with tone **40** (1000: 4, 2000: 4; Jaja 3000: 5, Karutana 4000: 3) | `client/assets/legacy/world/1000.map`, `2000.map` (`music_markers`) |
 | Marker to track | `MUSIC = {40: 'sabgm_t0.wav', 41: 'sabgm_t1.wav', ...}` | `tools/import_world.py:80`; picks the most common marker per map (lines 403 to 405) |
-| Original playback code | `play_map_bgm(tone)`: `case 40: map_bgm_no = 4`; `bgm_tbl[4]` is `data\bgm\sabgm_t0.wav` (volume 95, loop flag 2). `case 41` maps to entry 3, `sabgm_t1.wav` | `references/anson1788-stoneage/.../系统/t_music.cpp` (the 8.5 client source, lines about 2780 and 3253) |
+| Original playback code | `play_map_bgm(tone)`: `case 40: map_bgm_no = 4`; `bgm_tbl[4]` is `data\bgm\sabgm_t0.wav` (volume 95, loop flag 2). `case 41` maps to entry 3, `sabgm_t1.wav` | `t_music.cpp` in the reference client copy (the 8.5 client, lines about 2780 and 3253) |
 | Track title | 萨姆吉尔村 | `client/assets/legacy/music/manifest.json`, `sabgm_t0`: 71.021 s (cut at the loop end), `loop_start` 2.465 s, source "map marker 40 (Samgir, Marinas, Jaja, Karutana)" |
 | Interiors | the village-chief houses 1006, 2006, 3006 and 4006 also list `sabgm_t0.wav`; other interiors have no marker and keep the previous track | same manifest; `docs/content/audio.md` rule |
 

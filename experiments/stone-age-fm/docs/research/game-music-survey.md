@@ -23,7 +23,7 @@
 
 ## StoneAge
 
-- Project: `~/Source/Projects/projects-stone-age` (only match for *stone-age*). Other asset dirs there hold SFX (`battle/audio` 50, `riding/audio` 15, `world/audio` 5, `mvp/audio` 3), not music.
+- Project: a local reference copy of the game client, not in this repo (only match for *stone-age*). Other asset dirs there hold SFX (`battle/audio` 50, `riding/audio` 15, `world/audio` 5, `mvp/audio` 3), not music.
 - Music: `client/assets/legacy/music/` has 26 `sabgm_*.ogg` files (Ogg Vorbis, 22,050 Hz stereo) and `manifest.json` (id, title, kind, seconds, loop_start, source). The files were converted from the original client's WAV with `smpl` loop points; this is already a derivative, so low sample rate caps brightness analysis near 11 kHz. No MIDI anywhere.
 - Kinds: town (t0-t7, 8 tracks incl. Samgir village, elemental cities, casino), field (f0-f2, t9), dungeon (d0-d2, t8), battle (b0-b4, t10), theme (s1 login), jingle (s0 victory, t11, t12).
 - The StoneAge project's AGENTS.md says never commit imported original assets, so keep copies out of Git here too.
@@ -35,7 +35,7 @@
 | EVE | long ambient candidate | `.../ResFiles/05/056484d02460dfe7_11d9c8b4ac2328f52b5b68b9f00ad639` (`809104287.wem`) | 1411.7 s |
 | EVE | mid-length candidate | `.../ResFiles/e6/e6990cb80a404c41_66af169f01f55eee5e147f4caf09653d` (`472742870.wem`) | 595.8 s |
 | EVE | shorter track | `essential_media/920838326.wem` (352.7 s) or `media/228454503.wem` (341.0 s); look up the hash in `resfileindex.txt` | about 340-350 s |
-| StoneAge | town: Samgir village | `~/Source/Projects/projects-stone-age/client/assets/legacy/music/sabgm_t0.ogg` | 71.0 s (loop from 2.47 s) |
+| StoneAge | town: Samgir village | `music/sabgm_t0.ogg` in the local reference copy | 71.0 s (loop from 2.47 s) |
 | StoneAge | field: overworld | `.../music/sabgm_f0.ogg` | 113.6 s (loop from 27.2 s) |
 | StoneAge | battle: ordinary | `.../music/sabgm_b0.ogg` | 48.0 s |
 | StoneAge | dungeon: underground passage | `.../music/sabgm_d2.ogg` | 85.3 s (loop from 21.3 s) |

@@ -11,7 +11,7 @@ Re-study how the opening percussion of `sabgm_t0.wav` (first ~9 s) is made, star
 ## Ground rules
 
 - Frozen: `scratch/marinas-lab/baseline-G/` and both night archives are read-only. Never overwrite or resume the night run.
-- Source: `scratch/marinas-lab/bgm80/sabgm_t0.wav`, verified byte-identical (shasum b640df49...) to the client original `projects-stone-age/client/assets/legacy/sabgm_t0.wav`; `scratch/marinas-lab/SOURCE.json` has the file list. `scratch/music/` does not exist, and `scratch/stoneage/sabgm_t0.wav` is a different file, do not use it. Other tracks in `scratch/marinas-lab/bgm80/` and `bgm25/`, stems in `scratch/stems/`.
+- Source: `scratch/marinas-lab/bgm80/sabgm_t0.wav`, verified byte-identical (shasum b640df49...) to the original in the local reference copy (not in this repo); `scratch/marinas-lab/SOURCE.json` has the file list. `scratch/music/` does not exist, and `scratch/stoneage/sabgm_t0.wav` is a different file, do not use it. Other tracks in `scratch/marinas-lab/bgm80/` and `bgm25/`, stems in `scratch/stems/`.
 - Audio, stems, transcriptions, plots stay out of git (under `scratch/m23-1-out/`). Only code and reports are committed.
 - FM1 hardware stays off. No sample playback, spectral reconstruction, per-frame memory or residual replay in the final synth. Extraction is allowed in analysis only, and every file is labelled `extracted`, `separated`, or `synthesized`.
 - Output root: `scratch/m23-1-out/` (git-ignored), listening index at `scratch/m23-1-out/LISTEN.md`.

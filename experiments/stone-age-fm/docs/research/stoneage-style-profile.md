@@ -54,7 +54,7 @@ Copy the [survey](game-music-survey.md) music directory including manifest.json 
 
 ```sh
 mkdir -p scratch
-cp -R ~/Source/Projects/projects-stone-age/client/assets/legacy/music scratch/
+cp -R <local reference copy>/music scratch/
 uv run --python 3.11 --with basic-pitch --with onnxruntime --with 'numpy<2' \
   --with 'setuptools<81' python -I tools/analyze_stoneage.py ../../scratch/music > ../../scratch/profile.json
 ```

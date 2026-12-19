@@ -23,7 +23,7 @@ Researched 2026-12-18. Status: concluded (composer not found).
 | Fan material is limited to loop uploads (e.g. 加加村 and 玛丽娜斯村 hour-long loops on YouTube) with no composition commentary. | [YouTube 加加村](https://www.youtube.com/watch?v=orV2Chvc-PY), [YouTube 玛丽娜斯村](https://www.youtube.com/watch?v=USyrNrFA-Vo) | Medium |
 | No interviews, academic papers or arrangements discussing the composition were found. | searches | Medium |
 
-### Original format (from the local source, `projects-stone-age/references/anson1788-stoneage/.../系统/t_music.cpp`)
+### Original format (from the reference client copy, `t_music.cpp`)
 
 | Claim | Evidence | Confidence |
 |---|---|---|

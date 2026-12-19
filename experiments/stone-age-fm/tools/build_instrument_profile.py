@@ -8,6 +8,7 @@ per-label aggregates. No audio, note events or transcriptions.
 import argparse
 from collections import defaultdict
 import json
+import os
 from pathlib import Path
 import statistics
 import sys
@@ -15,7 +16,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from instrument_recipes import recipe
 
-DEFAULT_MANIFEST = "../projects-stone-age/client/assets/legacy/music/manifest.json"
+DEFAULT_MANIFEST = os.environ.get("STONEAGE_MUSIC_MANIFEST", "scratch/reference/music/manifest.json")  # a local reference copy, not in this repo
 MIN_MEAN, MIN_SHARE = 0.15, 0.3
 STEMS = ("bass", "drums", "other")
 
