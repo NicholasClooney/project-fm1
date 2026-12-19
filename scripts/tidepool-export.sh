@@ -5,10 +5,10 @@
 #   TIDEPOOL_UPSTREAM  upstream repo (default https://github.com/pjh-133/tidepool-fm1), fetched read-only
 #   TIDEPOOL_FORK      the fork to push to later (default https://github.com/NicholasClooney/fork-tidepool-fm1);
 #                      the pull request vehicle. Only printed, never contacted
-#   TIDEPOOL_BASE      upstream ref or sha to put the commits on (default: the sha in the newest Tidepool-Upstream
+#   TIDEPOOL_BASE      upstream full sha or ref (not starting with "-") to put the commits on (default: the sha in the newest Tidepool-Upstream
 #                      trailer). `TIDEPOOL_BASE=main` exports onto upstream's current main
 #   TIDEPOOL_EXPORT    scratch clone to build the branch in; must be a new or disposable folder under scratch/
-#                      (default scratch/tidepool-export). It is deleted first, but only if this script made it (it holds a `.tidepool-export` marker)
+#                      (default scratch/tidepool-export). It is deleted first, but only if this script made it (it holds a `.git/tidepool-export` marker)
 # How: `git subtree split` rewrites firmware/tidepool's history so the folder is the root, then the chosen
 # commits (matched by tree, not subject) are cherry-picked onto the sha in the newest `Tidepool-Upstream:` trailer.
 set -eu
@@ -26,6 +26,7 @@ case "$OUT" in
   *) echo "TIDEPOOL_EXPORT must be under scratch/ (got $OUT)" >&2; exit 1 ;;
 esac
 BASE=${TIDEPOOL_BASE:-$(git log --format=%B --grep='^Tidepool-Upstream: ' | sed -n 's/^Tidepool-Upstream: //p' | head -1)}
+case "$BASE" in -*) echo "TIDEPOOL_BASE must not start with -" >&2; exit 1 ;; esac
 [ -n "$BASE" ] || { echo "no Tidepool-Upstream trailer" >&2; exit 1; }
 
 SPLIT=refs/tidepool-export/split
@@ -46,18 +47,18 @@ for c in "$@"; do
 done
 
 if [ -e "$OUT" ]; then
-  [ -f "$OUT/.tidepool-export" ] || { echo "$OUT exists and is not an export folder from this script; remove it yourself" >&2; exit 1; }
+  [ -f "$OUT/.git/tidepool-export" ] || { echo "$OUT exists and is not an export folder from this script; remove it yourself" >&2; exit 1; }
   rm -rf "$OUT"
 fi
 mkdir -p "$OUT"
-touch "$OUT/.tidepool-export"
 cd "$OUT"
 git init -q .
+touch .git/tidepool-export
 git fetch -q --no-tags "$UP" "$BASE"
 BASE=$(git rev-parse FETCH_HEAD)
 git checkout -q -b "$BRANCH" FETCH_HEAD
 git fetch -q --no-tags "$HERE" "$SPLIT"
-for p in $PICKS; do git cherry-pick -x "$p" >/dev/null || { echo "cherry-pick $p failed" >&2; exit 1; }; done
+for p in $PICKS; do git cherry-pick "$p" >/dev/null || { echo "cherry-pick $p failed" >&2; exit 1; }; done
 echo "branch $BRANCH in $OUT, on upstream $BASE:"
 git log --oneline "$BASE..$BRANCH"
 echo "to publish later, with the user's approval: cd $OUT && git push $FORK $BRANCH"
