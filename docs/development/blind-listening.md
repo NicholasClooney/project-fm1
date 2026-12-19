@@ -70,12 +70,3 @@ The user said "A is the most like it", without scores (the page saved no ratings
 The user said B is somewhat better, by ear; the page saved no ratings (`results-20261219T072050.json` has `complete=false`). Mapping: A = G, B = G+hybrid. So G with the hybrid click beats plain G, even though the click is only about -19 dB of the mix.
 
 The user's note: "B 好一些 感觉 但是感觉原版里面好几层". The original hit feels like several layers, and ours does not yet. This matches the source analysis (at least 4 layer roles over 9 s, and a 5 kHz layer after 5 s). Next step: model more layers per hit, not only the click.
-
-## Round 4 (original vs G+hybrid vs four layered-hit renders)
-
-`tools/m24/blind_round.py` (`python -m tools.m24.blind_round`, marinas venv) builds `scratch/m24-out/blind-4/` from `scratch/m24-out/renders/`. Reference: `original.wav`. Candidates: `ghybrid` (current best) and `m24-v1` to `m24-v4`. The renders are already aligned and loudness matched (-16.63 LUFS); the builder only verifies that (within 0.1 dB) and fails otherwise.
-
-- Blinding: the served dir has only `ref.wav` and `s1.wav` to `s5.wav` with opaque ids, and the page shuffles those into slots A to E again. The `s<n>` to candidate mapping is in `scratch/m24-out/blind-4-private/mapping.json`, outside the served dir. Do not read it before the user's verdict; unblind by joining the results file (slot to `s<n>`) with it.
-- Loops: one button per hit (clip times 1.768, 2.377, 4.218, 4.825, 6.666, 7.274, 9.115 s), each from 0.1 s before to 0.5 s after.
-- Serve on the LAN for a phone: `python -m tools.m23_1.blind.server --manifest scratch/m24-out/blind-4/manifest.json --host 0.0.0.0 --port 8241`.
-- Tests: `python -m unittest tools.m24.test_blind_round` (synthetic wavs, no browser).

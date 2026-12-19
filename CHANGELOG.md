@@ -1,19 +1,5 @@
 # Changelog
 
-## Blind listening round 4
-
-`v0.44.0` · 2026-12-19 · Feature
-
-- `python -m tools.m24.blind_round` builds the round-4 listening set (original, G+hybrid and four layered-hit renders) with opaque file names and a mapping kept outside the served folder.
-- The page loops each of the 7 hits; audio stays out of git.
-
-## Layered synthesized percussion hit
-
-`v0.43.0` · 2026-12-19 · Feature
-
-- `tools/m24/` splits the opening hit of `sabgm_t0` into click, noise, body and a separate bass tone, fits JSON layer parameters, and renders the opening with G's 7 click notes replaced by 2 to 4 layer stacks (audio stays out of git).
-- The research report `docs/research/m24-layered-hit.md` has the evidence and the per-hit accent; nothing has been judged by ear yet.
-
 ## Blind listening page for phones, dark by default
 
 `v0.42.0` · 2026-12-19 · Feature
