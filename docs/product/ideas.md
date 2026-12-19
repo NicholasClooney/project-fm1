@@ -4,6 +4,8 @@ Every idea the user raises, newest first. Status is `new`, `planned`, `done` or 
 
 | Date | Idea | Status | Outcome |
 |---|---|---|---|
+| 2026-12-19 | Extract editable score and playable instruments from the Marinas village music; find whether Shamgil shares the track | planned | [Original track located: shared `sabgm_t0`](../research/marinas-bgm-source.md) |
+| 2026-12-19 | Port the Marinas synth DSP to FM1 custom firmware for stand-alone playing | new | [Feasibility note](../research/fm1-dsp-port-feasibility.md): unproven, needs SDK facts and a toy-voice measurement |
 | 2026-12-18 | Consider community or custom firmware for several simultaneous instruments with custom DX7 voices | planned | [Custom firmware research](../research/fm1-custom-firmware.md), pending user decision |
 | 2026-12-18 | Base village and battle on sabgm_t1 and sabgm_b0 individually | done | [Per-track loops](../technical/stoneage.md) |
 | 2026-12-18 | Audition a sustained drawbar organ on the FM1 | done | [RAM voice prototype](../technical/fm1-organ.md) |
