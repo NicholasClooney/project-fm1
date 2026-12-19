@@ -1,1 +1,1 @@
-"""Marinas lab: instrument-library tooling (excerpt selection, runner, clustering)."""
+"""Marinas lab: score events, timbre, rendering, scoring, instrument-library tooling."""
