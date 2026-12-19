@@ -1,5 +1,46 @@
 # Changelog
 
+## Marinas fit: inner gain fit, outer search, resumable rounds
+
+`v0.21.0` · 2026-12-19 · Feature
+
+- `tools/marinas/fit.py` adds F's gain fit as `InnerFit` (cached STFTs, unconfirmed notes down-weighted), `MultiInner` for shared timbres over several excerpts, and seeded, resumable `fit_round(state, inner, seed, budget_s)` returning top-K candidates.
+- The G ablation runner and report are not in this commit.
+
+## Marinas core: score, timbre params, renderer, registry
+
+`v0.20.0` · 2026-12-19 · Feature
+
+- `tools/marinas/` gains Note/Score events, bounded physical TimbreParams, a Performance model, an instrument registry and a stateless `render(score, params, perf, seed)` with per-component caching.
+- Marinas F's arrangement is ported as `marinas_score()`; G fitting is not in this commit.
+
+## Marinas F/G blind comparison page
+
+`v0.19.0` · 2026-12-19 · Feature
+
+- `python -m tools.marinas.ab_marinas` builds a blind equal-loudness page from candidate renders and a reference, with the key and six-axis scores in separate files.
+
+## Marinas overnight runner
+
+`v0.18.0` · 2026-12-19 · Feature
+
+- `python -m tools.marinas.runner` runs checkpointed per-track and per-class fit jobs; reruns resume (see docs/technical/marinas-lab.md).
+- Clustering and shared-instrument ranking are in `tools/marinas/cluster.py`. The real fit job waits for the core and metrics modules.
+
+## Marinas scoring and blind listening sets
+
+`v0.17.0` · 2026-12-19 · Feature
+
+- `tools/marinas` scores a render on six separate axes and builds level-matched blind A/B pages with a separate key file.
+- Marinas F/G comparison pages are still to come.
+
+## Marinas excerpt selector
+
+`v0.16.0` · 2026-12-19 · Feature
+
+- `python -m tools.marinas.excerpts` lists the cleanest isolated excerpts per instrument class across all tracks (see docs/technical/marinas-lab.md).
+- The overnight runner and clustering are not in yet.
+
 ## Play model-generated MIDI
 
 `v0.15.0` · 2026-12-18 · Feature
