@@ -22,7 +22,7 @@ Versions (`fit.py` VERSIONS) change the loss weights and the noise seed, so each
 
 ## Independence
 
-`models.py` imports only numpy and scipy and renders from parameter JSON (`params/`, a few dozen numbers each). No samples, spectral reconstruction, per-frame tables or residual replay. A test checks the imports. The reference is read only by `fit.py` and `render.py` for scoring and loudness matching (K-weighted LUFS, via `tools/m23-1/blind/loudness.py`). Noise is seeded white noise, so renders are deterministic.
+`models.py` imports only numpy and scipy and renders from parameter JSON (`params/`, a few dozen numbers each). No samples, spectral reconstruction, per-frame tables or residual replay. A test checks the imports. The reference is read only by `fit.py` and `render.py` for scoring and loudness matching (K-weighted LUFS, via `tools/m23_1/blind/loudness.py`). Noise is seeded white noise, so renders are deterministic.
 
 ## Metrics (reported separately, in `metrics.json`)
 
@@ -63,9 +63,9 @@ Reference: sub 62.7 Hz, onset 7.8 ms, peak 48 ms.
 ## Run
 
 ```
-scratch/marinas-lab/venv/bin/python tools/m23-1/synth/fit.py modal balanced   # one fit, minutes
-scratch/marinas-lab/venv/bin/python tools/m23-1/synth/render.py               # all renders, index, manifest
-scratch/marinas-lab/venv/bin/python tools/m23-1/synth/test_synth.py
+scratch/marinas-lab/venv/bin/python tools/m23_1/synth/fit.py modal balanced   # one fit, minutes
+scratch/marinas-lab/venv/bin/python tools/m23_1/synth/render.py               # all renders, index, manifest
+scratch/marinas-lab/venv/bin/python tools/m23_1/synth/test_synth.py
 ```
 
 Output: `scratch/m23-1-out/synth/` with `INDEX.md`, `manifest.json` (opaque ids `d-01`.. for the blind page, reference first), `key.json` (id to model; hide from the listener), `metrics.json`, `audio/` (`*_synthesized.wav`, `reference_extracted.wav`). Each file is padded with 0.5 s of silence so the page can loop it.

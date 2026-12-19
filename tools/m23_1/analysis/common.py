@@ -4,7 +4,7 @@ import numpy as np
 from scipy.io import wavfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# worktree is scratch/m23-1-a, so scratch/ is three levels up from tools/m23-1/analysis
+# worktree is scratch/m23-1-a, so scratch/ is three levels up from tools/m23_1/analysis
 SCRATCH = os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))
 BGM = os.path.join(SCRATCH, "marinas-lab", "bgm80")
 OUT = os.path.join(SCRATCH, "m23-1-out", "analysis")
