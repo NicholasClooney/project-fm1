@@ -1,5 +1,12 @@
 # Changelog
 
+## Review page rates every candidate
+
+`v0.49.1` · 2026-12-19 · Fix
+
+- Every candidate is now blind-rateable on the review page; `reference_only` is only recorded in `results.json`.
+- The data dir may keep `manifest.json` and the WAVs inside `candidates/`. The page also answers `/favicon.ico` with 204.
+
 ## Blind review page for stone-age-fm-mk2
 
 `v0.49.0` · 2026-12-19 · Feature

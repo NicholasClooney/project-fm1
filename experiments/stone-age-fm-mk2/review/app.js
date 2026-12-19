@@ -9,7 +9,7 @@ let active = "ref", state = { ratings: {}, tags: {}, notes: "" };
 const stemOff = {}, stemSolo = {};  // slot -> {index:true}
 let saveTimer = null;
 
-const rateable = () => session.slots.filter((s) => !s.reference_only);
+const rateable = () => session.slots;
 const position = () => (((ctx.currentTime - t0) % dur) + dur) % dur;
 
 function startAll(at) {
@@ -66,7 +66,6 @@ function save() {
     .catch(() => { $("saved").textContent = "SAVE FAILED"; });
 }
 function rate(slot, v) {
-  if (session.slots.find((s) => s.slot === slot).reference_only) return;
   if (state.ratings[slot] === v) delete state.ratings[slot]; else state.ratings[slot] = v;
   render(); save();
 }
@@ -82,12 +81,12 @@ function build() {
   box.innerHTML = "";
   session.slots.forEach((s, n) => {
     const el = document.createElement("div");
-    el.className = "cand" + (s.reference_only ? " refonly" : "");
+    el.className = "cand";
     el.dataset.slot = s.slot;
     const key = (KEYS[n] || "").toUpperCase();
-    el.innerHTML = `<button class="sw" data-slot="${s.slot}"><span>${s.reference_only ? s.label + " (reference only)" : s.slot}</span><small>${key ? "key " + key : ""}</small></button>`;
+    el.innerHTML = `<button class="sw" data-slot="${s.slot}"><span>${s.slot}</span><small>${key ? "key " + key : ""}</small></button>`;
     el.querySelector(".sw").onclick = () => select(s.slot);
-    if (!s.reference_only) {
+    {
       const stars = document.createElement("div"); stars.className = "stars";
       for (let v = 1; v <= 5; v++) {
         const b = document.createElement("button"); b.textContent = v; b.dataset.v = v; b.dataset.slot = s.slot;
@@ -119,7 +118,7 @@ function render() {
   $("play").classList.toggle("on", !paused);
   $("ref").classList.toggle("on", active === "ref");
   const s = session.slots.find((x) => x.slot === active);
-  $("now").textContent = active === "ref" ? "Original" : s.reference_only ? s.label : "Candidate " + active;
+  $("now").textContent = active === "ref" ? "Original" : "Candidate " + active;
   document.querySelectorAll(".cand").forEach((el) => {
     const slot = el.dataset.slot;
     el.classList.toggle("active", slot === active);

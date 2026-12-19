@@ -30,7 +30,9 @@ def write_json(path, data):
 class Session:
     def __init__(self, data_dir, seed=None, new=False, clock=time.time):
         self.dir = Path(data_dir)
-        self.manifest = json.loads((self.dir / "manifest.json").read_text())
+        # manifest and WAVs sit at the root of the data dir, or inside its candidates/ folder
+        self.base = self.dir if (self.dir / "manifest.json").exists() else self.dir / "candidates"
+        self.manifest = json.loads((self.base / "manifest.json").read_text())
         self.cands = {c["id"]: c for c in self.manifest["candidates"]}
         if len(self.cands) != len(self.manifest["candidates"]) or len(self.cands) > len(SLOTS):
             raise ValueError("candidate ids must be unique, at most 26")
@@ -57,13 +59,18 @@ class Session:
             old = json.loads(self.res_path.read_text())
             for k in self.state:
                 self.state[k] = old.get(k, self.state[k])
-        self.files = {"ref": self.dir / self.manifest["reference"]["file"]}
+        self.files = {"ref": self.find(self.manifest["reference"]["file"])}
         for slot, cid in mapping.items():
             c = self.cands[cid]
-            self.files[slot] = self.dir / "candidates" / c["file"] if (self.dir / "candidates" / c["file"]).exists() else self.dir / c["file"]
+            self.files[slot] = self.find(c["file"])
             for i, st in enumerate(c.get("stems", [])):
-                p = self.dir / "candidates" / st["file"]
-                self.files[f"{slot}.{i}"] = p if p.exists() else self.dir / st["file"]
+                self.files[f"{slot}.{i}"] = self.find(st["file"])
+
+    def find(self, name):
+        for d in (self.base, self.base / "candidates", self.dir / "candidates", self.dir):
+            if (d / name).exists():
+                return d / name
+        raise FileNotFoundError(name)
 
     def public(self):
         """No ids, no file names, no notes. reference_only items carry a visible label instead of a blind one."""
@@ -71,14 +78,13 @@ class Session:
         for slot, cid in self.mapping.items():
             c = self.cands[cid]
             slots.append({"slot": slot, "url": f"/audio/{slot}", "gain_db": c.get("gain_db", 0),
-                          "reference_only": bool(c.get("reference_only")), "label": c.get("label", "V7 Pads") if c.get("reference_only") else None,
                           "stems": [{"name": s["name"], "url": f"/audio/{slot}.{i}", "gain_db": s.get("gain_db", 0)}
                                     for i, s in enumerate(c.get("stems", []))]})
         return {"window": self.manifest.get("window", {}), "reference": {"url": "/audio/ref", "gain_db": self.manifest["reference"].get("gain_db", 0)},
                 "slots": slots, "tags": TAGS, "state": self.state}
 
     def update(self, body):
-        valid = {s for s, cid in self.mapping.items() if not self.cands[cid].get("reference_only")}
+        valid = set(self.mapping)  # every candidate is rateable; reference_only is only recorded in results
         ratings = {s: int(v) for s, v in body.get("ratings", {}).items() if s in valid and 1 <= int(v) <= 5}
         tags = {s: [str(t)[:30] for t in v][:12] for s, v in body.get("tags", {}).items() if s in valid}
         with self.lock:
@@ -87,7 +93,7 @@ class Session:
             for s in sorted(valid):
                 if s in ratings or tags.get(s):
                     c = self.cands[self.mapping[s]]
-                    by_id[self.mapping[s]] = {"slot": s, "kind": c.get("kind"), "rating": ratings.get(s), "tags": tags.get(s, [])}
+                    by_id[self.mapping[s]] = {"slot": s, "kind": c.get("kind"), "reference_only": bool(c.get("reference_only")), "rating": ratings.get(s), "tags": tags.get(s, [])}
             write_json(self.res_path, {"updated": self.clock(), **self.state, "by_id": by_id,
                                        "rated": len(ratings), "total": len(valid)})
 
@@ -110,6 +116,8 @@ def make_server(session, port=0, host="127.0.0.1"):
             if path in STATIC:
                 name, ctype = STATIC[path]
                 return self._send(200, (HERE / name).read_bytes(), ctype)
+            if path == "/favicon.ico":
+                return self._send(204, b"", "image/x-icon")
             if path == "/api/session":
                 return self._send(200, json.dumps(session.public()).encode(), "application/json")
             if path.startswith("/audio/") and path[7:] in session.files:
