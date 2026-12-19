@@ -1,5 +1,11 @@
 # Changelog
 
+## Per-note timbre numbers for every transcribed stem
+
+`v0.54.0` · 2026-12-19 · Feature
+
+- `tools/timbre_stats.py` writes `scratch/timbre/timbre_stats.csv`: spectral centroid, attack, decay and harmonic ratios for each cleaned note of the other and bass stems of all 26 oggs. Resumable; numbers only, no clustering yet.
+
 ## Fix MIDI tempo and WAV scaling in the transcription tools
 
 `v0.53.1` · 2026-12-19 · Fix
