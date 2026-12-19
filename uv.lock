@@ -12,6 +12,7 @@ members = [
     "fm1-core",
     "project-fm1",
     "stone-age-fm",
+    "stone-age-fm-mk2",
 ]
 
 [[package]]
@@ -315,3 +316,8 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "fm1-core", editable = "lib/fm1-core" }]
+
+[[package]]
+name = "stone-age-fm-mk2"
+version = "0.1.0"
+source = { virtual = "experiments/stone-age-fm-mk2" }

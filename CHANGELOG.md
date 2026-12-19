@@ -1,5 +1,12 @@
 # Changelog
 
+## Blind review page for stone-age-fm-mk2
+
+`v0.49.0` · 2026-12-19 · Feature
+
+- New experiment `experiments/stone-age-fm-mk2` with a local blind review page: gapless switching between candidates and the original, 1-5 ratings, tags and auto-saved results.
+- Not yet tested in a browser; run it with `uv run python -m review` from the experiment folder.
+
 ## Tidepool: browser emulator with Bluetooth demo devices, one-file bundle
 
 `v0.48.0` · 2026-12-19 · Feature
