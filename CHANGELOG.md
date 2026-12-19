@@ -1,5 +1,13 @@
 # Changelog
 
+## build blind round 4 with opaque slots and a private mapping
+
+`v0.44.0` · 2026-12-19 · Feature
+
+## decompose the opening hit into layers and synthesize them
+
+`v0.43.0` · 2026-12-19 · Feature
+
 ## Blind listening page for phones, dark by default
 
 `v0.42.0` · 2026-12-19 · Feature
