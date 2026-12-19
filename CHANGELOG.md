@@ -1,5 +1,20 @@
 # Changelog
 
+## Ear model for ranking candidates
+
+`v0.57.0` · 2026-12-19 · Feature
+
+- `tools/ear_model.py` fits a small ridge model on the blind ratings (25 so far) from features against the original and ranks a folder of candidates with a CLI; features are cached.
+- Leave-one-out Spearman is 0.52, so it only ranks and prunes. It never judges quality.
+
+## Review page: A/B and high band only
+
+`v0.56.0` · 2026-12-19 · Feature
+
+- An A/B button switches between the original and the candidate you were last on, at the same playhead, with no restart (key `B`).
+- A "High band only" toggle (key `H`) plays everything, original and candidates alike, through the same 1 kHz high-pass (two biquads, 24 dB per octave).
+- Both are big touch targets; old rounds work unchanged. Checked with `node --check` and the review tests only, not on a real phone.
+
 ## Layer search and rounds 4 to 6 for the Stone Age FM experiment
 
 `v0.55.0` · 2026-12-19 · Feature
