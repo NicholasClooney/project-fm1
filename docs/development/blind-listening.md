@@ -67,4 +67,6 @@ The user said "A is the most like it", without scores (the page saved no ratings
 
 ## Test 3 result
 
-Pending: the user is still listening. Record it here, with the slot mapping from `results-*.json`, once it is in.
+The user said B is somewhat better, by ear; the page saved no ratings (`results-20261219T072050.json` has `complete=false`). Mapping: A = G, B = G+hybrid. So G with the hybrid click beats plain G, even though the click is only about -19 dB of the mix.
+
+The user's note: "B 好一些 感觉 但是感觉原版里面好几层". The original hit feels like several layers, and ours does not yet. This matches the source analysis (at least 4 layer roles over 9 s, and a 5 kHz layer after 5 s). Next step: model more layers per hit, not only the click.
