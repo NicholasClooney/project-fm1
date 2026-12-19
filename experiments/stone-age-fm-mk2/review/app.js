@@ -172,6 +172,7 @@ async function init() {
   session = await (await fetch("/api/session")).json();
   state = Object.assign({ ratings: {}, tags: {}, notes: "" }, session.state);
   $("notes").value = state.notes;
+  if (session.round != null) document.title = `Blind review, round ${session.round}`;
   ctx = new AudioContext();
   const load = async (url) => ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
   const jobs = [["ref", session.reference.url]];
@@ -183,7 +184,7 @@ async function init() {
   if (bad.length) console.warn("length/rate mismatch (not sample-aligned):", bad);
   build(); render();
   const go = $("go");
-  go.textContent = `Start listening (${rateable().length} candidates)`;
+  go.textContent = `${session.round != null ? "Round " + session.round + ": s" : "S"}tart listening (${rateable().length} candidates)`;
   go.onclick = () => { ctx.resume(); startAll(0); paused = false; applyGains(); select("ref"); $("start").remove(); requestAnimationFrame(tick); };
   go.onkeydown = null;
   $("play").onclick = togglePlay;

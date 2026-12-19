@@ -2,7 +2,7 @@
 
 Local stdlib server plus one page for blind rating. Everything decodes to AudioBuffers and loops in sync, so switching is gapless at the same playhead.
 
-Data dir (`--data-dir`, default `scratch/review`): `manifest.json`, the reference WAV, `candidates/*.wav`. Manifest: `{"window":{...},"reference":{"file"},"candidates":[{"id","file","kind","note","reference_only"?,"label"?,"stems"?:[{"name","file"}],"gain_db"?}]}`. All WAVs must share length and sample rate.
+Data dir (`--round N` = `scratch/rounds/roundN`; `--data-dir`, default `scratch/review`): `manifest.json`, the reference WAV, `candidates/*.wav`. Manifest: `{"window":{...},"reference":{"file"},"candidates":[{"id","file","kind","note","reference_only"?,"label"?,"stems"?:[{"name","file"}],"gain_db"?}]}`. All WAVs must share length and sample rate.
 
 Written back: `mapping.json` (slot to candidate id, kept hidden from the page, stable across restarts) and `results.json` (ratings 1-5, tags, notes, `by_id`), saved after every rating. `--new` renames the old files and reshuffles.
 

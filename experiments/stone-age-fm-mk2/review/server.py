@@ -1,6 +1,6 @@
 """Blind review server (stdlib only).
 
-    uv run python -m review [--data-dir scratch/review] [--port 8028] [--new]
+    uv run python -m review [--round N | --data-dir scratch/review] [--port 8028] [--new]
 
 Data dir: manifest.json, the reference WAV and candidates/*.wav. See docs/technical/review-page.md.
 The page sees shuffled slots (A, B, ...), never candidate ids or file names. The hidden mapping is
@@ -28,7 +28,8 @@ def write_json(path, data):
 
 
 class Session:
-    def __init__(self, data_dir, seed=None, new=False, clock=time.time):
+    def __init__(self, data_dir, seed=None, new=False, clock=time.time, round_no=None):
+        self.round = round_no
         self.dir = Path(data_dir)
         # manifest and WAVs sit at the root of the data dir, or inside its candidates/ folder
         self.base = self.dir if (self.dir / "manifest.json").exists() else self.dir / "candidates"
@@ -80,7 +81,7 @@ class Session:
             slots.append({"slot": slot, "url": f"/audio/{slot}", "gain_db": c.get("gain_db", 0),
                           "stems": [{"name": s["name"], "url": f"/audio/{slot}.{i}", "gain_db": s.get("gain_db", 0)}
                                     for i, s in enumerate(c.get("stems", []))]})
-        return {"window": self.manifest.get("window", {}), "reference": {"url": "/audio/ref", "gain_db": self.manifest["reference"].get("gain_db", 0)},
+        return {"round": self.round, "window": self.manifest.get("window", {}), "reference": {"url": "/audio/ref", "gain_db": self.manifest["reference"].get("gain_db", 0)},
                 "slots": slots, "tags": TAGS, "state": self.state}
 
     def update(self, body):
@@ -138,13 +139,15 @@ def make_server(session, port=0, host="127.0.0.1"):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--data-dir", default="scratch/review")
+    ap.add_argument("--data-dir", help="default scratch/review, or scratch/rounds/round<N> with --round")
+    ap.add_argument("--round", type=int, help="review round N: data dir scratch/rounds/roundN, results and mapping kept per round")
     ap.add_argument("--port", type=int, default=8028)
     ap.add_argument("--seed", type=int)
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--new", action="store_true", help="fresh shuffle and ratings (old files are renamed, not deleted)")
     args = ap.parse_args(argv)
-    session = Session(args.data_dir, seed=args.seed, new=args.new)
+    args.data_dir = args.data_dir or (f"scratch/rounds/round{args.round}" if args.round is not None else "scratch/review")
+    session = Session(args.data_dir, seed=args.seed, new=args.new, round_no=args.round)
     server = make_server(session, args.port, args.host)
     print(f"review page: http://127.0.0.1:{server.server_port}/  data: {args.data_dir}  results: {session.res_path}", flush=True)
     server.serve_forever()
