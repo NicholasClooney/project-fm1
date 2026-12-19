@@ -1,3 +1,5 @@
 # Technical docs
 
 - [review-page.md](review-page.md): blind review page, manifest contract, results format.
+- [candidates.md](candidates.md): the 13 calibration candidates for the t0 window, how each is made, how to regenerate.
+- [next-steps.md](next-steps.md): work after round 0 (model downloads to vet, CMA-ES fitting, the ear model).
