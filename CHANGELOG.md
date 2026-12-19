@@ -1,5 +1,12 @@
 # Changelog
 
+## Review page keeps stale data and rejects bad posts
+
+`v0.50.1` · 2026-12-19 · Fix
+
+- A mapping that no longer matches the manifest now renames `mapping.json` and `results.json` with a timestamp instead of overwriting the results.
+- A POST whose body is not a JSON object returns 400.
+
 ## Round-aware review page
 
 `v0.50.0` · 2026-12-19 · Feature

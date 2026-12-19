@@ -140,7 +140,7 @@ function drawWave() {
   const c = $("wave"), g = c.getContext("2d"), w = c.width = c.clientWidth * devicePixelRatio, h = c.height = 56 * devicePixelRatio;
   g.clearRect(0, 0, w, h);
   if (!peaks) {
-    const d = buffers[active === "ref" ? "ref" : active].getChannelData(0); peaks = [];
+    const d = buffers.ref.getChannelData(0)  /* always the original: the shared timeline */; peaks = [];
     const step = Math.ceil(d.length / 600);
     for (let i = 0; i < d.length; i += step) { let m = 0; for (let j = i; j < Math.min(i + step, d.length); j++) m = Math.max(m, Math.abs(d[j])); peaks.push(m); }
     const mx = Math.max(...peaks) || 1; peaks = peaks.map((p) => p / mx);

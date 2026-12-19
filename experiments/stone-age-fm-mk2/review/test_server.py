@@ -50,6 +50,31 @@ class SessionTest(unittest.TestCase):
         s = server.Session(sub)
         self.assertTrue(s.files["ref"].exists())
 
+    def test_stale_mapping_is_backed_up_not_overwritten(self):
+        s = server.Session(self.dir, seed=1)
+        s.update({"ratings": {"A": 5}})
+        m = json.loads((self.dir / "manifest.json").read_text())
+        m["candidates"].pop()
+        (self.dir / "manifest.json").write_text(json.dumps(m))
+        server.Session(self.dir, seed=2, clock=lambda: 42)
+        kept = json.loads((self.dir / "results.42.json").read_text())
+        self.assertEqual(kept["ratings"], {"A": 5})
+        self.assertTrue((self.dir / "mapping.42.json").exists())
+
+    def test_non_object_body_is_400(self):
+        import threading
+        import urllib.error
+        import urllib.request
+        srv = server.make_server(server.Session(self.dir, seed=1))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            req = urllib.request.Request(f"http://127.0.0.1:{srv.server_port}/api/results", data=b"[1]", method="POST")
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                urllib.request.urlopen(req)
+            self.assertEqual(cm.exception.code, 400)
+        finally:
+            srv.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

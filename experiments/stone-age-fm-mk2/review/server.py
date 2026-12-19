@@ -46,10 +46,10 @@ class Session:
             if sorted(m["mapping"].values()) == sorted(self.cands):
                 mapping = m["mapping"]
         if mapping is None:
-            if new:
-                for p in (self.map_path, self.res_path):
-                    if p.exists():
-                        p.rename(p.with_name(f"{p.stem}.{int(clock())}{p.suffix}"))
+            # --new, or a mapping that no longer matches the manifest: keep the old files, never overwrite
+            for p in (self.map_path, self.res_path):
+                if p.exists():
+                    p.rename(p.with_name(f"{p.stem}.{int(clock())}{p.suffix}"))
             ids = list(self.cands)
             random.Random(seed).shuffle(ids)
             mapping = {SLOTS[i]: cid for i, cid in enumerate(ids)}
@@ -74,7 +74,7 @@ class Session:
         raise FileNotFoundError(name)
 
     def public(self):
-        """No ids, no file names, no notes. reference_only items carry a visible label instead of a blind one."""
+        """What the page may see: no ids, file names, notes, kinds or reference_only flags."""
         slots = []
         for slot, cid in self.mapping.items():
             c = self.cands[cid]
@@ -85,6 +85,8 @@ class Session:
                 "slots": slots, "tags": TAGS, "state": self.state}
 
     def update(self, body):
+        if not isinstance(body, dict):
+            raise ValueError("body must be a JSON object")
         valid = set(self.mapping)  # every candidate is rateable; reference_only is only recorded in results
         ratings = {s: int(v) for s, v in body.get("ratings", {}).items() if s in valid and 1 <= int(v) <= 5}
         tags = {s: [str(t)[:30] for t in v][:12] for s, v in body.get("tags", {}).items() if s in valid}
@@ -130,7 +132,7 @@ def make_server(session, port=0, host="127.0.0.1"):
                 return self._send(404, b"not found", "text/plain")
             try:
                 session.update(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)))))
-            except (ValueError, TypeError, KeyError) as e:
+            except (ValueError, TypeError, KeyError, AttributeError) as e:
                 return self._send(400, json.dumps({"error": str(e)}).encode(), "application/json")
             self._send(200, b'{"ok": true}', "application/json")
 
