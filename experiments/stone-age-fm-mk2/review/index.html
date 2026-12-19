@@ -18,6 +18,7 @@
   .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .bar button { min-height:50px; font-size:1.05rem; font-weight:600; }
   #play { min-width:110px; } #ref { min-width:210px; border-color:#d8a64a; }
+  #ab { min-width:150px; border-color:#59c28a; } #hp { min-width:150px; }
   #ref.on { background:#8a6416; border-color:#d8a64a; }
   #progress { margin-left:auto; color:var(--dim); font-variant-numeric:tabular-nums; }
   #prog { display:inline-block; width:140px; height:8px; background:var(--panel); border-radius:4px; vertical-align:middle; margin-left:8px; overflow:hidden; }
@@ -86,6 +87,8 @@
   <div class="bar">
     <button id="play">Play</button>
     <button id="ref"><kbd class="kb">R</kbd> Original reference</button>
+    <button id="ab">A/B</button>
+    <button id="hp" title="Original and candidate both high-passed at about 1 kHz">High band only</button>
     <span id="now"></span>
     <span id="progress"><span id="ptext"></span><span id="prog"><i></i></span> <span id="saved"></span></span>
   </div>
@@ -94,6 +97,6 @@
 <main>
   <div id="cands"></div>
   <textarea id="notes" placeholder="Notes (optional)"></textarea>
-  <p class="keys kb"><kbd>1</kbd>-<kbd>9</kbd> <kbd>0</kbd> then <kbd>Q W E T Y U I O P</kbd> pick a candidate, <kbd>R</kbd> original, <kbd>space</kbd> play/pause, <kbd>←</kbd><kbd>→</kbd> previous/next, <kbd>Shift</kbd>+<kbd>1</kbd>-<kbd>5</kbd> rate the current one, <kbd>Home</kbd> restart. Everything plays in sync: switching keeps the position.</p>
+  <p class="keys kb"><kbd>1</kbd>-<kbd>9</kbd> <kbd>0</kbd> then <kbd>Q W E T Y U I O P</kbd> pick a candidate, <kbd>R</kbd> original, <kbd>B</kbd> A/B original and candidate, <kbd>H</kbd> high band only, <kbd>space</kbd> play/pause, <kbd>←</kbd><kbd>→</kbd> previous/next, <kbd>Shift</kbd>+<kbd>1</kbd>-<kbd>5</kbd> rate the current one, <kbd>Home</kbd> restart. Everything plays in sync: switching keeps the position.</p>
 </main>
 <script src="app.js"></script>

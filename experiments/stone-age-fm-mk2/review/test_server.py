@@ -6,6 +6,16 @@ from pathlib import Path
 from . import make_placeholder, server
 
 
+class PageTest(unittest.TestCase):
+    def test_page_has_ab_and_high_band_controls(self):
+        here = Path(__file__).parent
+        html, js = (here / "index.html").read_text(), (here / "app.js").read_text()
+        for el in ('id="ab"', 'id="hp"'):
+            self.assertIn(el, html)
+        self.assertIn('type = "highpass"', js)
+        self.assertIn("frequency.value = 1000", js)
+
+
 class SessionTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

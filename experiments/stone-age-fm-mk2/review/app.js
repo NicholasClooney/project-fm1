@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 const db = (x) => Math.pow(10, x / 20);
 const KEYS = "1234567890qwetyuiop";
 let ctx, session, buffers = {}, gainNodes = {}, sources = [], dur = 0, t0 = 0, paused = false;
+let bus, hpOn = false, lastCand = null, directGain, hpGain;
 let active = "ref", state = { ratings: {}, tags: {}, notes: "" };
 const stemOff = {}, stemSolo = {};  // slot -> {index:true}
 let saveTimer = null;
@@ -48,9 +49,23 @@ function applyGains() {
 
 function select(key) {
   if (key !== "ref" && !session.slots.some((s) => s.slot === key)) return;
+  if (key !== "ref") lastCand = key;
   active = key; applyGains(); render();
   const el = document.querySelector(`.cand[data-slot="${key}"]`);
   if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+// Quick A/B: original <-> the candidate you were last on (first one if none yet). Gain-only, playhead untouched.
+function toggleAB() {
+  if (active !== "ref") return select("ref");
+  select(lastCand || session.slots[0].slot);
+}
+// High band only: the shared bus (original and candidates alike) goes through the same ~1 kHz high-pass.
+function setHighBand(on) {
+  hpOn = on;
+  const now = ctx.currentTime;
+  directGain.gain.setTargetAtTime(on ? 0 : 1, now, 0.01);
+  hpGain.gain.setTargetAtTime(on ? 1 : 0, now, 0.01);
+  render();
 }
 function togglePlay() {
   if (paused) { ctx.resume(); paused = false; } else { ctx.suspend(); paused = true; }
@@ -118,7 +133,10 @@ function render() {
   $("play").classList.toggle("on", !paused);
   $("ref").classList.toggle("on", active === "ref");
   const s = session.slots.find((x) => x.slot === active);
-  $("now").textContent = active === "ref" ? "Original" : "Candidate " + active;
+  $("now").textContent = (active === "ref" ? "Original" : "Candidate " + active) + (hpOn ? " (high band)" : "");
+  $("hp").classList.toggle("on", hpOn);
+  $("ab").classList.toggle("on", active !== "ref");
+  $("ab").textContent = active === "ref" ? "A/B: to " + (lastCand || session.slots[0].slot) : "A/B: to original";
   document.querySelectorAll(".cand").forEach((el) => {
     const slot = el.dataset.slot;
     el.classList.toggle("active", slot === active);
@@ -158,6 +176,8 @@ document.addEventListener("keydown", (e) => {
   if (e.code === "Space") { e.preventDefault(); togglePlay(); return; }
   if (e.shiftKey && /^Digit[1-5]$/.test(e.code)) { if (active !== "ref") rate(active, +e.code.slice(5)); return; }
   if (k === "r") return select("ref");
+  if (k === "b") return toggleAB();
+  if (k === "h") return setHighBand(!hpOn);
   if (k === "home") { startAll(0); return; }
   if (k === "arrowright" || k === "arrowleft") {
     e.preventDefault();
@@ -190,8 +210,13 @@ async function init() {
   const load = async (url) => ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
   const jobs = [["ref", session.reference.url]];
   session.slots.forEach((s) => { jobs.push([s.slot, s.url]); s.stems.forEach((st, i) => jobs.push([`${s.slot}.${i}`, st.url])); });
+  bus = ctx.createGain(); directGain = ctx.createGain(); hpGain = ctx.createGain(); hpGain.gain.value = 0;
+  const hp1 = ctx.createBiquadFilter(), hp2 = ctx.createBiquadFilter();  // two in series: 24 dB/oct
+  for (const f of [hp1, hp2]) { f.type = "highpass"; f.frequency.value = 1000; f.Q.value = 0.707; }
+  bus.connect(directGain); directGain.connect(ctx.destination);
+  bus.connect(hp1); hp1.connect(hp2); hp2.connect(hpGain); hpGain.connect(ctx.destination);
   const bufs = await Promise.all(jobs.map(([, u]) => load(u)));
-  jobs.forEach(([k], i) => { buffers[k] = bufs[i]; const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination); gainNodes[k] = g; });
+  jobs.forEach(([k], i) => { buffers[k] = bufs[i]; const g = ctx.createGain(); g.gain.value = 0; g.connect(bus); gainNodes[k] = g; });
   dur = buffers.ref.length / buffers.ref.sampleRate;
   const bad = Object.entries(buffers).filter(([, b]) => b.length !== buffers.ref.length || b.sampleRate !== buffers.ref.sampleRate).map(([k]) => k);
   if (bad.length) console.warn("length/rate mismatch (not sample-aligned):", bad);
@@ -202,6 +227,8 @@ async function init() {
   go.onkeydown = null;
   $("play").onclick = togglePlay;
   $("ref").onclick = () => select("ref");
+  $("ab").onclick = toggleAB;
+  $("hp").onclick = () => setHighBand(!hpOn);
   $("wave").onclick = (e) => { const r = e.target.getBoundingClientRect(); seek((e.clientX - r.left) / r.width); };
   $("notes").onchange = save;
 }
