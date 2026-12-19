@@ -48,3 +48,18 @@ Files are relative to the manifest. 1 to 8 candidates. `gain_db` on the referenc
 - The reference is D's extracted first hit of the track (`reference_extracted.wav`), the exact target the synths were fitted to.
 - The three synths are picked by measured quality and diversity (model and version), never by listening; the reasons are in `build-report.json`. Three of D's renders have inverted polarity against the reference (waveform correlation about -0.87); that is inaudible on a single hit and left as D rendered it.
 - The page is the phone and dark version from branch `m23-2-mobile-dark` (`5f998e6`), served from that branch's worktree: `server.py --manifest scratch/m23-1-out/blind-2/manifest.json --port 8231 --host 0.0.0.0`.
+
+## Test 2 result
+
+The user said "A is the most like it", without scores (the page saved no ratings, so the results file is incomplete). Mapping: A = d-16 (hybrid-balanced), B = d-06 (additive-thump), C = G's own hit, D = d-17 (noise_res-airy). The ear agrees with the lowest spectral error (hybrid-balanced); G's own hit was not picked.
+
+## Test 3 (original vs G vs G with the hybrid-balanced click)
+
+`make_test3.py` builds `scratch/m23-1-out/blind-3/` (run with `PYTHONPATH=.` and the marinas venv). Reference: the original clip, cut at 9.70 s with a 10 ms fade as in test 1. Candidates: G and G with the hybrid click, nothing else. Both are aligned by one lag (G's onset-envelope lag, 21 samples) and K-weighted loudness matched to the original (-16.63 LUFS, one common scale).
+
+- G's click: `marinas-G.wav` is G1's params (seed 98) rendered by `tools/marinas`, times 1.26619 (verified, residual 0). The original's click replays (above 300 Hz template match at 1.751, 2.360, 4.201, 4.808, 6.650, 7.257, 9.100 s) sit on G's `woodblock` knocks at bar steps 7 and 11 (588 Hz, vel .079/.083, 1.764 to 9.111 s). G's `drum` notes are not at the replays.
+- Replacement: those 7 knock notes are removed (all other G notes untouched), and the hybrid-balanced model's `high` branch is added at the same times before G's own soft clip. Params only, no source samples or residuals.
+- Bass: the 62 Hz sub branch is dropped (click layer only), since G's bass plays at every one of these hits.
+- Timing: synth click onset (25 % of the 300 Hz highpassed envelope, 16.1 ms into the hit) placed on each removed knock's measured onset (1.7655, 2.3788, 4.2157, 4.8267, 6.6638, 7.2757, 9.1127 s). Hit starts land within 2 ms of the original matches.
+- Gain: one scale makes the mean 300 Hz highpassed rms over 130 ms equal to the removed knocks' (0.0463), times G's own velocity ratio per hit (0.760 and 0.799). The original's measured replay gains (second click of each pair about 6 dB lower) are not used.
+- Numbers: G and G+hybrid differ by -19.3 dB rms relative to G; loudness gains -1.930 and -1.931 dB; crest 10.23 and 10.23 dB (original 14.04); G+hybrid own lag 16 samples against 21 for G (G's lag used for both).

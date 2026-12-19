@@ -1,5 +1,12 @@
 # Changelog
 
+## Blind test 3: G against G with the hybrid synth click
+
+`v0.41.0` · 2026-12-19 · Feature
+
+- `tools/m23_1/blind/make_test3.py` builds a blind test of the original opening against G and G with its click replaced by the hybrid-balanced synth (click layer only, no sub).
+- Listening results are not recorded yet.
+
 ## Blind test 2: synth renders against G
 
 `v0.40.0` · 2026-12-19 · Feature
