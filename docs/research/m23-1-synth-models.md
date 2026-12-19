@@ -63,9 +63,9 @@ Reference: sub 62.7 Hz, onset 7.8 ms, peak 48 ms.
 ## Run
 
 ```
-scratch/marinas-lab/venv/bin/python tools/m23_1/synth/fit.py modal balanced   # one fit, minutes
-scratch/marinas-lab/venv/bin/python tools/m23_1/synth/render.py               # all renders, index, manifest
-scratch/marinas-lab/venv/bin/python tools/m23_1/synth/test_synth.py
+scratch/marinas-lab/venv/bin/python -m tools.m23_1.synth.fit modal balanced   # one fit, minutes
+scratch/marinas-lab/venv/bin/python -m tools.m23_1.synth.render               # all renders, index, manifest
+scratch/marinas-lab/venv/bin/python -m unittest tools.m23_1.synth.test_synth
 ```
 
 Output: `scratch/m23-1-out/synth/` with `INDEX.md`, `manifest.json` (opaque ids `d-01`.. for the blind page, reference first), `key.json` (id to model; hide from the listener), `metrics.json`, `audio/` (`*_synthesized.wav`, `reference_extracted.wav`). Each file is padded with 0.5 s of silence so the page can loop it.
