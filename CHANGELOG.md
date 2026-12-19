@@ -1,11 +1,76 @@
 # Changelog
 
+## StoneAge town grammar range
+
+`v0.30.0` · 2026-12-18 · Feature
+
+- Town scene tempo, mode weights and progressions now cover the eleven other town tracks (slower, more minor, more held-tonic loops).
+- `tools/midi_to_transcript.py` converts part A transcript MIDI for `tools/analyze_composition.py`. Results for these tracks are low confidence.
+
+## Scene voices
+
+`v0.29.0` · 2026-12-18 · Feature
+
+- `perform.py --scene town|battle|dungeon --seed N out.wav` composes a piece and renders it with lead, accompaniment, bass and drum voices built from the instrument recipes (`scene_voices.py`, `voices/<scene>-<role>.vced`).
+
+## StoneAge field grammar
+
+`v0.28.0` · 2026-12-18 · Feature
+
+- `profiles/stoneage-grammar.json` gains a `field` scene (ostinato bass, arpeggio accompaniment, light drums) read from the field tracks.
+- Dungeon tempo and tonics were adjusted from sabgm_d2. Field f0 and the other town tracks are still not analysed.
+
+## Performance layers
+
+`v0.27.1` · 2026-12-18 · Fix
+
+- Composer output now maps its accompaniment track to the pad voice instead of a second bass.
+
+## StoneAge composition grammar
+
+`v0.27.0` · 2026-12-18 · Feature
+
+- `tools/transcribe_stems.py` and `tools/analyze_composition.py` read the town and battle loops like a musician: mode, one-chord-per-bar progressions, bass cells, lead contour, drum bars and form.
+- `profiles/stoneage-grammar.json` holds the abstract rules (weights and rhythm cells, no melodies) for the composer, with town, battle and dungeon scenes.
+- Findings are in `docs/research/stoneage-composition-analysis.md`. Other battle and dungeon tracks are low confidence.
+
+## Composer module
+
+`v0.26.0` · 2026-12-18 · Feature
+
+- `composer.py` composes a 16 to 32 bar piece (form, motifs and their development, chords, bass, accompaniment, lead, drums) from a grammar JSON and writes a MIDI file with one channel per layer. `--seed` makes it reproducible.
+- `--reference` checks the piece against reference MIDI (no 4 bar melodic or rhythmic match, n-gram overlap under a threshold) and retries with a new derived seed.
+- The grammar format is in `docs/technical/composer-grammar.md`; the stone age grammar profile is not part of this change.
+
+## Perform composed MIDI
+
+`v0.25.0` · 2026-12-18 · Feature
+
+- `perform.py song.mid out.wav` renders each MIDI channel with its own 155-byte FM voice through the Mac emulator, headless. `--hardware` sends only the lead layer to the FM1.
+
+## unfreeze the flute timbre, keep flute-F baseline and add flute A/B
+
+`v0.24.0` · 2026-12-19 · Feature
+
+## Clearer night status
+
+`v0.23.1` · 2026-12-19 · Fix
+
+- `night status` now says "fixed preset, frozen timbre: not an error" for the flute classes, which have no free parameters.
+
 ## Marinas G ablations and lab doc
 
-`v0.22.0` · 2026-12-19 · Feature
+`v0.23.0` · 2026-12-19 · Feature
 
 - `tools/marinas/g_run.py` runs resumable per-group ablations and an all-groups search with a fixed seed and held-out bars; `g_demo.py` renders stems and a new melody; `docs/technical/marinas-lab.md` records the F/G table.
 - Gains over F are small (train 0.293 to 0.286); the all-groups search stopped at its 400-evaluation cap.
+
+## Marinas overnight driver
+
+`v0.22.0` · 2026-12-19 · Feature
+
+- `python -m tools.marinas.night run|status` runs the whole pipeline unattended and writes a LISTEN index (see docs/technical/marinas-lab.md).
+- Other tracks use a rough automatic transcription, so their class presets are exploratory.
 
 ## Marinas fit: inner gain fit, outer search, resumable rounds
 
@@ -47,54 +112,6 @@
 
 - `python -m tools.marinas.excerpts` lists the cleanest isolated excerpts per instrument class across all tracks (see docs/technical/marinas-lab.md).
 - The overnight runner and clustering are not in yet.
-
-## StoneAge town grammar range
-
-`v0.21.0` · 2026-12-18 · Feature
-
-- Town scene tempo, mode weights and progressions now cover the eleven other town tracks (slower, more minor, more held-tonic loops).
-- `tools/midi_to_transcript.py` converts part A transcript MIDI for `tools/analyze_composition.py`. Results for these tracks are low confidence.
-
-## Scene voices
-
-`v0.20.0` · 2026-12-18 · Feature
-
-- `perform.py --scene town|battle|dungeon --seed N out.wav` composes a piece and renders it with lead, accompaniment, bass and drum voices built from the instrument recipes (`scene_voices.py`, `voices/<scene>-<role>.vced`).
-
-## StoneAge field grammar
-
-`v0.19.0` · 2026-12-18 · Feature
-
-- `profiles/stoneage-grammar.json` gains a `field` scene (ostinato bass, arpeggio accompaniment, light drums) read from the field tracks.
-- Dungeon tempo and tonics were adjusted from sabgm_d2. Field f0 and the other town tracks are still not analysed.
-
-## Performance layers
-
-`v0.18.1` · 2026-12-18 · Fix
-
-- Composer output now maps its accompaniment track to the pad voice instead of a second bass.
-
-## StoneAge composition grammar
-
-`v0.18.0` · 2026-12-18 · Feature
-
-- `tools/transcribe_stems.py` and `tools/analyze_composition.py` read the town and battle loops like a musician: mode, one-chord-per-bar progressions, bass cells, lead contour, drum bars and form.
-- `profiles/stoneage-grammar.json` holds the abstract rules (weights and rhythm cells, no melodies) for the composer, with town, battle and dungeon scenes.
-- Findings are in `docs/research/stoneage-composition-analysis.md`. Other battle and dungeon tracks are low confidence.
-
-## Composer module
-
-`v0.17.0` · 2026-12-18 · Feature
-
-- `composer.py` composes a 16 to 32 bar piece (form, motifs and their development, chords, bass, accompaniment, lead, drums) from a grammar JSON and writes a MIDI file with one channel per layer. `--seed` makes it reproducible.
-- `--reference` checks the piece against reference MIDI (no 4 bar melodic or rhythmic match, n-gram overlap under a threshold) and retries with a new derived seed.
-- The grammar format is in `docs/technical/composer-grammar.md`; the stone age grammar profile is not part of this change.
-
-## Perform composed MIDI
-
-`v0.16.0` · 2026-12-18 · Feature
-
-- `perform.py song.mid out.wav` renders each MIDI channel with its own 155-byte FM voice through the Mac emulator, headless. `--hardware` sends only the lead layer to the FM1.
 
 ## Play model-generated MIDI
 
