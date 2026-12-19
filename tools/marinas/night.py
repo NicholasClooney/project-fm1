@@ -109,7 +109,7 @@ class Night:
             ref = load_ref(CLIP)
             inner = InnerFit(ref, marinas_score(), start_bar=0, bars=2, seed=self.seed)
             specs = REGISTRY.specs()
-            names = sorted(n for n, s in specs.items() if s.free)
+            names = sorted(n for n, s in specs.items() if s.free and not n.startswith("flute."))   # marinas keeps F's flute
         else:
             cls = jid[6:]
             from .autoscore import CLASS_INSTRUMENT
@@ -130,7 +130,7 @@ class Night:
         try:
             inner = self.inner(jid); names = self.inners[jid][1]
             if not names:
-                if not rec["state"]:  # frozen timbre (flute): record the fixed preset's loss once
+                if not rec["state"]:  # no free params: record the fixed preset's loss once
                     pg, loss, _ = inner.fit(TimbreParams())
                     rec["state"] = {"round": 1, "candidates": [{"values": pg.values, "gains": pg.gains, "loss": loss}],
                                     "log": [{"candidates": 1, "best": loss}]}
@@ -231,9 +231,12 @@ class Night:
                 reps.setdefault(lab, c)
             presets = []
             inst = CLASS_INSTRUMENT[cls]
-            for li, c in sorted(reps.items()):
+            items = sorted(reps.items())
+            if inst == "flute":
+                items = [("flute-F", self.flute_f_candidate(cls))] + items
+            for li, c in items:
                 from .params import TimbreParams
-                p = TimbreParams(c["values"], c["gains"]); name = f"{cls}-c{li}"
+                p = TimbreParams(c["values"], c["gains"]); name = f"{cls}-{li}" if li == "flute-F" else f"{cls}-c{li}"
                 held = []
                 for it in d["held"]:
                     try:
@@ -251,6 +254,57 @@ class Night:
                         "train_excerpts": [i["id"] for i in d["train"]], "heldout_excerpts": [i["id"] for i in d["held"]]}
         (self.out / "library.json").write_text(json.dumps(lib, indent=1, default=float))
         self.lib = lib
+
+    def flute_f_candidate(self, cls):
+        """F's fixed flute as a candidate: loss and gains from the pre-unfreeze checkpoint when kept, else refitted."""
+        from .params import TimbreParams
+        from .registry import REGISTRY
+        vals = dict(REGISTRY.instruments["flute"].presets["flute-F"])
+        old = self.out / "flute-F" / f"class-{cls}.json"
+        if old.exists():
+            c = json.loads(old.read_text())["state"]["candidates"][0]
+            return {"values": vals, "gains": c["gains"], "loss": c["loss"]}
+        inner = self.inner(f"class-{cls}")
+        pg, loss, _ = inner.fit(TimbreParams(vals))
+        return {"values": vals, "gains": pg.gains, "loss": loss}
+
+    def flute_ab(self):
+        """Blind A/B: flute-F vs the optimised flute (best non-baseline preset) on the flute excerpts and Marinas."""
+        from . import blindab
+        from .params import TimbreParams
+        from .render import Renderer
+        from .fit import load_ref
+        from .marinas_score import marinas_score
+        r = Renderer(); trials = []
+        for cls in ("lead-voice", "other-sustain"):
+            lib = self.lib.get(cls, {})
+            if lib.get("status") != "ok" or cls not in self.classes:
+                continue
+            base = next(p for p in lib["presets"] if p["name"].endswith("flute-F"))
+            opt = min((p for p in lib["presets"] if p is not base), key=lambda p: p["train_loss"], default=None)
+            if opt is None:
+                continue
+            for it in self.classes[cls]["train"][:2] + self.classes[cls]["held"]:
+                cands = {}
+                for nm, pr in (("flute-F", base), ("flute-opt", opt)):
+                    y = r.render(it["score"], TimbreParams(pr["values"], pr["gains"]), None, self.seed)
+                    cands[nm] = y[:len(it["ref"])]
+                n = min(len(v) for v in cands.values())
+                trials.append({"name": f"{cls} {it['id']}", "reference": it["ref"][:n], "candidates": {k: v[:n] for k, v in cands.items()}})
+            if cls == "lead-voice":
+                try:
+                    g = self.best_params("marinas")[0]
+                    ref = load_ref(CLIP); cands = {}
+                    for nm, pr in (("flute-F", base), ("flute-opt", opt)):
+                        p = TimbreParams({**g.values, **{k: v for k, v in pr["values"].items() if k.startswith("flute.")}}, g.gains)
+                        cands[nm] = r.render(marinas_score(), p, None, self.seed)
+                    n = min(len(ref), *(len(v) for v in cands.values()))
+                    trials.append({"name": "marinas G1 with each flute", "reference": ref[:n], "candidates": {k: v[:n] for k, v in cands.items()}})
+                except Exception:
+                    self.log(f"flute-ab marinas trial failed: {traceback.format_exc()[-200:]}")
+        if trials:
+            blindab.build_set(self.out / "ab" / "flute", trials, sr=SR, seed=self.seed, title="Flute: F baseline vs optimised (blind)")
+        self.n_flute_trials = len(trials)
 
     def demo(self, r, inst, p, d, name):
         """Solo of the first train excerpt's score, plus a new melody spanning the instrument's range."""
@@ -284,7 +338,7 @@ class Night:
                 if not items or lib.get("status") != "ok":
                     continue
                 it = items[0]; cands = {}
-                for pr in lib["presets"][:3]:
+                for pr in lib["presets"][:4]:
                     p = TimbreParams(pr["values"], pr["gains"])
                     y = r.render(it["score"], p, None, self.seed)
                     n = min(len(y), len(it["ref"])); cands[pr["name"]] = y[:n]
@@ -311,7 +365,8 @@ class Night:
                 held = "; ".join(f"{h['excerpt']}: " + " ".join(f"{k}={x:.3g}" for k, x in h["scores"].items()) for h in pr["heldout"]) or "no held-out"
                 L.append(f"- **{pr['name']}** train loss {pr['train_loss']:.4f}; [solo]({pr['demo']['solo']}), [new melody]({pr['demo']['melody']}); held-out {held}")
             L.append("")
-        L += ["## Per-track A/B", "", "- [ab/tracks/index.html](ab/tracks/index.html), key [ab/tracks-key.json](ab/tracks-key.json)", "",
+        L += ["## Flute: F baseline vs optimised", "", "- [ab/flute/index.html](ab/flute/index.html), key [ab/flute-key.json](ab/flute-key.json)", "",
+              "## Per-track A/B", "", "- [ab/tracks/index.html](ab/tracks/index.html), key [ab/tracks-key.json](ab/tracks-key.json)", "",
               "## Run record", ""]
         for j in self.job_ids():
             r = self.jload(j)
@@ -334,8 +389,9 @@ class Night:
         if not hasattr(self, "lib"):
             lp = self.out / "library.json"; self.lib = json.loads(lp.read_text()) if lp.exists() else {}
         self.step("tracks-ab", self.track_ab)
+        self.step("flute-ab", self.flute_ab)
         self.listen()
-        steps = {"marinas", "classes", "tracks-ab"}
+        steps = {"marinas", "classes", "tracks-ab", "flute-ab"}
         missing = sorted(steps - {p.name[5:-5] for p in self.out.glob("step-*.done")})
         att = self.out / "attempts.txt"
         n = int(att.read_text() or 0) + 1 if att.exists() else 1

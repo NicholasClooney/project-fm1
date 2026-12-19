@@ -1,7 +1,7 @@
 """Built-in instruments for the Marinas kit, ported from F's engine.py as physical models.
 
 Defaults reproduce F's constants. Everything pitched is driven by Note.pitch only; the params
-below never carry a tuning. The flute is kept as in F (its params are free=False)."""
+below never carry a tuning. The flute is searched like the others; flute-F (F's fixed values) stays as the baseline preset."""
 import numpy as np
 from scipy import signal
 from .events import Note
@@ -195,12 +195,13 @@ SPECS = [
     _spec("room.ir_gain", .107, 0, .35, "room"),
     _spec("room.ir_lo", 150, 60, 400, "room"),
     _spec("room.ir_hi", 7300, 3000, 12000, "room"),
-    # flute: fixed as in F (task: keep flute unchanged)
-    _spec("flute.h1", .29, 0, 1, "frozen", free=False),
-    _spec("flute.h2", .43, 0, 1, "frozen", free=False),
-    _spec("flute.h3", .07, 0, 1, "frozen", free=False),
-    _spec("flute.pm", .32, 0, 1, "frozen", free=False),
+    # flute: defaults are F's values (preset flute-F); free since M23 unfroze it
+    _spec("flute.h1", .29, 0, 1, "flute_harm"),
+    _spec("flute.h2", .43, 0, 1, "flute_harm"),
+    _spec("flute.h3", .07, 0, 1, "flute_harm"),
+    _spec("flute.pm", .32, 0, 1, "flute_harm"),
 ]
+FLUTE_F = {"flute.h1": .29, "flute.h2": .43, "flute.h3": .07, "flute.pm": .32}   # baseline, never edit
 REGISTRY.add_params(SPECS)
 
 _BASS = ("bass.drop_time", "bass.drop_rate", "bass.attack", "bass.release", "bass.hold_extra")
@@ -230,7 +231,7 @@ def _install():
         C("resonance", "tone", synth_tone, ("tone.hold", "tone.tail")),)))
     REGISTRY.add_instrument(Instrument("flute", (
         C("flute", "flute", synth_flute, ("flute.h1", "flute.h2", "flute.h3", "flute.pm"), tail_tau=0, post="echo"),),
-        fixed_gain=.45))
+        presets={"flute-F": dict(FLUTE_F)}, fixed_gain=.45))
 
 
 _install()

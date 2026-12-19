@@ -3,7 +3,7 @@
 Exploration only: onsets from spectral flux, pitch from a harmonic-sum estimate on the onset
 segment. Notes whose pitch estimate is weak are `confirmed=False`, so fits down-weight them.
 Class -> instrument: bass-* -> bass, drums-noisy -> woodblock, drums-tonal -> drum,
-other-pluck -> tone, other-sustain / lead-voice -> flute (flute timbre is frozen in the registry).
+other-pluck -> tone, other-sustain / lead-voice -> flute (flute-F is the baseline preset; the flute timbre is searched).
 """
 from __future__ import annotations
 import numpy as np
