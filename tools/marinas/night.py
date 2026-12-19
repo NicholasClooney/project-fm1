@@ -362,7 +362,7 @@ def status(out):
     for p in jobs:
         r = json.loads(p.read_text()); st = r.get("state")
         best = f"{st['candidates'][0]['loss']:.4f}" if st else "-"
-        L.append(f"  {p.stem}: round {r['rounds']} best {best} fails {r['fails']} {r['seconds']:.0f}s")
+        L.append(f"  {p.stem}: round {r['rounds']} best {best} fails {r['fails']}{' (fixed preset, frozen timbre: not an error)' if 'fixed preset' in r.get('error', '') else ''} {r['seconds']:.0f}s")
     L.append("steps done: " + ", ".join(sorted(p.name[5:-5] for p in o.glob("step-*.done"))))
     fl = o / "failures.log"
     L.append(f"failures logged: {fl.read_text().count(chr(10)) if fl.exists() else 0} lines; last log: " +
