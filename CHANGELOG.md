@@ -1,5 +1,12 @@
 # Changelog
 
+## Layered synthesized percussion hit
+
+`v0.43.0` · 2026-12-19 · Feature
+
+- `tools/m24/` splits the opening hit of `sabgm_t0` into click, noise, body and a separate bass tone, fits JSON layer parameters, and renders the opening with G's 7 click notes replaced by 2 to 4 layer stacks (audio stays out of git).
+- The research report `docs/research/m24-layered-hit.md` has the evidence and the per-hit accent; nothing has been judged by ear yet.
+
 ## Blind listening page for phones, dark by default
 
 `v0.42.0` · 2026-12-19 · Feature

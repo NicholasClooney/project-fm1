@@ -1,0 +1,9 @@
+{
+ "note": "Which layers each render version stacks, with a per-layer trim (dB) on top of the layer files. Edit freely. G's own bass already plays at every hit at about the original's level (blind-3 notes), so the sub is trimmed 6 dB: it reinforces the bass, it does not replace it.",
+ "versions": {
+  "m24-v1-click-body": {"layers": ["click", "body"], "trim_db": {}, "accent": false},
+  "m24-v2-click-body-sub": {"layers": ["click", "body", "sub"], "trim_db": {"sub": -6.0}, "accent": false},
+  "m24-v3-full-stack": {"layers": ["click", "noise", "body", "sub"], "trim_db": {"sub": -6.0}, "accent": false},
+  "m24-v4-full-stack-accent": {"layers": ["click", "noise", "body", "sub"], "trim_db": {"sub": -6.0}, "accent": true}
+ }
+}
