@@ -1,5 +1,12 @@
 # Changelog
 
+## Labelled listening set for the opening percussion
+
+`v0.35.0` · 2026-12-19 · Feature
+
+- Adds `tools/m23_1/listen/` which builds RMS-matched WAVs of the opening (original, separated percussion and bass, candidate voices, single hit, repeated hits, residual) and plots (waveform, spectrogram, band decay tracks) with a `LISTEN.md` index marking each file extracted, separated or synthesized.
+- Audio and plots stay in `scratch/` and are not committed; plots need matplotlib in a separate venv.
+
 ## Source analysis of the sabgm_t0 opening
 
 `v0.34.0` · 2026-12-19 · Feature

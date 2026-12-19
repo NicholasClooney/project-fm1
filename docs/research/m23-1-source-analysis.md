@@ -28,3 +28,15 @@ Summary: the first hit is two layers, a fixed PCM-like percussive sound replayed
 - The mean over replays is 7 samples only, including some where other layers sit under the hit. A cleaner click estimate needs more replays (the full 71 s has more: `xcorr.py`) or a joint fit.
 - Onset cross-correlation between different positions in the percussive stem peaks at 0.8 to 0.98, but the best pairs are loop copies 2.449 s apart, which prove the loop, not a shared sample. The shared-sample evidence comes from the above-300 Hz template at ratio 1.00 at positions that are not loop copies (0.014 and 1.855 s).
 - Speed ratio for bass notes was not tested; the bass could be a pitched PCM or a synthesized sine.
+
+## Listening set (part B)
+
+`tools/m23_1/listen/` builds 17 RMS-matched, labelled WAVs and 11 plots into `scratch/m23-1-out/listen/`, indexed in `scratch/m23-1-out/LISTEN.md` (each file marked extracted, separated or synthesized, with its gain). Run `python -m tools.m23_1.listen.build` with the marinas venv, then `python -m tools.m23_1.listen.plots` with `scratch/m23-1-out/venv-plot` (matplotlib; not in the shared venv). Contents: original opening, percussion stems (HPSS, high-passed), bass stems (below 150 Hz, NMF 1+3), candidate voices (NMF 4, 5, 6 and the frozen G render, which is not time-aligned), the single hit (raw, percussive mean, bass part, each also repeated 4 times), the 7 replays in sequence (raw and above 300 Hz) and the residual.
+
+What the plots show about the first hit: the bass band stays at one level for about 90 ms and then drops by 20 dB or more within 5 ms (a gated note, not a natural decay); the bands above 300 Hz start at 16 ms and fall 15 to 25 dB over the next 50 ms; the dominant low partial reads 62 to 65 Hz.
+
+## Follow-ups
+
+- Is the bass a pitched sample or a synthesized sine? Test the speed ratio of the bass note between the 62 and 86 Hz notes: a pitched sample keeps its waveform shape when resampled, a sine does not change shape at all. The 4:3 ratio and the stronger 3rd harmonic on the 86 Hz notes (h3 about -25 dB against -38 dB) hint at a shape change, which favours a sample or a non-sine oscillator.
+- Envelope per replay of the percussive hit: fit amplitude against time for each of the 7 replays and check whether only the gain changes (the 4.911 and 7.361 s replays are about 6 dB lower) or the decay as well.
+- The mean percussive hit uses 7 replays; the full 71 s has more usable ones.
