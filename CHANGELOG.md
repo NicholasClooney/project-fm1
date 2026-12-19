@@ -1,5 +1,12 @@
 # Changelog
 
+## Blind test 2: synth renders against G
+
+`v0.40.0` · 2026-12-19 · Feature
+
+- `tools/m23_1/blind/make_test2.py` builds the second blind test: the original first hit as reference, G's own hit as anchor and three synth renders picked by measured quality, all at equal loudness.
+- The blind-1 result is recorded in `docs/research/m23-1-g-vs-latest.md`.
+
 ## As-heard latest in blind test 1
 
 `v0.39.0` · 2026-12-19 · Feature

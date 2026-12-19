@@ -73,3 +73,7 @@ Inside the woodblock (latest with one G group): tails 0.454, gains 0.489, noise_
 2. Do not use the class presets as they are for Marinas. If class fits continue, forbid gains on the bound, keep each preset's room tied to the shared room, and fit against cleaner references than Demucs stems.
 3. Replace the loss for later work with one that weights octaves or Bark bands equally, adds per-instrument stem terms, and has an onset and attack term; keep the 6 dimensions separate and add a loudness-matched check.
 4. Render every candidate through the same chain (joint soft clip, equal LUFS) and put it in the blind page of part E.
+
+## Blind test 1 result
+
+The user rated G 3.5 to 4 out of 5 ("a bit like the original"), and both latest renders (joint clip chain and as-heard) 1.5 out of 5, at equal loudness. So loudness and the joint clip chain were not the cause of the gap. The scorer ranked latest ahead of G, the ear did not: the score is not a safe judge of these renders.

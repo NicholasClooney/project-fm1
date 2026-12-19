@@ -39,3 +39,12 @@ Files are relative to the manifest. 1 to 8 candidates. `gain_db` on the referenc
 ## Test 1 (original vs G vs latest)
 
 `make_test1.py` builds `scratch/m23-1-out/blind-1/` (run it from the repo root or a worktree): every file is cut 30 ms before the first flute note (9.73 s, from the Marinas score), 10 ms fade-out, G and latest are shifted earlier by their onset-envelope lag against the original (whole samples), then all three get the same K-weighted loudness. Latest goes through the same single soft clip as G (audit stage G), not the shipped separately clipped mix. `build-report.json` holds the lags, LUFS and crest numbers. The manifest `loops` list adds one-click loop buttons; `server.py --host 0.0.0.0` serves the page to a phone on the LAN.
+
+## Test 2 (original first hit vs G vs three synth renders)
+
+`make_test2.py` builds `scratch/m23-1-out/blind-2/`: one reference and four candidates (G plus three of D's synth renders), each a 0.13 s hit followed by 0.5 s of silence so the page loops it (loop 0 to 0.63 s, a second preset 0 to 0.3 s). All files are 22.05 kHz mono with the same 10 ms fade at the cut and the same K-weighted loudness.
+
+- D's renders are single first hits, while G is a 9.7 s opening. So the anchor is G's own hit, not the opening: G is aligned to the recording clip (onset-envelope lag), then cut at the first clip position where the first-hit percussive sound matches (1.751 s, ncc 0.89 above 300 Hz). The recording clip starts 0.089 s into the track, so that is a replay of the first hit, not the first hit itself: G's cut contains whatever bass and decay surround that replay.
+- The reference is D's extracted first hit of the track (`reference_extracted.wav`), the exact target the synths were fitted to.
+- The three synths are picked by measured quality and diversity (model and version), never by listening; the reasons are in `build-report.json`. Three of D's renders have inverted polarity against the reference (waveform correlation about -0.87); that is inaudible on a single hit and left as D rendered it.
+- The page is the phone and dark version from branch `m23-2-mobile-dark` (`5f998e6`), served from that branch's worktree: `server.py --manifest scratch/m23-1-out/blind-2/manifest.json --port 8231 --host 0.0.0.0`.
