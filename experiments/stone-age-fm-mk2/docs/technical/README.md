@@ -7,3 +7,4 @@
 - [transcription-crosscheck.md](transcription-crosscheck.md): demucs + basic-pitch over the 11 oggs vs the V7 MIDI, `tools/transcribe_all.py`, `tools/crosscheck.py`, note files.
 - [note-cleanup.md](note-cleanup.md): scripted note clean-up (onset snap, harmonic dedupe, threshold), cleaned vs raw vs V7 on t0, round 3.
 - [layer-rounds.md](layer-rounds.md): rounds 4 to 6, anchor plus one FM layer, search against the Demucs other stem, phone review.
+- [level-and-space.md](level-and-space.md): high-band level fit, reverb/delay search, what the FM1 can reproduce, round 4.
