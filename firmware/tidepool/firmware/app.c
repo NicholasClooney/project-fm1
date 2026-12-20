@@ -371,6 +371,7 @@ static struct {
     uint32_t down_at, started, duration;
     int level, lights, timer, fade, focus, dirty;
     uint32_t drawn;
+    int32_t last_delta, last_row, last_value;
     int down, menu, changed, asleep, blank, swallow;
 } night;
 static const int mins[] = {0, 1, 2, 3, 5, 10, 15, 30, 45, 60, 90, 120};
@@ -758,6 +759,12 @@ static void chord_knob(int32_t e)
     }
 }
 
+/* Common signed 0..100 adjustment for loop effects and Sleep. */
+static int32_t panel_value(int32_t value, int32_t steps)
+{
+    return clamp(value + 2 * steps, 0, 100);
+}
+
 static void knob(int k, int32_t e)           /* KNOB1-4: the setting of loop k of the row */
 {
     int l = loop_at(ui.row * 4 + k);
@@ -778,7 +785,7 @@ static void knob(int k, int32_t e)           /* KNOB1-4: the setting of loop k o
         ui.redraw |= 2;
         return;
     }
-    u = clamp((int32_t)USET[l][ui.setting] + 2 * e, 0, 100);
+    u = panel_value(USET[l][ui.setting], e);
     USET[l][ui.setting] = (uint8_t)u;
     tp_param(l, ui.setting, u_value(ui.setting, u));
     mark_changed();
@@ -1267,7 +1274,9 @@ static void night_tick(uint32_t now)
     tp_hold(1);
 }
 
-static void night_adjust(int row, int32_t delta)
+/* Map discrete menu stops onto the same 0..100 scale. Snap after each
+ * event so reversing a turn at either end works on the first click. */
+static void night_adjust(int row, int32_t delta, int knob_input)
 {
     int32_t lo = row == 3 ? 1 : 0;
     int32_t hi = row == 0 ? 4 : row == 1 ? 1 : row == 2 ?
@@ -1275,9 +1284,19 @@ static void night_adjust(int row, int32_t delta)
         (night.timer && mins[night.timer] < 10 ? mins[night.timer] : 10);
     int32_t old = row == 0 ? night.level : row == 1 ? night.lights :
         row == 2 ? night.timer : night.fade;
-    int32_t next = clamp(old + delta, lo, hi);
+    int32_t span = hi - lo, next = lo;
+    if (span > 0) {
+        int32_t base = (100 * (clamp(old,lo,hi) - lo) + span/2) / span;
+        int32_t d = clamp(delta,-span,span);
+        int32_t steps = (50 * (d < 0 ? -d : d) + span/2) / span;
+        int32_t pct = panel_value(base, d < 0 ? -steps : steps);
+        next += (pct * span + 50) / 100;
+    }
     night.focus = row;
     night.dirty = 1;
+    night.last_row = knob_input ? row+1 : 5;
+    night.last_delta = delta;
+    night.last_value = span ? (100*(next-lo)+span/2)/span : 0;
     if (row == 0) night.level = next;
     if (row == 1) night.lights = next;
     if (row == 2) {
@@ -1309,14 +1328,15 @@ static int night_input(uint32_t btn, uint32_t keys)
         for (int k = 0; k < NE; ++k) {
             int32_t e = plat_enc((int)k);
             if (!e) continue;
-            if (k >= EN_K1) night_adjust(k - EN_K1, e);
+            if (k >= EN_K1) night_adjust(k - EN_K1, e, 1);
             if (k == EN_SELECT) {
+                night.last_row = 0;
                 night.focus = clamp(night.focus + e, 0, 3);
                 night.dirty = 1;
             }
         }
-        if (pressed & (1u << B_OCTDN)) night_adjust(night.focus, -1);
-        if (pressed & (1u << B_OCTUP)) night_adjust(night.focus, 1);
+        if (pressed & (1u << B_OCTDN)) night_adjust(night.focus, -1, 0);
+        if (pressed & (1u << B_OCTUP)) night_adjust(night.focus, 1, 0);
         if (pressed & ((1u << B_GLO) | (1u << B_HOME))) {
             if (night.changed) {
                 night.started = now;
@@ -1346,6 +1366,7 @@ static int night_input(uint32_t btn, uint32_t keys)
             night.down = 0;
             night.menu = 1;
             night.focus = 2;
+            night.last_row = 0;
             night.dirty = 1;
             night.drawn = now - 60u;
             return 1;
@@ -1387,7 +1408,19 @@ static void night_draw(uint32_t now)
         text_cat(t," MIN LEFT");
         cv_text(12,43,&FONT_T,t,mint);
     } else cv_text(12,43,&FONT_T,night.timer ? "FADE INCLUDED IN TIMER" : "TIMER DISABLED",mint);
-    cv_text(12,60,&FONT_T,"SELECT: ROW   OCT +/-: EDIT",C_WHITE);
+    if (night.last_row) {
+        char number[16], line[40];
+        line[0] = 0;
+        text_cat(line, night.last_row == 5 ? "OCT " : night.last_row == 1 ? "K1 " :
+                      night.last_row == 2 ? "K2 " : night.last_row == 3 ? "K3 " : "K4 ");
+        if (night.last_delta > 0) text_cat(line,"+");
+        int_text(night.last_delta,number);
+        text_cat(line,number);
+        text_cat(line,"    VALUE ");
+        int_text(night.last_value,number);
+        text_cat(line,number);
+        cv_text(12,60,&FONT_T,line,mint);
+    } else cv_text(12,60,&FONT_T,"SELECT: ROW   OCT +/-: EDIT",C_WHITE);
     cv_blit(0,160);
 }
 static void input(void)
@@ -2313,6 +2346,8 @@ int app_expect(const char *what, int *got)
         *got = ui.row;
     else if (!strcmp(what, "bpm"))
         *got = set.bpm;
+    else if (!strcmp(what, "sleepraw")) *got = night.last_delta;
+    else if (!strcmp(what, "sleepvalue")) *got = night.last_value;
     else if (!strcmp(what, "sleepmenu")) *got = night.menu;
     else if (!strcmp(what, "sleeptimer")) *got = mins[night.timer];
     else if (!strcmp(what, "sleepfade")) *got = night.fade;

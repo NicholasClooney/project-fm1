@@ -1,0 +1,31 @@
+wait 3000
+press GLO
+wait 1100
+release GLO
+spin K2 -1
+expect sleeplights 0
+expect sleepraw -1
+expect sleepvalue 0
+spin K2 1
+wait 100
+expect sleeplights 1
+expect sleepraw 1
+expect sleepvalue 100
+shot reverse.png
+spin K1 -50
+spin K1 1
+expect sleepvalue 25
+spin K1 3
+wait 100
+expect backlight 16
+tap OCT-
+expect sleepvalue 75
+tap OCT+
+expect sleepvalue 100
+tap GLO
+press GLO
+wait 1100
+release GLO
+spin K2 -1
+spin K2 1
+expect sleeplights 1

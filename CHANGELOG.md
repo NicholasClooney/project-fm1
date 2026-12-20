@@ -1,5 +1,12 @@
 # Changelog
 
+## Sleep knobs react to every turn
+
+`v0.71.0` · 2026-12-20 · Feature
+
+- Sleep menu knobs and OCT +/- now move on one common 0-100 scale, so turning back at either end of a row responds on the first click instead of after the overshoot was unwound. Fast spins no longer skip stops.
+- The Sleep menu's bottom line shows the last turn and its value (for example K2 +1, VALUE 100). The loop effect knobs use the same scale. Host simulator only: the real FM1 knob problem is not confirmed fixed.
+
 ## Choose the autosave delay
 
 `v0.70.0` · 2026-12-20 · Feature
