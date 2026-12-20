@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-use crate::{
+use super::{
     receiver::{valid_get, Receiver, LIMIT, SIZE},
     tcp,
 };
@@ -56,14 +56,14 @@ impl Server {
         i: usize,
         data: &[u8],
         available: usize,
-        eof: bool,
+        last_slice: bool,
         key: &[u8; 8],
     ) -> Result<Stage, u16> {
         let mut bytes = data;
         let left = match self.slots[i].stage {
             Stage::Headers(_) => {
                 let Some(pos) = data.windows(4).position(|s| s == b"\r\n\r\n") else {
-                    return if data.len() >= LIMIT || eof {
+                    return if data.len() >= LIMIT || last_slice {
                         Err(400)
                     } else {
                         Ok(Stage::Headers(data.len()))
@@ -103,7 +103,7 @@ impl Server {
             let slot = &mut self.slots[i];
             slot.len = self.rx.finish(&mut slot.json)?;
             Ok(Stage::Reply(200, 0))
-        } else if eof && available == data.len() {
+        } else if last_slice {
             Err(400)
         } else {
             Ok(Stage::Body(remaining))
@@ -194,7 +194,10 @@ pub fn poll(
         }
         if matches!(slot.stage, Stage::Headers(_) | Stage::Body(_)) && !read {
             let available = t.avail(i);
-            if matches!(slot.stage,Stage::Headers(n) if n==available) && !t.eof(i) {
+            // A FIN can arrive after we peeked an incomplete header.
+            // TCP's eof() remains false until every buffered byte is taken.
+            let fin = t.peer_fin(i);
+            if matches!(slot.stage, Stage::Headers(n) if n == available) && !fin {
                 continue;
             }
             if available == 0 && !t.eof(i) {
@@ -204,7 +207,7 @@ pub fn poll(
             read = true;
             s.next = (i + 1) % tcp::CONNS;
             let stage = s
-                .ingest(i, &buf[..n], available, t.eof(i), key)
+                .ingest(i, &buf[..n], available, fin && n == available, key)
                 .unwrap_or_else(|e| Stage::Reply(e, 0));
             if !matches!(stage, Stage::Headers(_)) {
                 t.take(i, n);

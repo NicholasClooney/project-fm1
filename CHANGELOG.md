@@ -1,5 +1,12 @@
 # Changelog
 
+## Report incomplete probe requests promptly
+
+`v0.84.2` · 2026-12-20 · Fix
+
+- Return HTTP 400 when the sender closes partway through a request header, even with unread TCP data.
+- Complete 4 KiB transfers still receive their checksum after a half-close. Verified in memory with the device TCP code.
+
 ## Detect a closed sender with buffered header bytes
 
 `v0.84.1` · 2026-12-20 · Fix

@@ -28,7 +28,7 @@ mod tcp {
         pub id: u32,
         pub rx: Vec<u8>,
         pub tx: Vec<u8>,
-        pub eof: bool,
+        pub fin: bool,
         pub closed: bool,
     }
     #[derive(Default)]
@@ -50,7 +50,10 @@ mod tcp {
             self.0[i].rx.len()
         }
         pub fn eof(&self, i: usize) -> bool {
-            self.0[i].eof
+            self.peer_fin(i) && self.avail(i) == 0
+        }
+        pub fn peer_fin(&self, i: usize) -> bool {
+            self.0[i].fin
         }
         #[cfg(test)]
         pub fn space(&self, _: usize) -> usize {
@@ -96,10 +99,10 @@ fn main() -> std::io::Result<()> {
                 }
             }
             let Some(stream) = sock else { continue };
-            if !slot.closed && !slot.eof && slot.rx.len() < 8192 {
+            if !slot.closed && !slot.fin && slot.rx.len() < 8192 {
                 let cap = buf.len().min(8192 - slot.rx.len());
                 match stream.read(&mut buf[..cap]) {
-                    Ok(0) => slot.eof = true,
+                    Ok(0) => slot.fin = true,
                     Ok(n) => slot.rx.extend_from_slice(&buf[..n]),
                     Err(e) if e.kind() == ErrorKind::WouldBlock => (),
                     Err(_) => slot.id = 0,
@@ -232,11 +235,116 @@ mod tests {
             let mut data = request();
             data.resize(n, 0);
             let mut t = tcp::Tcp([slot(1, &data), Default::default()], 31);
-            t.0[0].eof = true;
+            t.0[0].fin = true;
             let mut s = http::Server::new();
             assert!(reply(&mut t, &mut s, 0, 0).starts_with("HTTP/1.1 400 "));
             t.0[0] = slot(2, &request());
             assert!(reply(&mut t, &mut s, 0, 1).ends_with(RECEIPT));
+        }
+    }
+}
+
+// Drive the unmodified device TCP rings in memory, including its actual FIN state.
+#[cfg(all(test, device_tcp))]
+extern crate self as kit;
+#[cfg(all(test, device_tcp))]
+pub mod mem {
+    pub fn copy(dst: &mut [u8], src: &[u8]) {
+        dst.copy_from_slice(src)
+    }
+}
+#[cfg(all(test, device_tcp))]
+#[allow(dead_code)]
+#[path = "../backup/apps/wifi/tcp.rs"]
+mod device_tcp;
+#[cfg(all(test, device_tcp))]
+mod device {
+    use super::{device_tcp as tcp, receiver, KEY};
+    use tcp::{State, Tcp};
+    include!("peer_fin.rs");
+    mod http {
+        include!("http.rs");
+    }
+
+    struct Wire {
+        buf: [u8; 1600],
+        ack: u32,
+        body: Vec<u8>,
+    }
+    impl tcp::Wire for Wire {
+        fn segment(&mut self, _: u32) -> Option<&mut [u8]> {
+            Some(&mut self.buf)
+        }
+        fn send(&mut self, _: u32, n: usize) {
+            assert_eq!(self.buf[13] & 4, 0, "unexpected reset");
+            if self.buf[13] & 2 != 0 {
+                self.ack = u32::from_be_bytes(self.buf[4..8].try_into().unwrap()).wrapping_add(1);
+            }
+            self.body
+                .extend_from_slice(&self.buf[(self.buf[12] >> 4) as usize * 4..n]);
+        }
+    }
+    impl Wire {
+        fn input(&mut self, t: &mut Tcp, seq: u32, flags: u8, data: &[u8]) {
+            let mut seg = vec![0; 20];
+            seg[..4].copy_from_slice(&[1, 0, 0, 80]);
+            seg[4..8].copy_from_slice(&seq.to_be_bytes());
+            seg[8..12].copy_from_slice(&self.ack.to_be_bytes());
+            seg[12..16].copy_from_slice(&[0x50, flags, 0x20, 0]);
+            seg.extend_from_slice(data);
+            let mut sum = 1 + 2 + 6 + seg.len() as u32;
+            for pair in seg.chunks(2) {
+                sum += u16::from_be_bytes([pair[0], *pair.get(1).unwrap_or(&0)]) as u32;
+            }
+            while sum > 65535 {
+                sum = (sum & 65535) + (sum >> 16);
+            }
+            seg[16..18].copy_from_slice(&(!(sum as u16)).to_be_bytes());
+            t.rx(self, 0, 1, 2, &seg);
+        }
+    }
+    #[test]
+    fn fin_with_unread_ring() {
+        for size in [None, Some(4095), Some(4096), Some(4097)] {
+            let mut t = Tcp::new();
+            t.ip = 2;
+            t.listen(80, 1460, 1460);
+            let mut w = Wire {
+                buf: [0; 1600],
+                ack: 0,
+                body: vec![],
+            };
+            let mut server = http::Server::new();
+            let mut scratch = [0; 3072];
+            w.input(&mut t, 0, 2, &[]);
+            let mut data = b"POST /prob".to_vec();
+            if let Some(n) = size {
+                data.extend_from_slice(
+                    b"e HTTP/1.1\r\nX-FM1: TEST_123\r\nContent-Length: 4096\r\n\r\n",
+                );
+                data.extend((0..n).map(|i| i as u8));
+            }
+            let mut seq = 1;
+            for chunk in data.chunks(1400) {
+                w.input(&mut t, seq, 0x10, chunk);
+                seq += chunk.len() as u32;
+            }
+            if size.is_none() {
+                http::poll(&mut t, &mut w, &mut server, &mut scratch, KEY, 0);
+                assert_eq!(t.avail(0), 10);
+            }
+            w.input(&mut t, seq, 0x11, &[]);
+            assert!(t.peer_fin(0) && !t.eof(0));
+            for ms in 1..=data.len().div_ceil(3072) as u32 {
+                http::poll(&mut t, &mut w, &mut server, &mut scratch, KEY, ms);
+                t.poll(&mut w, ms);
+            }
+            if size == Some(4096) {
+                assert!(w.body.starts_with(b"HTTP/1.1 200 "));
+                assert!(w.body.ends_with(br#"{"bytes":4096,"crc32":"a2912082"}"#));
+            } else {
+                assert!(w.body.starts_with(b"HTTP/1.1 400 "));
+            }
         }
     }
 }
