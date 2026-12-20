@@ -33,6 +33,29 @@ Each slice updates the running CRC from all ones, then is discarded. Consuming e
 
 Slot [0x01C30000, 0x01C7F000) includes initialized data, BSS and stacks (16384 + 1024). Stack peak is unknown. DMA uses [0x01C16800, 0x01C20000) separately. Linked totals already include 2 × (8192 RX + 4096 TX), one 3072-byte scratch and one server containing one 12-byte receiver (expected length, count, CRC) on PI32v2.
 
+## Steps 2 and 3 measured at 58d4033
+
+The default check passed Phase 02 (1), receiver (5), Rust 2021 transport (7) and Rust 2024 transport (the same seven plus the real TCP FIN regression). It covered five zlib vectors, split input, ring wrap, short writes, slot changes, timeout, disconnect and restart.
+
+Loopback and 390 px headless Chrome passed with a dummy key and generated in-memory files only. Checks covered all presets, explicit send, files at 1 and 1,048,576 bytes, rejection at 0 and 1,048,577, corrupt receipts, lost replies, cancellation, late callbacks, full retry and rescan. Browser progress measures client upload activity. Only a matching receipt confirms consumption.
+
+Paired offline links used M37 LLVM/LLD 23.1.8-1, PI32v2 Rust 1.100.1-1 and Cargo 1.90.0 with RUST_OPT=z, fat LTO and section GC. APP1 retained the page, session slot, request and receipt markers. The linked receiver start and finish functions occupy 196 and 260 bytes. SERVER occupies 192 bytes in BSS including the 12-byte receiver. Section deltas include all globals and alignment.
+
+| Bytes | Backup 02 | Steps 2–3 | Delta |
+|---|---:|---:|---:|
+| .text | 77,832 | 78,136 | +304 |
+| .bss | 165,304 | 164,968 | −336 |
+| .stacks | 17,408 | 17,408 | 0 |
+| .dma | 3,328 | 3,328 | 0 |
+| Slot free | 63,040 | 63,072 | +32 |
+| Low free | 35,584 | 35,584 | 0 |
+| APP1 | 77,840 | 78,144 | +304 |
+| APP1 rounded to 4 KiB | 81,920 | 81,920 | 0 |
+| Raw LZMA1 | 47,752 | 47,492 | −260 |
+| Raw LZMA1 rounded to 4 KiB | 49,152 | 49,152 | 0 |
+
+The links establish static fit only. Stack peak, actual Wi-Fi throughput, QR scanning, REC and device behavior remain unverified. Synthetic preflight is deferred.
+
 ## Verified 4 KiB baseline at 2a488b5 (preserved at 1886a96)
 
 With Python 3.13 and Playwright 1.66.1 (set `CHROME` to override the macOS Google Chrome path), the 1 Phase 02, 4 receiver and 5 transport tests passed, including the legacy probe comparison. Loopback and the 390 px headless browser passed.
