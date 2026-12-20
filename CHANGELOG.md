@@ -1,5 +1,12 @@
 # Changelog
 
+## Rehearse interrupted FM-1 updates on synthetic memory
+
+`v0.77.0` · 2026-12-20 · Feature
+
+- Phase 03 checks a synthetic single-member package before applying verified sectors to a host array. Tests cover interrupted transfers, torn writes and replay after simulated external reload.
+- No hardware is accessed. Checksums cannot prove authenticity or boot compatibility, and real rescue access remains unverified.
+
 ## t0 window comparison: Mix7 with only Air or only Dry replaced, and a per-note MIDI check
 
 `v0.76.0` · 2026-12-20 · Feature
