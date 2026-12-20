@@ -1,5 +1,11 @@
 # Changelog
 
+## Tidepool fork stays in sync automatically
+
+`v0.68.0` · 2026-12-20 · Feature
+
+- A GitHub Actions workflow now rebuilds the fork's main as upstream plus our Tidepool commits whenever `firmware/tidepool` changes on `main`.
+
 ## Dry fit review fixes
 
 `v0.67.1` · 2026-12-20 · Fix

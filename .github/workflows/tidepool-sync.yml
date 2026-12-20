@@ -1,0 +1,36 @@
+name: tidepool-sync
+
+# Keep the fork's main (NicholasClooney/fork-tidepool-fm1) equal to upstream main plus our firmware/tidepool commits.
+on:
+  push:
+    branches: [main]
+    paths: ['firmware/tidepool/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tidepool-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Set up git and the deploy key
+        env:
+          KEY: ${{ secrets.TIDEPOOL_FORK_DEPLOY_KEY }}
+        run: |
+          git config --global user.name "tidepool-sync"
+          git config --global user.email "tidepool-sync@users.noreply.github.com"
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/tidepool_sync
+          chmod 600 ~/.ssh/tidepool_sync
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          git config --global core.sshCommand "ssh -i $HOME/.ssh/tidepool_sync -o IdentitiesOnly=yes"
+      - name: Export onto upstream main and push to the fork
+        run: scripts/tidepool-sync.sh
