@@ -4,3 +4,4 @@
 - [tp-diff.md](tp-diff.md): Sleep3 `tp/` against `firmware/tidepool` and the base pins; nothing to import.
 - [slim-wireless-loader.md](slim-wireless-loader.md): sizing for a BLE MIDI RAM loader (D and E variants).
 - [hub-catalog-screen.md](hub-catalog-screen.md): 530-entry Hub screen and the 0xC2000 candidate.
+- [boot-budget.md](boot-budget.md) measures FM-1 boot features, minimal XIP and a linked BLE MIDI receiver.
