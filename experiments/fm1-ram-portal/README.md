@@ -22,3 +22,7 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 ## M35 导入
 
 2026-12-20 总包已导入：`rust-poc/`（`backup/` 已打补丁的 m-apps 源树，`phase2/` Backup 02 发布目录）、`slim/`、`bench/`、`recovery-lab/`、`hub/`、`checks/`、`historical-scripts/`、`FM1-Analyzer.html`、`BT-README.md`。说明见 [docs/development/handoff-2026-12-20.md](docs/development/handoff-2026-12-20.md)，研究结论见 [docs/research/](docs/research/README.md)。13 份原始 ZIP（含石器时代音乐，未获再分发许可）只在本机 gitignored 的 `scratch/archives/`，不入库。`tp/`（Sleep3 源码）未入库，与 `firmware/tidepool` 的差异见 [tp-diff](docs/research/tp-diff.md)。`recovery.app`、`.bin`、`.fwsc`、图片不入库。
+
+## M60 离线传输对照
+
+[BLE 批量确认、压缩直传与按需 Wi-Fi 第二层](m60/README.md)以 90,112 B 为统一模型，列出 PI32v2 独立链接尺寸、时间假设与切换阈值。未上机。
