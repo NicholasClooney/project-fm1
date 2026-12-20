@@ -2,7 +2,9 @@
 //! Host end-to-end rehearsal: MB load -> flasher -> upload -> write, over a synthetic
 //! 1 MiB NOR. Generated inputs only, injected clock, no sockets, no device.
 //! The flasher is the real m79-flasher receiver and guard (part 1) over the phase3 engine.
-//! STUB (replace when part 2 lands, see README): `boot_mb` stands in for boot_sim.
+//! The MB's WIFI item is the real loader (part 2, `m79-mb-wifi-menu/overlay/rust/src/wifi.rs`
+//! and its constants in `wifi_slot.rs`) over small shims for the upstream crate's helpers.
+//! The upstream boot simulator itself is covered by part 2's own tests, not run here.
 #![allow(dead_code)]
 #[path = "../phase3/core.rs"]
 mod install;
@@ -16,7 +18,55 @@ mod wire;
 mod guard;
 #[path = "../m79-flasher/receiver.rs"]
 mod receiver;
+#[path = "../m79-mb-wifi-menu/overlay/rust/src/wifi_slot.rs"]
+mod wifi_slot;
+#[path = "../m79-mb-wifi-menu/overlay/rust/src/wifi.rs"]
+mod wifi;
 mod nor;
+
+macro_rules! text {
+    ($s:literal) => {
+        $s
+    };
+}
+pub(crate) use text;
+
+/// Shims for the upstream bootloader crate's `formats` and `hw` that `wifi.rs` imports.
+mod hw {
+    pub type Text = &'static str;
+}
+mod formats {
+    pub trait Flash {
+        fn capacity(&self) -> u32;
+        fn read_inside(&self, address: u32, dst: &mut [u8]) -> bool;
+        fn read(&self, address: u32, dst: &mut [u8]) -> bool {
+            match address.checked_add(dst.len() as u32) {
+                Some(end) if end <= self.capacity() => self.read_inside(address, dst),
+                _ => false,
+            }
+        }
+    }
+    /// CRC-16/XMODEM.
+    pub fn crc16(mut crc: u16, data: &[u8]) -> u16 {
+        for &b in data {
+            crc ^= (b as u16) << 8;
+            for _ in 0..8 {
+                crc = (crc << 1) ^ if crc & 0x8000 != 0 { 0x1021 } else { 0 };
+            }
+        }
+        crc
+    }
+    pub fn le16(d: &[u8], at: usize) -> u16 {
+        u16::from_le_bytes([d[at], d[at + 1]])
+    }
+    pub fn le32(d: &[u8], at: usize) -> u32 {
+        u32::from_le_bytes([d[at], d[at + 1], d[at + 2], d[at + 3]])
+    }
+}
+
+use formats::Flash;
+use wifi::{Pin, Refusal};
+use wifi_slot::{SLOT, SLOT_SIZE};
 
 use guard::{Audited, Backend, DryRun, Guard, Policy};
 use install::{Engine, Media};
@@ -97,6 +147,9 @@ fn initial_nor() -> Nor {
     for (i, x) in b[WIN_END..].iter_mut().enumerate() {
         *x = (i * 13 + 1) as u8; // slots and saves
     }
+    let slot = SLOT as usize;
+    b[slot..slot + SLOT_SIZE as usize].fill(0xff);
+    b[slot..slot + app_file().len()].copy_from_slice(&app_file());
     Nor::new(b)
 }
 
@@ -110,16 +163,47 @@ fn expected_after(before: &[u8]) -> Vec<u8> {
 
 // ---- the device: MB load -> flasher ---------------------------------------------------
 
-/// STUB for part 2's boot_sim: checks the MB the way a loader would and hands over.
-fn boot_mb(nor: &Nor) -> Result<(), &'static str> {
+/// A synthetic flasher image as m-apps would build it: body plus the 8-byte APP1 trailer.
+fn app_file() -> Vec<u8> {
+    let n = 20_001;
+    let mut f: Vec<u8> = (0..n).map(|i| (i * 31 + 7) as u8).collect();
+    f[n - 8..n - 4].copy_from_slice(b"APP1");
+    let crc = formats::crc16(0, &f[..n - 8]);
+    f[n - 4..n - 2].copy_from_slice(&crc.to_le_bytes());
+    f[n - 2] = 1;
+    f[n - 1] = 1;
+    f
+}
+
+/// What `wifi_slot.py pin` would write for that file.
+fn app_pin() -> Pin {
+    let f = app_file();
+    Pin { len: f.len() as u32, sha256: wifi::sha256(&f) }
+}
+
+struct NorFlash<'a>(&'a Nor);
+impl Flash for NorFlash<'_> {
+    fn capacity(&self) -> u32 {
+        SIZE as u32
+    }
+    fn read_inside(&self, at: u32, dst: &mut [u8]) -> bool {
+        dst.copy_from_slice(&self.0.bytes[at as usize..][..dst.len()]);
+        true
+    }
+}
+
+/// MB load: the MB itself must be intact, then the WIFI item loads the pinned app into RAM.
+fn boot_mb(nor: &Nor, pin: &Pin) -> Result<Vec<u8>, String> {
     let mb = &nor.bytes[..MB_END];
     if &mb[..8] != b"MBSIM001" {
-        return Err("no MB magic");
+        return Err("no MB magic".into());
     }
     if crc32(&mb[..MB_END - 4]).to_le_bytes() != mb[MB_END - 4..] {
-        return Err("MB CRC");
+        return Err("MB CRC".into());
     }
-    Ok(())
+    let mut ram = vec![0u8; pin.len as usize]; // stands for 0x01C30000..
+    wifi::load(&NorFlash(nor), pin, &mut ram).map_err(|r| format!("{r:?}"))?;
+    Ok(ram)
 }
 
 struct Device<M: Audited = Guard<Shared>> {
@@ -128,10 +212,12 @@ struct Device<M: Audited = Guard<Shared>> {
     now: u64,
     last: u64,
     open: bool,
+    /// The app image the MB copied to APP_RAM.
+    ram: Vec<u8>,
 }
 
 impl Device {
-    fn power_on(nor: Nor) -> Result<Self, &'static str> {
+    fn power_on(nor: Nor) -> Result<Self, String> {
         let shared = Shared(Rc::new(RefCell::new(nor)));
         let media = Guard::new(shared.clone(), Policy::SLEEP3);
         Device::boot(shared, media)
@@ -143,11 +229,14 @@ impl Device {
 }
 
 impl<M: Audited> Device<M> {
-    fn boot(shared: Shared, media: M) -> Result<Self, &'static str> {
+    fn boot(shared: Shared, media: M) -> Result<Self, String> {
+        Self::boot_with(shared, media, &app_pin())
+    }
+    fn boot_with(shared: Shared, media: M, pin: &Pin) -> Result<Self, String> {
         shared.0.borrow_mut().power_cycle();
-        boot_mb(&shared.0.borrow())?;
+        let ram = boot_mb(&shared.0.borrow(), pin)?;
         // The flasher lives in RAM only: a fresh receiver on every boot.
-        Ok(Self { shared, flasher: Box::new(Flasher::with(media)), now: 0, last: 0, open: false })
+        Ok(Self { shared, flasher: Box::new(Flasher::with(media)), now: 0, last: 0, open: false, ram })
     }
     fn nor(&self) -> RefMut<'_, Nor> {
         self.shared.0.borrow_mut()
@@ -250,6 +339,7 @@ fn happy_path_replaces_only_the_window() {
     let pkg = fixture("");
     let before = initial_nor();
     let mut dev = Device::power_on(before.clone()).unwrap();
+    assert_eq!(dev.ram, app_file(), "MB must copy the pinned app to RAM byte for byte");
     assert_eq!(dev.upload(&pkg), Ok(true));
     assert_outside_untouched(&dev.nor(), &before.bytes);
     assert_eq!(dev.nor().bytes, expected_after(&before.bytes));
@@ -491,4 +581,69 @@ fn guard_refuses_mb_flasher_slot_and_wrapped_addresses() {
     assert!(g.erase(0x92000)); // last sector inside it
     assert_eq!(&shared.0.borrow().bytes[..0x92000], &before.bytes[..0x92000]);
     assert_eq!(&shared.0.borrow().bytes[0x93000..], &before.bytes[0x93000..]);
+}
+
+#[test]
+fn slot_constants_agree_with_the_flasher_guard() {
+    // Part 1 forbids writing exactly the window that part 2 loads from.
+    assert_eq!(SLOT, guard::FLASHER_SLOT.start);
+    assert_eq!(SLOT + SLOT_SIZE, guard::FLASHER_SLOT.end);
+    assert_eq!(wifi::APP_RAM, 0x01c3_0000);
+    assert!(guard::SLEEP3_TARGET.end <= SLOT);
+}
+
+#[test]
+fn mb_load_refuses_unpinned_or_untrusted_slot() {
+    let boot = |nor: Nor, pin: &Pin| {
+        let shared = Shared(Rc::new(RefCell::new(nor)));
+        let media = Guard::new(shared.clone(), Policy::SLEEP3);
+        Device::boot_with(shared, media, pin).map(|d| d.ram.len())
+    };
+    let good = initial_nor();
+    let pin = app_pin();
+    assert_eq!(boot(good.clone(), &pin), Ok(20_001));
+    // The committed state of wifi_slot.rs pins nothing.
+    assert_eq!(boot(good.clone(), &wifi::PIN), Err(format!("{:?}", Refusal::NotPinned)));
+    let slot = SLOT as usize;
+    let end = slot + 20_001;
+    let mut flip = good.clone();
+    flip.bytes[slot + 100] ^= 1; // body changed: CRC catches it
+    assert_eq!(boot(flip, &pin), Err("Crc".into()));
+    let mut forged = good.clone(); // body changed and CRC repaired: only the pin catches it
+    forged.bytes[slot + 100] ^= 1;
+    let crc = formats::crc16(0, &forged.bytes[slot..end - 8]);
+    forged.bytes[end - 4..end - 2].copy_from_slice(&crc.to_le_bytes());
+    assert_eq!(boot(forged, &pin), Err("Digest".into()));
+    for (at, name) in [(end - 8, "magic"), (end - 2, "board"), (end - 1, "format")] {
+        let mut bad = good.clone();
+        bad.bytes[at] ^= 0x10;
+        assert_eq!(boot(bad, &pin), Err("Trailer".into()), "{name}");
+    }
+    let mut blank = good.clone(); // erased slot
+    blank.bytes[slot..slot + SLOT_SIZE as usize].fill(0xff);
+    assert_eq!(boot(blank, &pin), Err("Trailer".into()));
+    for len in [0, 15, SLOT_SIZE + 1] {
+        let p = Pin { len, sha256: pin.sha256 };
+        assert!(boot(good.clone(), &p).is_err(), "pin len {len}");
+    }
+    let mut damaged_mb = good.clone();
+    damaged_mb.bytes[100] ^= 1;
+    assert!(boot(damaged_mb, &pin).is_err());
+}
+
+#[test]
+fn flasher_cannot_reach_the_slot_so_mb_can_always_reload_it() {
+    // Every power-cut and fault run reboots through the real loader; here the guard itself.
+    let mut dev = Device::power_on(initial_nor()).unwrap();
+    let before = dev.nor().bytes.clone();
+    let mut g = Guard::new(dev.shared.clone(), Policy::SLEEP3);
+    for at in [SLOT, SLOT + 0x1000, SLOT + SLOT_SIZE - 0x1000] {
+        assert!(!g.erase(at));
+        g.restart();
+        assert!(!g.program(at, &[0; 16]));
+        g.restart();
+    }
+    assert_eq!(dev.nor().bytes, before);
+    let again = Device::power_on(dev.power_loss()).unwrap();
+    assert_eq!(again.ram, app_file());
 }
