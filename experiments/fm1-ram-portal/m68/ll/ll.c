@@ -18,7 +18,7 @@ void ll_disconnect(ll_state *s, uint32_t now) {
     s->sn = s->nesn = s->unmapped = 0;
     s->channel = 39;
     s->next = now;
-    s->window = now - 1;
+    s->window = now;  /* No request window until an advertisement. */
     s->aa = ADV_AA;
     s->crc = ADV_CRC;
 }
@@ -142,7 +142,8 @@ int ll_step(ll_state *s, uint32_t now, const ll_packet *in, ll_packet *out) {
             terminate = id == 3;
             s->nesn ^= 1;
         }
-        if (!s->pending) s->pending = s->tx_len ? 2 : 1;
+        /* Preserve an unacknowledged SN, but never start data on termination. */
+        if (!s->pending) s->pending = s->tx_len && !terminate ? 2 : 1;
         out->at = now + 150;
         out->channel = s->channel;
         out->pdu[0] = s->pending | (s->nesn << 2) | (s->sn << 3);

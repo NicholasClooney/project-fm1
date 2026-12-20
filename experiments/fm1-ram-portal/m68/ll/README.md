@@ -18,14 +18,23 @@ modulo-2^32 microseconds and poll before gaps reach 2^31 us. Keep input and
 output separate.
 
 CONNECT_IND selects CSA #1. The first window starts at request end plus
-(1 + WinOffset) × 1250 us. Before sync allow six intervals, then apply
-supervision timeout. Read next and channel after polling past missed windows
+(1 + WinOffset) × 1250 us. This model expires an unsynced connection at
+the first window **start** plus six intervals, excluding the seventh window.
+It compares packet end time against this exclusive deadline. This is a
+model choice, not a specification claim. After sync the deadline is the
+last accepted packet end (including duplicates) plus supervision timeout. Read next and channel after polling past missed windows
 (allow 296 us for packet completion). One exchange per event, exact anchors
 after sync, fixed 150 us turnaround. A queued frame survives retries until
 acknowledged. Drain RX with ll_recv. A full slot withholds NESN advancement.
 Local disconnect resets both queues. Peer LL_TERMINATE_IND gets a final reply.
+An unacknowledged in-flight PDU is repeated with the same SN. Otherwise
+the reply is empty, even with new data queued. No request is accepted
+during the 1000 us restart delay or until a fresh advertisement opens a
+request window.
 
-Tests cover malformed requests, window boundaries, clock and channel wrap,
+A 5000-event central derives SN and NESN from received replies, dropping
+every seventh request and every fifth event’s reply while delaying RX drains.
+Tests also cover malformed requests, window boundaries, clock and channel wrap,
 sparse remapping, lost responses and events, duplicate suppression, queue
 pressure, timeouts and disconnect. This is a sizing subset. No scanning,
 advertising jitter, full access-address validation, drift, encryption,
