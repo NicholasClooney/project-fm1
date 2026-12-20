@@ -61,9 +61,9 @@ Image sha256 `0a27d44dafa0f6d1b8ffa2617874c8489f73bd92a014ae6926914027c0daffe2`,
 | Client | Sizes | Result |
 | --- | --- | --- |
 | Mac browser | 4 KiB, 200 KiB, 256 KiB, 1 MiB − 1 B, 1 MiB | All five passed. |
-| iPhone | not completed | Could not reach the network at all later, while a roommate's phone could. Looks phone-side. Unresolved, and not shown to be the app. |
+| iPhone | 4 KiB and 200 KiB passed; 256 KiB, 512 KiB, 768 KiB and 1 MiB failed | Size-dependent and phone-specific: the Mac passed all five. Later the iPhone could not reach the network at all while a roommate's phone could. Cause unknown, hypotheses pending. |
 
-No per-row timings (bar full, final state) were recorded, so the table above stays empty and the M64 1 MiB gap question is not answered. The phone drop after an upload is unresolved. [Candidate causes](../product/ideas.md) were read from code only and nothing was measured.
+No per-row timings (bar full, final state) were recorded, so the table above stays empty and the M64 1 MiB gap question is not answered. The iPhone failure at 256 KiB and above is unexplained. [Hypotheses](../product/ideas.md) were read from code only (the 500 ms blocking redraw, the 10 s idle reset, the 8 KiB receive window, a second connection) and nothing was measured. The code has no 256 KiB limit, so the split looks time or loss related. Record the exact browser message, the FM-1 final line and its byte count for the next run.
 
 Two bugs came up before the passing run, both fixed:
 
