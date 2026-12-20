@@ -26,3 +26,7 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 ## M60 离线传输对照
 
 [BLE 批量确认、压缩直传与按需 Wi-Fi 第二层](m60/README.md)以 90,112 B 为统一模型，列出 PI32v2 独立链接尺寸、时间假设与切换阈值。未上机。
+
+## M61 offline BLE study
+
+[Joint sizing and evidence](m61/README.md) shows the smallest full model exceeds the slot by 1,680 B. Keep the FM-1 off. The USB instructions above do not apply to M61.

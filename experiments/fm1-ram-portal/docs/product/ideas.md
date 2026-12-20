@@ -3,6 +3,7 @@
 | Idea | Status | Outcome |
 |---|---|---|
 | Compare boot and application IRQ ownership and test polling and DMA observations | host only | [M58](../../m53/irq-study/observations.md) checks synthetic traces. Hardware remains blocked. |
+| Measure PLAY boot with RF startup, staging and shutdown together | partially measured | [M61 joint link](../../m61/README.md) exceeds the slot by 1,680 B packed and lacks 9,832 B for simultaneous expansion. Hardware handoff stays blocked. |
 | Extend the partial RF probe through PHY, AGC and per-unit calibration | partially measured | [M59](../../m59/rf/README.md) measures 11,051 B raw and 8,964 B packed with external data. The skipped D loop and physical shutdown remain unresolved. |
 | Accelerate BLE Recovery with batched commands or compressed direct transfer | host tested and modeled | [A](../../m60/ble/) cuts ATT responses from 5632 to 704. Same-event replies at one packet per event save no events. [Compressed Recovery](../../m60/) needs a matched sample. |
 | Send only the Wi-Fi bootstrap into RAM over BLE, then complete Recovery over Wi-Fi | isolated links measured | [STA/AP](../../m60/wifi/) cost 45332/52376 B raw or 31266/36029 B including decoder. No verified common segment. [Budget](../../m60/) all 176 × 512 B over Wi-Fi until a shared layout exists. RF handoff remains open. |
