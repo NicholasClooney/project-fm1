@@ -1,6 +1,6 @@
 # M53 independent FM-1 boot and BLE
 
-Measure a new, checked boot-only PI32v2 link first. Two parallel host studies can expose BLE blockers without adding a byte to that link. [Decision](../decisions/2026-12-20-independent-boot.md). Design only. All future checks here are offline with synthetic inputs. No hardware, secrets, firmware subtree, flash writes, installation or running received code.
+Measure a new, checked boot-only PI32v2 link first. Two parallel host studies can expose BLE blockers without adding a byte to that link. [Decision](../decisions/2026-12-20-independent-boot.md). See [first-round results](../research/m53-results.md). All future checks here are offline with synthetic inputs. No hardware, secrets, firmware subtree, flash writes, installation or running received code.
 
 ## Evidence and source boundary
 
