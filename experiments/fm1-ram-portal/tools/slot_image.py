@@ -5,12 +5,17 @@ Reads a built RAM app (flat binary with the 8-byte APP1 trailer, SPEC 11.8),
 checks size, trailer and CRC16/XMODEM, writes the image and prints SHA-256 and
 size. Output goes to scratch/m79/ (gitignored). Nothing is flashed.
 
-  python3 tools/slot_image.py [APP] [--out PATH] [--no-pad]
+  python3 tools/slot_image.py [APP] --wifi WIFI_TXT [--out PATH]   full slot image
+  python3 tools/slot_image.py [APP] --check                        only check the app
 
 APP defaults to the write build of the flasher (wifi/m79-flasher/build.py --write).
-The slot image is the app verbatim, padded with 0xFF to the full 128 KiB.
+With --wifi, the image is made by wifi/m79-flasher/wifi_config.py: the app, 0xFF
+padding, then the 4 KiB Wi-Fi config sector at 0xD8000. That image holds the Wi-Fi
+password in clear: it stays in gitignored scratch/, mode 600, never committed.
+Without --wifi, the image is the app plus padding only (no config; the WIFI item's
+app would have no network). The MB pin covers the app only, not the config.
 """
-import argparse, hashlib, struct, sys
+import argparse, hashlib, os, struct, subprocess, sys
 from pathlib import Path
 
 SLOT_START = 0xB9000          # Tidepool Sleep 3 slot, first supported target
@@ -53,6 +58,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("app", nargs="?", default=APP_DEFAULT)
     ap.add_argument("--out", default=OUT_DEFAULT)
+    ap.add_argument("--wifi", help="wifi.txt: build the full slot image with the config sector")
+    ap.add_argument("--check", action="store_true", help="only validate the app, write nothing")
     ap.add_argument("--no-pad", action="store_true", help="write the app verbatim, without 0xFF padding to 128 KiB")
     a = ap.parse_args(argv)
     try:
@@ -63,9 +70,18 @@ def main(argv=None):
         image = build(app, not a.no_pad)
     except ValueError as e:
         sys.exit(f"{a.app}: {e}")
+    if a.check:
+        print(f"app   {a.app}: {len(app)} bytes sha256 {hashlib.sha256(app).hexdigest()} (valid APP1)")
+        return
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(image)
+    if a.wifi:
+        subprocess.run([sys.executable, "-B", "wifi/m79-flasher/wifi_config.py", a.wifi,
+                        "--app", a.app, "--out", str(out)], check=True)
+        image = out.read_bytes()
+    else:
+        out.write_bytes(image)
+    os.chmod(out, 0o600)
     sectors = -(-len(image) // 4096)
     print(f"app   {a.app}: {len(app)} bytes sha256 {hashlib.sha256(app).hexdigest()}")
     print(f"slot  {out}: {len(image)} bytes sha256 {hashlib.sha256(image).hexdigest()}")

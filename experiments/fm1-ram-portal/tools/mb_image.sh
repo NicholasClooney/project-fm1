@@ -14,7 +14,7 @@ OUT="scratch/m79/mb"
 if [ ! -f "$APP" ]; then
   echo "missing $APP: build it first with: python3 -B wifi/m79-flasher/build.py --write" >&2; exit 2
 fi
-python3 tools/slot_image.py "$APP" --out scratch/m79/slot.bin   # checks APP1 trailer and the 128 KiB fit
+python3 tools/slot_image.py "$APP" --check   # APP1 trailer, CRC and the 128 KiB fit; the slot image is a separate step
 mkdir -p "$OUT"
 APP_ABS="$(cd "$(dirname "$APP")" && pwd)/$(basename "$APP")"   # build.sh runs from another directory
 sh wifi/m79-mb-wifi-menu/build.sh pin "$APP_ABS"
