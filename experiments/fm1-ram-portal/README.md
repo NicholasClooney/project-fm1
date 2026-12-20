@@ -34,3 +34,7 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 ## M67 offline in-place expansion
 
 [Two decoder layouts and phase limits](m67/README.md) show how overlapping input and output can fit private RAM. Both exceed the slot and block DMA while pinned.
+
+## M66 offline joint image comparison
+
+[Joint size and RAM comparison](m66/README.md) reproduces the M61 full-lto baseline and compares complete packed links. Keep the FM-1 off.
