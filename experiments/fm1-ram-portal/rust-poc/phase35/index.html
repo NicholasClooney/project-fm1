@@ -40,7 +40,7 @@ output{display:block;margin-top:12px}
 const $=s=>document.querySelector(s)
 const mode=$('select'), file=$('input'), choose=$('#choose'), send=$('#send'), cancel=$('#cancel')
 const bar=$('progress'), stats=$('#stats'), message=$('output')
-let active=null
+let active=null, selection
 function crc32(data){
   let c=-1
   for(const b of data){
@@ -49,68 +49,102 @@ function crc32(data){
   }
   return ((~c)>>>0).toString(16).padStart(8,'0')
 }
-function reset(){
-  const local=mode.value==='file'
-  choose.hidden=!local
-  const size=local ? file.files[0]?.size : Number(mode.value)
-  send.disabled=!size || size>1048576
-  send.textContent=local?'发送所选文件':'发送 '+mode.selectedOptions[0].text
-  message.textContent=send.disabled?'请选择 1 至 1048576 字节的文件':size+' 字节，等待发送'
+function snapshot(){
+  const preset=mode.value, source=file.files[0]
+  const size=preset==='file' ? source?.size : Number(preset)
+  return {key:location.hash.slice(1),preset,source,size}
+}
+function validKey(key){
+  return /^[A-Za-z0-9_-]{8}$/.test(key) && key!=='00000000'
+}
+function validSize(size){
+  return Number.isInteger(size) && size>=1 && size<=1048576
+}
+function unlock(){
+  clearInterval(active?.clock)
+  active=null
+  mode.disabled=choose.disabled=file.disabled=send.disabled=false
+  cancel.hidden=true
+}
+function reset(newSession=false){
+  const old=active
+  unlock()
+  old?.xhr.abort()
+  if(newSession)mode.selectedIndex=0
+  if(newSession || mode.value!=='file')file.value=''
+  selection=snapshot()
+  const {key,preset,size}=selection
+  choose.hidden=preset!=='file'
+  send.disabled=!validKey(key) || !validSize(size)
+  send.textContent=choose.hidden?'发送 '+mode.selectedOptions[0].text:'发送所选文件'
+  message.textContent=!validKey(key)?'请重新扫描设备二维码':
+    !validSize(size)?'请选择 1 至 1048576 字节的文件':size+' 字节，等待发送'
   bar.value=0
   bar.max=size||1
   stats.textContent=''
 }
-mode.onchange=()=>{file.value='';reset()}
+// A callback may run before the queued hashchange or change event.
+function matches(expected){
+  const {key,preset,source,size}=snapshot()
+  if(key===expected.key && preset===expected.preset &&
+     source===expected.source && size===expected.size)return true
+  reset(key!==expected.key)
+  return false
+}
+function current(job){
+  return active===job && matches(job)
+}
+window.onhashchange=()=>reset(true)
+mode.onchange=file.onchange=()=>reset(selection.key!==location.hash.slice(1))
 choose.onclick=()=>file.click()
-file.onchange=reset
 reset()
 
 function progress(job,loaded){
-  if(active!==job)return
+  if(!current(job))return
   const seconds=Math.max((performance.now()-job.start)/1000,.001)
   bar.value=loaded
   stats.textContent=loaded+' / '+bar.max+' 字节 · '+(loaded/seconds/1024).toFixed(1)+' KiB/s · '+seconds.toFixed(2)+' 秒'
   if(loaded===bar.max)message.textContent='等待设备回执…'
 }
 function finish(job,text,ok=false){
-  if(active!==job)return
+  if(!current(job))return
   progress(job,bar.value)
-  clearInterval(job.clock)
-  active=null
+  unlock()
   message.textContent=text
-  mode.disabled=choose.disabled=send.disabled=false
-  cancel.hidden=true
   send.textContent=ok?'再次发送':'从头重试'
 }
 cancel.onclick=()=>{
   const job=active
-  if(!job)return
+  if(!job||!current(job))return
   finish(job,'已取消，传输未确认')
   job.xhr.abort()
 }
 send.onclick=async()=>{
-  if(active||send.disabled)return
+  if(active||send.disabled||!matches(selection))return
+  const choice=snapshot()
+  if(!validKey(choice.key)||!validSize(choice.size))return
   const xhr=new XMLHttpRequest()
-  const job=active={xhr,start:performance.now()}
-  mode.disabled=choose.disabled=send.disabled=true
+  const job=active={...choice,xhr,start:performance.now()}
+  mode.disabled=choose.disabled=file.disabled=send.disabled=true
   cancel.hidden=false
   message.textContent='正在发送…'
   progress(job,0)
   job.clock=setInterval(()=>progress(job,bar.value),250)
   const failed=()=>finish(job,'未收到有效回执，无法确认传输')
   try{
-    const data=mode.value==='file' ? new Uint8Array(await file.files[0].arrayBuffer())
-      : Uint8Array.from({length:Number(mode.value)},(_,i)=>i&255)
-    if(active!==job)return
+    const data=job.preset==='file' ? new Uint8Array(await job.source.arrayBuffer())
+      : Uint8Array.from({length:job.size},(_,i)=>i&255)
+    if(!current(job))return
+    if(data.length!==job.size||!validSize(data.length))return failed()
     const sum=crc32(data)
     xhr.open('POST','/probe')
-    xhr.setRequestHeader('X-FM1',location.hash.slice(1))
+    xhr.setRequestHeader('X-FM1',job.key)
     xhr.responseType='json'
     xhr.timeout=120000
     xhr.upload.onprogress=e=>progress(job,e.loaded)
     xhr.onerror=xhr.ontimeout=xhr.onabort=failed
     xhr.onload=()=>{
-      if(active!==job)return
+      if(!current(job))return
       if(xhr.status===403)return finish(job,'请重新扫描设备二维码')
       if(xhr.status!==200)return finish(job,'发送失败，HTTP '+xhr.status)
       const r=xhr.response
@@ -119,7 +153,7 @@ send.onclick=async()=>{
       progress(job,data.length)
       finish(job,'校验成功 · '+r.bytes+' 字节 · CRC32 '+sum,true)
     }
-    xhr.send(data)
+    if(current(job))xhr.send(data)
   }catch{failed()}
 }
 </script>

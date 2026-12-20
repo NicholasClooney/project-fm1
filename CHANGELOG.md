@@ -1,5 +1,12 @@
 # Changelog
 
+## Cancel stale uploads when the QR session or selection changes
+
+`v0.86.1` · 2026-12-20 · Fix
+
+- A new QR session clears the previous selection and receipt. Missing, placeholder or malformed session keys prevent sending.
+- Changing the file or preset invalidates pending reads, progress and replies, even for files of equal size. Sending again requires a new tap.
+
 ## Test a Wi-Fi transfer with generated data or a selected file
 
 `v0.86.0` · 2026-12-20 · Feature

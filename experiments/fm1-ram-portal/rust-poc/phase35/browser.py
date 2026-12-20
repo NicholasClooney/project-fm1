@@ -76,6 +76,7 @@ def check_page(url, data, receipt):
         page.route("**/probe", lambda route: route.fulfill(status=409), times=1)
         button.click()
         expect(status).to_contain_text("HTTP 409")
+
         def verify(body):
             before = len(sent)
             button.click()
@@ -127,17 +128,22 @@ def check_page(url, data, receipt):
         verify(sample)
 
         # Hold a real success callback, cancel, then release it during a new upload.
-        page.evaluate("""() => {
-            const proto=XMLHttpRequest.prototype, send=proto.send
-            proto.send=function(body){
-                proto.send=send
-                const done=this.onload
-                this.onload=()=>{window.late=done}
-                send.call(this,body)
-            }
-        }""")
-        button.click()
-        page.wait_for_function("typeof window.late==='function'")
+        def hold_receipt():
+            page.evaluate("""() => {
+                window.late=null
+                const proto=XMLHttpRequest.prototype, send=proto.send
+                proto.send=function(body){
+                    proto.send=send
+                    const done=this.onload, progress=this.upload.onprogress
+                    this.onload=()=>{window.late=()=>{done();progress({loaded:1})}}
+                    send.call(this,body)
+                }
+            }""")
+            button.click()
+            page.wait_for_function("typeof window.late==='function'")
+            expect(page.locator("input")).to_be_disabled()
+
+        hold_receipt()
         expect(status).to_contain_text("等待设备回执")
         page.locator("#cancel").click()
         expect(status).to_contain_text("已取消")
@@ -157,10 +163,147 @@ def check_page(url, data, receipt):
         held[0].abort()
         verify(sample)
         assert page.evaluate("document.documentElement.scrollWidth <= 390")
-        page.goto(url.split("#")[0] + "#STALEKEY")
-        button.click()
-        expect(status).to_contain_text("重新扫描")
+        check_changes(page, url, sent, select, verify, hold_receipt)
         browser.close()
+
+
+def check_changes(page, url, sent, select, verify, hold_receipt):
+    mode = page.locator("select")
+    button = page.locator("#send")
+    status = page.get_by_role("status")
+    file = page.locator("input")
+    key = urlsplit(url).fragment
+    page.evaluate("""() => {
+        window.posts=0
+        const proto=XMLHttpRequest.prototype, send=proto.send
+        proto.send=function(data){window.posts++;send.call(this,data)}
+    }""")
+
+    def change_hash(value):
+        page.evaluate("""value=>new Promise(resolve=>{
+            addEventListener('hashchange',()=>resolve(true),{once:true})
+            location.hash=value
+        })""", value)
+        assert file.evaluate("f=>!f.files.length")
+        expect(page.locator("#stats")).to_be_empty()
+        expect(button).to_have_text("发送 4 KiB 测试数据")
+
+    def choose(data):
+        mode.select_option("file")
+        select(data)
+
+    before = len(sent)
+    for bad in ("", "00000000", "abc", "a23456789", "1234567!"):
+        change_hash(bad)
+        choose(bytes(21))
+        expect(status).to_contain_text("重新扫描")
+        expect(button).to_be_disabled()
+        button.evaluate("b=>b.click()")
+    assert len(sent) == before and page.evaluate("posts") == 0
+
+    change_hash("STALEKEY")
+    button.click()
+    expect(status).to_contain_text("重新扫描")
+    expect(button).to_have_text("从头重试")
+
+    def hold_read():
+        choose(bytes(23))
+        page.evaluate("""() => {
+            File.prototype.arrayBuffer=function(){
+                delete File.prototype.arrayBuffer
+                return new Promise(resolve=>{window.releaseRead=()=>resolve(new ArrayBuffer(this.size))})
+            }
+        }""")
+        button.click()
+        expect(file).to_be_disabled()
+
+    # Resolve the read in the same turn as the switch, before hashchange runs.
+    before = page.evaluate("posts")
+    hold_read()
+    page.evaluate("""key=>new Promise(resolve=>{
+        addEventListener('hashchange',()=>resolve(true),{once:true})
+        location.hash=key
+        window.releaseRead()
+    })""", key)
+    assert file.evaluate("f=>!f.files.length")
+    assert page.evaluate("posts") == before
+    expect(status).to_contain_text("等待发送")
+
+    # Replace the File without dispatching change. Size alone cannot identify it.
+    hold_read()
+    page.evaluate("""() => {
+        const dt=new DataTransfer()
+        dt.items.add(new File([new Uint8Array(23).fill(9)],'sample'))
+        document.querySelector('input').files=dt.files
+        window.releaseRead()
+    }""")
+    expect(status).to_have_text("23 字节，等待发送")
+    assert page.evaluate("posts") == before
+    verify(bytes([9]) * 23)
+
+    hold_read()
+    page.evaluate("""() => {
+        document.querySelector('select').value='4096'
+        window.releaseRead()
+    }""")
+    expect(status).to_have_text("4096 字节，等待发送")
+    assert page.evaluate("posts") == before + 1
+    verify(bytes(range(256)) * 16)
+
+    # A queued success and progress callback must not revive an old selection.
+    for size in (11, 7):
+        choose(bytes(7))
+        hold_receipt()
+        replacement = bytes([4]) * size
+        select(replacement)
+        page.evaluate("window.late()")
+        expect(status).to_have_text(f"{size} 字节，等待发送")
+        expect(page.locator("#stats")).to_be_empty()
+        verify(replacement)
+
+    choose(bytes(5))
+    hold_receipt()
+    change_hash("STALEKEY")
+    page.evaluate("window.late()")
+    expect(status).to_contain_text("等待发送")
+    expect(page.locator("#stats")).to_be_empty()
+    change_hash(key)
+    verify(bytes(range(256)) * 16)
+    mode.select_option("204800")
+    expect(status).to_have_text("204800 字节，等待发送")
+    hold_receipt()
+    page.evaluate("document.querySelector('select').value='4096';window.late()")
+    expect(status).to_have_text("4096 字节，等待发送")
+    expect(page.locator("#stats")).to_be_empty()
+
+    # Change the selection or session with a live request before a reply.
+    for kind in ("file", "preset", "session"):
+        held = []
+        page.route("**/probe", lambda route: held.append(route), times=1)
+        choose(bytes(23))
+        before = page.evaluate("posts")
+        with page.expect_request("**/probe"):
+            button.click()
+        with page.expect_event("requestfailed", predicate=lambda r: r.method == "POST"):
+            if kind == "session":
+                change_hash("STALEKEY")
+            elif kind == "file":
+                select(bytes([1]) * 23)
+            else:
+                mode.evaluate("""m=>{
+                    m.value='204800'
+                    m.dispatchEvent(new Event('change'))
+                }""")
+        held[0].abort()
+        if kind == "session":
+            change_hash(key)
+        expect(status).to_contain_text("等待发送")
+        expect(page.locator("#stats")).to_be_empty()
+        assert page.evaluate("posts") == before + 1
+    choose(bytes(37))
+    verify(bytes(37))
+    change_hash("STALEKEY")
+    expect(status).to_contain_text("等待发送")
 
 
 if __name__ == "__main__":
