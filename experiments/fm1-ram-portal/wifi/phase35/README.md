@@ -49,12 +49,34 @@ Use Rust with edition 2024 support and Python with Playwright installed (tested 
 
 ```sh
 python3 -B wifi/phase35/check.py
-export TOOLCHAIN=/absolute/path/to/pi32v2-llvm
-export PI32V2_RUST=/absolute/path/to/pi32v2-rust
+export TOOLCHAIN=/absolute/path/to/pi32v2-llvm/pi32v2-llvm-23.1.8-1-macos-arm64
+export PI32V2_RUST=/absolute/path/to/pi32v2-rust/pi32v2-rust-1.100.1-1-macos-arm64
 python3 -B wifi/phase35/build.py
 ```
 
 The host check compares five zlib vectors, runs unchanged Phase 02 tests, receiver and transport tests including the real TCP FIN regression, then passes a loopback executable to the headless browser. Only the host uses a dummy key.
+
+## PI32v2 toolchain setup (macOS arm64)
+
+Two unofficial archives, used for every measured build here. Download with `gh` (or `curl -LO` from the release page), check them against the release's `SHA256SUMS`, extract each into its own empty directory (`mkdir llvm rust`), and set two environment variables to the extracted folders.
+
+| | Release | Archive | SHA-256 |
+|---|---|---|---|
+| LLVM/LLD 23.1.8-1 | [pi32v2-llvm `pi32v2-23.1.8-1`](https://github.com/jvitkauskas/pi32v2-llvm/releases/tag/pi32v2-23.1.8-1) | `pi32v2-llvm-23.1.8-1-macos-arm64.tar.xz` (35,521,368 B) | `4cdac5ab4a651c641ce163ac88546978f36d7e73c9db084a4231b302da6c91b3` |
+| Rust 1.100.1-1 | [pi32v2-rust `pi32v2-1.100.1-1`](https://github.com/jvitkauskas/pi32v2-rust/releases/tag/pi32v2-1.100.1-1) | `pi32v2-rust-1.100.1-1-macos-arm64.tar.xz` (79,086,388 B) | `d50080c311c9672671ddec76a5765dab2338c653252314a1ca0852fa21b854f4` |
+
+```sh
+cd experiments/fm1-ram-portal/scratch/tc      # gitignored; Linux or Intel Mac: take the matching archive name
+mkdir dl llvm rust
+gh release download pi32v2-23.1.8-1 -R jvitkauskas/pi32v2-llvm -p 'pi32v2-llvm-23.1.8-1-macos-arm64.tar.xz' -p SHA256SUMS --dir dl
+shasum -a 256 dl/pi32v2-llvm-23.1.8-1-macos-arm64.tar.xz     # compare with the table (or SHA256SUMS)
+tar -xJf dl/pi32v2-llvm-23.1.8-1-macos-arm64.tar.xz -C llvm
+# the same for pi32v2-1.100.1-1 from pi32v2-rust, extracting into rust/
+export TOOLCHAIN="$PWD/llvm/pi32v2-llvm-23.1.8-1-macos-arm64"
+export PI32V2_RUST="$PWD/rust/pi32v2-rust-1.100.1-1-macos-arm64"
+```
+
+Each archive unpacks to one folder; the variables point at that folder, as absolute paths. The Rust tree carries its vendored crates (`lib/rustlib/src/rust/library/vendor`), so the build needs no network. On macOS, if Gatekeeper blocks a tool, run `xattr -dr com.apple.quarantine llvm rust` (a `gh` or `curl` download usually has no quarantine flag). Newer releases exist (LLVM `23.1.8-3`, Rust `1.100.1-2`); the numbers in these READMEs were measured with the pair above, so use it when comparing sizes. Several worktrees can share one toolchain through the two variables.
 
 ## What changed from Backup 02
 

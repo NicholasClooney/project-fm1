@@ -1,6 +1,6 @@
 # M79 · Wi-Fi flasher app (v1)
 
-A standalone RAM app (not part of Tidepool): the phase35 Wi-Fi/QR/HTTP stack with the phase3 sector protocol, writing a Tidepool Sleep 3 `.fwsc` into the firmware range. **Never run on hardware yet.** Only host tests and a type check have passed; the PI32v2 build is unmeasured. Sleep 3 is the only target.
+A standalone RAM app (not part of Tidepool): the phase35 Wi-Fi/QR/HTTP stack with the phase3 sector protocol, writing a Tidepool Sleep 3 `.fwsc` into the firmware range. **Never run on hardware yet.** Host tests pass and both modes link for PI32v2 (sizes below); nothing has run on a device. Sleep 3 is the only target.
 
 ## Layout and ranges
 
@@ -14,7 +14,7 @@ A standalone RAM app (not part of Tidepool): the phase35 Wi-Fi/QR/HTTP stack wit
 
 ## Build
 
-Toolchain as in [phase35](../phase35/README.md): `TOOLCHAIN` and `PI32V2_RUST`. Run from `experiments/fm1-ram-portal/`.
+Needs `TOOLCHAIN` and `PI32V2_RUST` (setup below, also in the [phase35 README](../phase35/README.md)). Run from `experiments/fm1-ram-portal/`.
 
 ```sh
 python3 -B wifi/m79-flasher/build.py            # dry run (default): reads flash, writes nothing
@@ -29,6 +29,19 @@ To run: copy the app to `wifi/phase2/recovery.app` (gitignored), then use the on
 ## Package
 
 Check a package on the host first: `python3 -B wifi/m79-flasher/inspect_pkg.py PACKAGE.fwsc` (SHA-256 against the analyzer's known Sleep 3 hash, `--allow-unknown` otherwise). **Checked against the real Sleep 3 package** (SHA-256 `05e7799f...9f465a`, 616,895 B): the hash matches the analyzer profile, but it carries identity `FM-1_8600`, a second member `ota.bin` (type `0x64`, `0x35ab` B at `0x93400`) and is longer than the engine allows, so `inspect_pkg.py` and the device engine currently reject it (the rejection now prints what the package contains). `flash.bin` itself matches: raw, offset `0x400`, length `0x93000`, 20 B prefix, first sector at `0x4414`. The phase3 fixture assumes the following instead: identity `FM-1_015`, one raw `flash.bin` at file offset `0x400`, length `0x93000`. The first written sector is at file offset `0x4414` (`0x400 + 20 + 0x4000`). The device repeats every check; it also refuses unknown chips (JEDEC `856014` or `B36014`, 1 MiB) and bodies over 2 MiB.
+
+## Measured build (PI32v2 LLVM 23.1.8-1, Rust 1.100.1-1)
+
+| | Dry run | `--write` |
+|---|---|---|
+| App file | 98,976 B | 93,896 B |
+| Fits the slot's 126,976 B (0x1F000) | yes, 27,999 B spare | yes, 33,079 B spare |
+| `.text` / `.bss` / `.stacks` | 98,968 / 164,784 / 17,408 B | 93,888 / 164,784 / 17,408 B |
+| App slot free (of 0x4F000) | 42,424 B | 47,504 B |
+| `SERVER` (receiver, session, shadow) | 9,688 B | 5,580 B |
+| SHA-256 | `86e3791f...fdba2c` (full in scratch) | `637630d3...771776` |
+
+Stack peak is unmeasured (17,408 B reserved). The hashes are of one build on one machine; rebuild to get yours. `launch.py` accepts both files.
 
 ## Wi-Fi config and session key (MB-loaded app)
 
@@ -64,3 +77,25 @@ Runs `tests.rs` (guard edges, wrong or oversized packages, dry run vs write, int
 - The phase3 engine accepts chip `0x856014` only internally, so the chip check is the app's own (`device.rs`); the engine constants are unchanged.
 - `Session` and the dry-run shadow add about 10 KiB of BSS to the slot's 61 KiB free; measured only after a PI32v2 build.
 - The platform's flash unprotect may clear the status register's block-protect bits (see the block-protection notes).
+
+## PI32v2 toolchain setup (macOS arm64)
+
+Two unofficial archives, used for every measured build here. Download with `gh` (or `curl -LO` from the release page), check them against the release's `SHA256SUMS`, extract each into its own empty directory (`mkdir llvm rust`), and set two environment variables to the extracted folders.
+
+| | Release | Archive | SHA-256 |
+|---|---|---|---|
+| LLVM/LLD 23.1.8-1 | [pi32v2-llvm `pi32v2-23.1.8-1`](https://github.com/jvitkauskas/pi32v2-llvm/releases/tag/pi32v2-23.1.8-1) | `pi32v2-llvm-23.1.8-1-macos-arm64.tar.xz` (35,521,368 B) | `4cdac5ab4a651c641ce163ac88546978f36d7e73c9db084a4231b302da6c91b3` |
+| Rust 1.100.1-1 | [pi32v2-rust `pi32v2-1.100.1-1`](https://github.com/jvitkauskas/pi32v2-rust/releases/tag/pi32v2-1.100.1-1) | `pi32v2-rust-1.100.1-1-macos-arm64.tar.xz` (79,086,388 B) | `d50080c311c9672671ddec76a5765dab2338c653252314a1ca0852fa21b854f4` |
+
+```sh
+cd experiments/fm1-ram-portal/scratch/tc      # gitignored; Linux or Intel Mac: take the matching archive name
+mkdir dl llvm rust
+gh release download pi32v2-23.1.8-1 -R jvitkauskas/pi32v2-llvm -p 'pi32v2-llvm-23.1.8-1-macos-arm64.tar.xz' -p SHA256SUMS --dir dl
+shasum -a 256 dl/pi32v2-llvm-23.1.8-1-macos-arm64.tar.xz     # compare with the table (or SHA256SUMS)
+tar -xJf dl/pi32v2-llvm-23.1.8-1-macos-arm64.tar.xz -C llvm
+# the same for pi32v2-1.100.1-1 from pi32v2-rust, extracting into rust/
+export TOOLCHAIN="$PWD/llvm/pi32v2-llvm-23.1.8-1-macos-arm64"
+export PI32V2_RUST="$PWD/rust/pi32v2-rust-1.100.1-1-macos-arm64"
+```
+
+Each archive unpacks to one folder; the variables point at that folder, as absolute paths. The Rust tree carries its vendored crates (`lib/rustlib/src/rust/library/vendor`), so the build needs no network. On macOS, if Gatekeeper blocks a tool, run `xattr -dr com.apple.quarantine llvm rust` (a `gh` or `curl` download usually has no quarantine flag). Newer releases exist (LLVM `23.1.8-3`, Rust `1.100.1-2`); the numbers in these READMEs were measured with the pair above, so use it when comparing sizes. Several worktrees can share one toolchain through the two variables.

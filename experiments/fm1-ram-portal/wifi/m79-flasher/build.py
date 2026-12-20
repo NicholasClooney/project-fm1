@@ -184,7 +184,11 @@ offline = true
         out = Path("scratch/m79-flasher") / f"flasher-{'write' if write else 'dry'}.app"
         out.parent.mkdir(exist_ok=True)
         shutil.copyfile(root / "build/fm1/wifi.app", out)
-        print("built", out, out.stat().st_size, "bytes (never commit)")
+        import hashlib
+        print("built", out, out.stat().st_size, "bytes, sha256",
+              hashlib.sha256(out.read_bytes()).hexdigest(), "(never commit)")
+        if out.stat().st_size > 0x1F000:
+            raise ValueError("app exceeds 0x1F000: it would reach the config sector")
         print("to run: copy it to wifi/phase2/recovery.app, then wifi/phase2/launch.py (see README)")
 
 
