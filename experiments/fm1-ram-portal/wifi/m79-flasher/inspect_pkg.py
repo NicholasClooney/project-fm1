@@ -1,4 +1,4 @@
-"""Check a Tidepool Sleep 3 .fwsc on the host before uploading it, and print what the flasher
+"""Check a Tidepool Sleep 3 .fwsc (the real container: FM-1_<id>, flash.bin and an ota.bin never written) on the host before uploading it, and print what the flasher
 will see: identity, the one flash.bin member, the sector plan and the package SHA-256.
 
     python3 -B wifi/m79-flasher/inspect_pkg.py PACKAGE.fwsc [--allow-unknown] [--json]
@@ -9,6 +9,7 @@ known-good SHA-256. The device repeats every check itself; this only saves a fai
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -16,7 +17,7 @@ sys.path.insert(0, str(Path("wifi/m-apps/m-bootloader/tools").resolve()))
 import fwsc  # noqa: E402
 
 PROFILES = Path("recovery/lab/analyzer/profiles.json")
-IDENTITY = "FM-1_015"
+IDENTITY = re.compile(r"FM-1_[0-9]{1,6}")  # any FM-1 firmware id, as engine.rs
 TARGET = (0x4000, 0x93000)       # written range
 BOOT = (0x0, 0x4000)             # never written
 FLASHER_SLOT = (0xB9000, 0xD9000)  # the flasher's own slot, never written
@@ -31,20 +32,29 @@ def known_sha():
 
 def inspect(raw, allow_unknown=False):
     identity, prefix, image = fwsc.unweave(raw)
-    if identity != IDENTITY:
-        raise ValueError(f"identity {identity!r}, expected {IDENTITY!r}")
+    if not IDENTITY.fullmatch(identity) or prefix != 20:
+        raise ValueError(f"identity {identity!r} is not FM-1_<digits> with a 20-block prefix")
     members = fwsc.entries(image)
-    if [m["name"] for m in members] != ["flash.bin"]:
-        raise ValueError("expected exactly one member, flash.bin")
+    names = [m["name"] for m in members]
+    if names not in (["flash.bin"], ["flash.bin", "ota.bin"]):
+        raise ValueError("expected flash.bin, optionally followed by ota.bin")
     member = members[0]
     if member["type"] != 0 or (member["offset"], member["size"]) != (FIRST_FILE, TARGET[1]):
         raise ValueError("flash.bin must be raw, at 0x400, ending at 0x93000")
+    if len(members) == 2:
+        ota = members[1]
+        if (ota["type"], ota["offset"]) != (0x64, FIRST_FILE + TARGET[1]) or not 0 < ota["size"] <= 0x20000:
+            raise ValueError("ota.bin must be type 0x64 directly after flash.bin")
+        if fwsc.crc16(image[ota["offset"]:ota["offset"] + ota["size"]]) != ota["crc"]:
+            raise ValueError("ota.bin CRC mismatch")
+    if len(image) != FIRST_FILE + TARGET[1] + (members[1]["size"] if len(members) == 2 else 0):
+        raise ValueError("image length does not end with the last member")
     digest = hashlib.sha256(raw).hexdigest()
     name = known_sha().get(digest)
     if name is None and not allow_unknown:
         raise ValueError(f"SHA-256 {digest} is not a known package (use --allow-unknown to proceed)")
     first = FIRST_FILE + prefix + TARGET[0]  # file offset of the first written sector
-    return dict(identity=identity, sha256=digest, known=name, bytes=len(raw),
+    return dict(identity=identity, members=names, sha256=digest, known=name, bytes=len(raw),
                 first=first, count=(TARGET[1] - TARGET[0]) // SECTOR,
                 write=list(map(hex, TARGET)), never=[list(map(hex, BOOT)), list(map(hex, FLASHER_SLOT))])
 

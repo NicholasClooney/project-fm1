@@ -25,6 +25,16 @@ class Inspect(unittest.TestCase):
             with self.assertRaises(Exception, msg=case):
                 inspect_pkg.inspect(fixture(case), allow_unknown=True)
 
+    def test_real_layout(self):
+        raw = subprocess.check_output([sys.executable, "-B", "wifi/m79-flasher/fixture_real.py"])
+        report = inspect_pkg.inspect(raw, allow_unknown=True)
+        self.assertEqual((report["identity"], report["members"]), ("FM-1_8600", ["flash.bin", "ota.bin"]))
+        self.assertEqual((report["first"], report["count"]), (0x4414, 143))
+        for case in ("ota-crc", "ota-type", "ota-offset", "three", "id-board", "total-long", "truncated"):
+            bad = subprocess.check_output([sys.executable, "-B", "wifi/m79-flasher/fixture_real.py", case])
+            with self.assertRaises(Exception, msg=case):
+                inspect_pkg.inspect(bad, allow_unknown=True)
+
     def test_wrong_board(self):
         raw = bytearray(fixture())
         raw[47] ^= 1

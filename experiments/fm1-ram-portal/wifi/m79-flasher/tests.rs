@@ -2,7 +2,7 @@
 //! Host tests: range guard, plan and the whole upload through the real receiver, session and
 //! phase3 engine, on a raw flash model that has no protections of its own.
 //! Run from experiments/fm1-ram-portal with `--test-threads=1` (one test flips a global).
-#[path = "../phase3/core.rs"]
+#[path = "engine.rs"]
 #[allow(dead_code)]
 mod install;
 #[path = "../phase3/upload.rs"]
@@ -454,4 +454,94 @@ fn session_key_comes_from_the_rng_only() {
     assert!(!session_key::fill(|| 0xdead_beef, &mut k));
     let mut n = 0u32;
     assert!(session_key::fill(|| { n += 1; if n < 7 { 5 } else { n } }, &mut k), "recovers after a stuck start");
+}
+
+fn real(case: &str) -> Vec<u8> {
+    let path = file!().replace("tests.rs", "fixture_real.py");
+    let out = Command::new("python3").args(["-B", &path, case]).output().unwrap();
+    assert!(out.status.success());
+    out.stdout
+}
+
+#[test]
+fn real_sleep3_layout_is_accepted_and_only_flash_bin_is_written() {
+    let file = real("");
+    assert_eq!(file.len(), 616_895);
+    let mut raw = Raw::filled();
+    // The ota.bin bytes must never reach flash: seed a marker past the target.
+    raw.bytes[0x93000..0xb9000].fill(0x77);
+    let mut r = write_flasher(raw);
+    let last = upload(&mut r, &file).unwrap();
+    assert_eq!(number(&last, "denied"), 0);
+    let chip = r.media().inner();
+    let mut want = fixture("oracle");
+    want[0x93000..0xb9000].fill(0x77);
+    assert_eq!(chip.bytes, want);
+    for op in &chip.log {
+        let at = match *op { Op::Erase(a) | Op::Program(a, _) => a };
+        assert!((0x4000..0x93000).contains(&at), "{op:?}");
+    }
+    // The plan matches the legacy package: same first sector and count.
+    let mut r = dry_flasher(Raw::filled());
+    let plan = post(&mut r, "/check", &file, 4096).unwrap();
+    assert_eq!((number(&plan, "first"), number(&plan, "count")), (FIRST, COUNT));
+}
+
+#[test]
+fn real_layout_variants_are_rejected_without_flash_access() {
+    for case in [
+        "ota-type", "ota-offset", "ota-zero", "ota-huge", "ota-alloc", "ota-name", "ota-crc",
+        "flash-alloc", "three", "total-long", "total-short", "head-junk", "head-fields",
+        "pad-junk", "extra", "truncated", "id-none", "id-long", "id-board", "id-family",
+        "id-alpha", "id-gap",
+    ] {
+        let bad = real(case);
+        let mut r = write_flasher(Raw::filled());
+        let sent = post(&mut r, "/check", &bad, 4096);
+        // Some defects only show when the last byte arrives: either way no plan may exist.
+        assert!(sent.is_err(), "{case}");
+        assert!(post(&mut r, "/sector/1/0", &fixture("")[FIRST..FIRST + 4096], 4096).is_err(), "{case}");
+        assert!(r.media().inner().log.is_empty(), "{case}");
+    }
+    // A sector that was changed after the check is still caught.
+    let file = real("");
+    let mut r = write_flasher(Raw::filled());
+    let plan = post(&mut r, "/check", &file, 4096).unwrap();
+    let id = number(&plan, "id");
+    let mut bad = file[FIRST..FIRST + 4096].to_vec();
+    bad[0] ^= 1;
+    assert!(post(&mut r, &format!("/sector/{id}/0"), &bad, 4096).is_err());
+}
+
+#[test]
+fn identity_accepts_any_fm1_id_but_not_other_boards() {
+    for id in [&b"FM-1_015"[..], b"FM-1_8600", b"FM-1_900", b"FM-1_909", b"FM-1_1", b"FM-1_123456"] {
+        let mut r = write_flasher(Raw::filled());
+        let file = real_with_identity(id);
+        assert!(post(&mut r, "/check", &file, 4096).is_ok(), "{}", String::from_utf8_lossy(id));
+    }
+}
+
+fn real_with_identity(id: &[u8]) -> Vec<u8> {
+    // Re-weave the identity of the synthetic package (markers are the 48th byte of each block).
+    let mut f = real("");
+    for i in 0..20 {
+        f[i * 48 + 47] = id.get(i).map_or(0x7d, |&c| c + i as u8 + 1);
+    }
+    f
+}
+
+/// With M79_REAL_FWSC set to the real Sleep 3 package, the engine must accept it too.
+#[test]
+fn the_real_package_passes_when_present() {
+    let Ok(path) = std::env::var("M79_REAL_FWSC") else { return };
+    let file = std::fs::read(path).unwrap();
+    let mut r = dry_flasher(Raw::filled());
+    let plan = post(&mut r, "/check", &file, 3000).unwrap();
+    assert_eq!((number(&plan, "first"), number(&plan, "count")), (FIRST, COUNT));
+    let id = number(&plan, "id");
+    for i in 0..COUNT {
+        let at = FIRST + i * 4096;
+        post(&mut r, &format!("/sector/{id}/{i}"), &file[at..at + 4096], 4096).unwrap();
+    }
 }

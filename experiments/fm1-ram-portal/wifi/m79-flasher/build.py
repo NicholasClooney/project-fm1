@@ -45,7 +45,7 @@ def overlay(root, write):
     wifi = root / "apps/wifi"
     # phase35's receiver stays for its header parser; the flasher's takes its name.
     shutil.copyfile("wifi/phase35/receiver.rs", wifi / "probe_receiver.rs")
-    for src, dest in [("wifi/phase3/core.rs", "install.rs"), ("wifi/phase3/upload.rs", "upload.rs"),
+    for src, dest in [(HERE / "engine.rs", "install.rs"), ("wifi/phase3/upload.rs", "upload.rs"),
                       (HERE / "guard.rs", "guard.rs"), (HERE / "config.rs", "config.rs"),
                       (HERE / "session_key.rs", "session_key.rs"), (HERE / "device.rs", "device.rs"),
                       (HERE / "receiver.rs", "receiver.rs"),
