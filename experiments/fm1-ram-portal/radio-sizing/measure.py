@@ -149,9 +149,9 @@ def prepare_decoder():
                    check=True)
 
 
-def prepare_strip(work):
+def prepare_strip(work, source="scratch/B"):
     boot = work / "strip"
-    shutil.copytree("scratch/B", boot, ignore=shutil.ignore_patterns(".git"))
+    shutil.copytree(source, boot, ignore=shutil.ignore_patterns(".git"))
     src = boot / "rust/src"
     replace(src / "display.rs", "FOUND.set(Some(probe()));", "")
     replace(src / "boot.rs", "if !MOUNTED.read() {rom_download()}", "if MOUNTED.read() {")
@@ -162,14 +162,14 @@ def prepare_strip(work):
     return boot
 
 
-def measure(name, obj, tools, boot=Path("scratch/B"), *, encoder=None):
+def measure(name, obj, tools, boot=Path("scratch/B"), *, encoder=None, layout=None):
     out = Path("scratch/m45") / name
     out.parent.mkdir(exist_ok=True)
     build = boot / "build"
     d = build / "fm1"
     ld = (d / "stage1.ld").read_text().replace("*(.text ", "*(.ram_text* .text ").replace("*(.bss ", "*(.noinit* .pool* .bss ")
     script = out.with_suffix(".ld")
-    script.write_text(ld.replace("0x1c0a800", "0x1c30000").replace("__stage0_limit", "0x1c30000"))
+    script.write_text(layout(ld) if layout else ld.replace("0x1c0a800", "0x1c30000").replace("__stage0_limit", "0x1c30000"))
     elf, raw, pack = [out.with_suffix(s) for s in (".elf", ".bin", ".pack")]
     copy = tools / "llvm-objcopy"
     weak = out.with_suffix(".o")

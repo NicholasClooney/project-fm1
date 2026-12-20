@@ -14,3 +14,4 @@
 - [m50-profile.md](m50-profile.md) ranks packed functions and tables and checks RF and decoder savings by relinking.
 - [m50-receiver.md](m50-receiver.md) compares checked boot, radio, echo and equivalent C and Rust GATT receivers on PI32v2.
 - [jieli-rf.md](jieli-rf.md) measures JieLi VCO and trim dependencies and mixed BSP links against M47.
+- [ram-layout.md](ram-layout.md) checks PI32v2 decoder reuse, BLE vector conflicts and APP1 staging.
