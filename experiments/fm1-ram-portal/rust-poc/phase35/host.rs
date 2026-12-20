@@ -543,3 +543,195 @@ mod device {
         }
     }
 }
+
+#[cfg(test)]
+mod counters {
+    use super::http::{tx_view, verdict, Counters, Display, End, Progress, State, Summary, TxDetail, ROWS};
+
+    // The device small face's advance per glyph, read from the font data (tests run from the experiment root).
+    fn advances() -> Vec<i32> {
+        let text = std::fs::read_to_string("rust-poc/backup/kit/font_data.rs").unwrap();
+        let start = text.find("FONT_XS_ADV").unwrap();
+        let tail = &text[start..];
+        let body = &tail[tail.find('=').unwrap() + 1..];
+        let body = &body[..body.find("];").unwrap()];
+        let list: Vec<i32> = body
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|t| !t.is_empty())
+            .map(|t| t.parse().unwrap())
+            .collect();
+        assert_eq!(list.len(), 95);
+        list
+    }
+    // '?' stands in for characters the face lacks, as the canvas does.
+    fn width(s: &[u8]) -> i32 {
+        let adv = advances();
+        s.iter()
+            .map(|&c| adv[(if (32..=126).contains(&c) { c } else { b'?' } - 32) as usize])
+            .sum()
+    }
+
+    fn sample() -> Summary {
+        Summary {
+            progress: Some(Progress::test(4096, 4096, State::Queued)),
+            counters: Counters {
+                seg_in: 1200,
+                seg_out: 900,
+                retransmits: 4,
+                timeouts: 2,
+                fast: 1,
+                dropped_order: 7,
+                held: 3,
+                bad_sum: 0,
+                resets_out: 1,
+                evicted: 0,
+            },
+            tx: Some(TxDetail { acked: 300, unacked: 20, fin_sent: true, fin_acked: false }),
+            stall_ms: 180,
+            end: End::WifiLost,
+        }
+    }
+
+    fn lines(s: &Summary) -> Vec<String> {
+        s.rows().iter().map(|r| String::from_utf8(r.text().to_vec()).unwrap()).collect()
+    }
+
+    #[test]
+    fn rows_name_every_counter() {
+        assert_eq!(
+            lines(&sample()),
+            [
+                "result FAIL reply unacked",
+                "in 1200 out 900",
+                "rtx 4 tmo 2",
+                "fast 1 ooo 7",
+                "held 3 sum 0",
+                "rst 1 evict 0",
+                "stall 180 ms",
+                "reply acked 300",
+                "reply left 20",
+                "fin sent 1 acked 0",
+                "end WiFi lost"
+            ]
+        );
+        assert_eq!(ROWS, 11);
+    }
+
+    #[test]
+    fn log_line_has_one_line_with_everything() {
+        let line = sample().log_line();
+        assert_eq!(
+            std::str::from_utf8(line.text()).unwrap(),
+            "tcp in=1200 out=900 rtx=4 tmo=2 fast=1 ooo=7 held=3 sum=0 rst=1 ev=0 stall=180 txa=300 txu=20 fin=10 end=lost result FAIL reply unacked"
+        );
+    }
+
+    #[test]
+    fn no_reply_is_said_plainly() {
+        let mut s = sample();
+        s.tx = None;
+        s.end = End::Rec;
+        let rows = lines(&s);
+        assert_eq!(rows[7], "no reply sent");
+        assert_eq!(rows[8], "");
+        assert_eq!(rows[10], "end REC");
+        assert!(!std::str::from_utf8(s.log_line().text()).unwrap().contains("txa="));
+    }
+
+    fn judge(received: usize, state: State, tx: Option<TxDetail>, end: End) -> String {
+        let mut s = sample();
+        s.progress = Some(Progress::test(received, 4096, state));
+        s.tx = tx;
+        s.end = end;
+        String::from_utf8(verdict(&s).to_vec()).unwrap()
+    }
+
+    #[test]
+    fn verdict_is_ok_only_when_everything_finished() {
+        let done = Some(TxDetail { acked: 300, unacked: 0, fin_sent: true, fin_acked: true });
+        assert_eq!(judge(4096, State::Queued, done, End::Rec), "result OK");
+        // A later Wi-Fi loss does not undo a finished exchange.
+        assert_eq!(judge(4096, State::Queued, done, End::WifiLost), "result OK");
+    }
+
+    #[test]
+    fn verdict_names_the_first_cause() {
+        let done = Some(TxDetail { acked: 300, unacked: 0, fin_sent: true, fin_acked: true });
+        let left = Some(TxDetail { unacked: 5, ..done.unwrap() });
+        let fin = Some(TxDetail { fin_acked: false, ..done.unwrap() });
+        let cases = [
+            (judge(10, State::Receiving, None, End::Rec), "result FAIL aborted"),
+            (judge(10, State::Receiving, None, End::WifiLost), "result FAIL wifi lost"),
+            (judge(10, State::Timeout, None, End::Rec), "result FAIL rx timeout"),
+            (judge(10, State::Short, None, End::Rec), "result FAIL short rx"),
+            (judge(10, State::Disconnected, None, End::Rec), "result FAIL tcp lost"),
+            (judge(4096, State::Excess, None, End::Rec), "result FAIL excess data"),
+            (judge(10, State::Error, None, End::Rec), "result FAIL rx error"),
+            (judge(10, State::Queued, done, End::Rec), "result FAIL short rx"),
+            (judge(4096, State::Reply, done, End::Rec), "result FAIL reply not queued"),
+            (judge(4096, State::ReplyLost, done, End::Rec), "result FAIL reply lost"),
+            (judge(4096, State::ReplyTimeout, done, End::Rec), "result FAIL reply tx timeout"),
+            (judge(4096, State::Queued, None, End::Rec), "result FAIL no reply data"),
+            (judge(4096, State::Queued, left, End::Rec), "result FAIL reply unacked"),
+            (judge(4096, State::Queued, fin, End::Rec), "result FAIL fin unacked"),
+        ];
+        for (got, want) in cases {
+            assert_eq!(got, want);
+        }
+        let mut none = sample();
+        none.progress = None;
+        assert_eq!(verdict(&none), b"result FAIL no upload");
+    }
+
+    #[test]
+    fn worst_case_rows_fit_the_screen() {
+        let mut s = sample();
+        let m = u32::MAX;
+        s.counters = Counters {
+            seg_in: m,
+            seg_out: m,
+            retransmits: m,
+            timeouts: m,
+            fast: m,
+            dropped_order: m,
+            held: m,
+            bad_sum: m,
+            resets_out: m,
+            evicted: m,
+        };
+        s.stall_ms = m;
+        s.tx = Some(TxDetail { acked: m, unacked: m, fin_sent: true, fin_acked: true });
+        let log = s.log_line();
+        assert!(log.text().ends_with(verdict(&s)) || log.text().ends_with(b"result OK"));
+        for row in s.rows() {
+            // Text starts at x = 6 and must end inside 240 px.
+            assert!(6 + width(row.text()) <= 234, "{}", String::from_utf8_lossy(row.text()));
+        }
+    }
+
+    #[test]
+    fn stall_keeps_the_longest_redraw_and_survives_clock_wrap() {
+        let mut d = Display::default();
+        d.note_stall(100, 130);
+        d.note_stall(200, 210);
+        assert_eq!(d.stall, 30);
+        d.note_stall(u32::MAX - 4, 95);
+        assert_eq!(d.stall, 100);
+    }
+
+    #[test]
+    fn reply_view_tracks_acks_and_fin() {
+        // iss 1000: the SYN is 1000, the reply starts at 1001, 300 bytes, FIN at 1301.
+        let queued = tx_view(1000, 1001, 1001, 300, false, 0);
+        assert_eq!(queued, TxDetail { acked: 0, unacked: 300, fin_sent: false, fin_acked: false });
+        let part = tx_view(1000, 1101, 1301, 200, true, 1301);
+        assert_eq!(part, TxDetail { acked: 100, unacked: 200, fin_sent: false, fin_acked: false });
+        let fin_out = tx_view(1000, 1301, 1302, 0, true, 1301);
+        assert_eq!(fin_out, TxDetail { acked: 300, unacked: 0, fin_sent: true, fin_acked: false });
+        let done = tx_view(1000, 1302, 1302, 0, true, 1301);
+        assert_eq!(done, TxDetail { acked: 300, unacked: 0, fin_sent: true, fin_acked: true });
+        // Sequence numbers wrap.
+        let wrap = tx_view(u32::MAX - 1, 4, 4, 0, false, 0);
+        assert_eq!(wrap.acked, 5);
+    }
+}

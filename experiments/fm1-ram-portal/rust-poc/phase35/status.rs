@@ -60,3 +60,12 @@ pub fn upload(c: &mut Canvas, ip: u32, p: Option<crate::http::Progress>, offline
     );
     c.mark(0, BAR_Y, N, 40);
 }
+
+/// The session's last counters, below the bar, over the QR that is no longer useful.
+pub fn summary(c: &mut Canvas, s: &crate::http::Summary) {
+    c.fill(0, 0, N, BAR_Y, INK);
+    for (i, row) in s.rows().iter().enumerate() {
+        c.text(6, 4 + 16 * i as i32, Face::Small, row.text(), WHITE, 8);
+    }
+    c.mark(0, 0, N, BAR_Y);
+}

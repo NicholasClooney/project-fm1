@@ -1,5 +1,14 @@
 # Changelog
 
+## Read TCP counters after a failed upload
+
+`v0.91.0` · 2026-12-20 · Feature
+
+- The Phase 3.5 image keeps the TCP counters, the longest screen-redraw stall, the reply and FIN state and the reason the session ended. It shows them on the final screen and writes one RAM log line.
+- A first row says `result OK` or `result FAIL <cause>` from the upload, receipt and FIN state.
+- REC now shows the final screen first. Press REC again to leave.
+- Verified offline: host tests for the counters and a PI32v2 link. Hardware behaviour is unconfirmed.
+
 ## Show the session key in the terminal
 
 `v0.90.0` · 2026-12-20 · Feature

@@ -70,3 +70,26 @@ Two bugs came up before the passing run, both fixed:
 - The root `launch.py` left the placeholder session key `00000000`, so the QR carried it and every `/probe` got 403. Fix: one launcher, `rust-poc/phase2/launch.py`, writes a random key and refuses an all-zero one. The device shows “No session key” instead of a QR if it is still zero.
 - The root launcher also failed with FileNotFoundError on macOS without `m-flasher` on PATH. The surviving launcher finds `/Applications/M-Flasher.app` first.
 - The launcher now prints the session key (`Session key: XXXXXXXX`) so the page can be opened by hand.
+
+## Read the final screen (counter build)
+
+The session ends on REC or when the access point drops the device. The screen then keeps the bar (bytes received and state, for example `Aborted`, `RX timeout`, `Reply queued`) and shows the TCP counters over the old QR area. After REC the radio is already off, and the screen waits for a **second REC press** before the app returns. The same counters go to one `log!` line in RAM (read with `tools/run.py --reader` after a clean exit).
+
+| Row | Meaning |
+| --- | --- |
+| `result` | First row. `result OK` only when every declared byte was received, the receipt was queued, all reply bytes are acked and the FIN is acked. Otherwise `result FAIL <cause>`: `no upload`, `aborted`, `wifi lost`, `rx timeout`, `short rx`, `tcp lost`, `excess data`, `rx error`, `reply not queued`, `reply lost`, `reply tx timeout`, `no reply data`, `reply unacked` or `fin unacked`. The device cannot compare the CRC with the file, so the browser's receipt check still decides. `Reply queued` in the bar is normal even on success. |
+| `in` / `out` | TCP segments received and sent. |
+| `rtx` | Segments the device sent again after a timeout or fast retransmit. |
+| `tmo` | Retransmit timeouts. |
+| `fast` | Fast retransmits (three duplicate ACKs). |
+| `ooo` | Segments dropped because they arrived out of order and could not be kept. |
+| `held` | Out-of-order segments kept until the gap filled. |
+| `sum` | Segments dropped for a bad TCP checksum. |
+| `rst` | Resets the device sent. |
+| `evict` | Connections evicted to make room. |
+| `stall` | The longest time the screen redraw blocked the loop, in ms. |
+| `reply acked` / `reply left` | Reply bytes the phone acknowledged, and reply bytes not yet acknowledged. |
+| `fin sent` / `acked` | 1 once the device sent its FIN, 1 once the phone acknowledged it. |
+| `end` | `REC` when the user ended it, `WiFi lost` when the access point sent the device away. |
+
+Read it together with the browser's message and the byte count in the bar.

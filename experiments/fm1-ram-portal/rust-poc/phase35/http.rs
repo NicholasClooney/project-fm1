@@ -90,7 +90,7 @@ impl Server {
                 }
                 let length = self.rx.start(head, key)?;
                 self.owner = Some(i);
-                self.progress = Some(Progress::start(i, length, ms));
+                self.progress = Some(Progress::start(i, self.slots[i].id, length, ms));
                 bytes = body;
                 length
             }

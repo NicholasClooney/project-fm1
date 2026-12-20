@@ -21,10 +21,11 @@ def replace(text, start, end, new):
 
 def overlay(root):
     wifi = root / "apps/wifi"
-    for name in ("receiver.rs", "http.rs", "index.html", "peer_fin.rs", "progress.rs", "status.rs"):
+    for name in ("receiver.rs", "http.rs", "index.html", "peer_fin.rs", "progress.rs", "status.rs",
+                 "tcp_stats.rs"):
         shutil.copyfile(PHASE / name, wifi / name)
     with (wifi / "tcp.rs").open("a") as tcp:
-        tcp.write('\ninclude!("peer_fin.rs");\n')
+        tcp.write('\ninclude!("peer_fin.rs");\ninclude!("tcp_stats.rs");\n')
     with (wifi / "screens.rs").open("a") as screens:
         screens.write('\ninclude!("status.rs");\n')
     main = wifi / "main.rs"
@@ -40,28 +41,44 @@ static SERVER: Global<http::Server> = Global::new(http::Server::new());""")
     code = code.replace('why.or(Some("UDP failed"))', "why")
     code = replace(code, "let mut requests=", "let key=access();",
                    "let server=unsafe{SERVER.get()};\n        ")
-    code = code.replace("let mut done=false;", "let mut display=http::Display::default();")
+    code = code.replace("let mut done=false;", "let mut display=http::Display::default();\n        let mut tx:Option<http::TxDetail>=None;")
     code = replace(code, ",&mut |seg,src,port,p|", "tcp.poll(",
                    """);
             http::poll(tcp,&mut self.radio.segments(),server,buf,&key,ms);
             """)
     code = replace(code, "if !done && session.next", "hal_delay_us(500)", """
             if let Some(p)=display.sample(server,ms) {
+                let t0=self.radio.now_ms();
                 screens::upload(self.canvas,ip,Some(p),false);
                 self.send_all();
+                display.note_stall(t0,self.radio.now_ms());
+            }
+            if let Some(p)=server.progress {
+                if let Some((iss,una,max,len,fin,fin_seq))=tcp.tx_raw(p.slot(),p.conn()) {
+                    tx=Some(http::tx_view(iss,una,max,len,fin,fin_seq));
+                }
             }
             """)
     code = replace(code, 'log!("chunks ', "\n    }\n}", """
         let last=server.progress;
         let ip=tcp.ip;
+        let st=tcp.st;
+        let lost=self.radio.lost();
+        let summary=http::Summary{
+            progress:last,counters:http::Counters{seg_in:st.seg_in,seg_out:st.seg_out,retransmits:st.retransmits,timeouts:st.timeouts,
+                fast:st.fast,dropped_order:st.dropped_order,held:st.held,bad_sum:st.bad_sum,
+                resets_out:st.resets_out,evicted:st.evicted},
+            tx,stall_ms:display.stall,
+            end:if lost {http::End::WifiLost} else {http::End::Rec}};
+        let line=summary.log_line();
+        log!(core::str::from_utf8(line.text()).unwrap_or("?"));
         *server=http::Server::new();
         tcp.forget_all();
         self.radio.off();
-        if !self.pressed(REC) {
-            screens::upload(self.canvas,ip,last,true);
-            self.send_all();
-            while !self.pressed(REC) { self.wait_press(); }
-        }""")
+        screens::upload(self.canvas,ip,last,true);
+        screens::summary(self.canvas,&summary);
+        self.send_all();
+        loop { self.wait_press(); if self.pressed(REC) { break; } }""")
     main.write_text(code.replace("use kit::log::Hex;", "").replace("DIM, GREEN,", "DIM,"))
     net = wifi / "net.rs"
     code = replace(net.read_text(), ",\n        mdns: &mut dyn FnMut", ") {", "")
@@ -72,7 +89,7 @@ static SERVER: Global<http::Server> = Global::new(http::Server::new());""")
 def verify(root, llvm):
     build = root / "build/fm1"
     app = (build / "wifi.app").read_bytes()
-    for marker in (b'FM1-LINK-SESSION00000000', b'No session key', b'POST /probe HTTP/1.1\r',
+    for marker in (b'FM1-LINK-SESSION00000000', b'No session key', b'tcp in=', b'end WiFi lost', b'reply acked ', b'result OK', b'result FAIL ', b'POST /probe HTTP/1.1\r',
                    b'{"bytes":', b',"crc32":"'):
         if marker not in app:
             raise ValueError(f"missing linked data {marker}")
