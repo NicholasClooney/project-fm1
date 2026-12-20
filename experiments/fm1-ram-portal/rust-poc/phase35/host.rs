@@ -458,7 +458,7 @@ mod device {
                 server.progress.map(|p| p.state),
                 size.map(|n| match n {
                     4095 => http::State::Short,
-                    4096 => http::State::Done,
+                    4096 => http::State::Queued,
                     _ => http::State::Excess,
                 })
             );
@@ -518,7 +518,7 @@ mod device {
             }
             t.poll(&mut w, 1600);
             let p = s.progress.unwrap();
-            assert_eq!((p.total, p.state, p.crc), (n, Done, crc));
+            assert_eq!((p.total, p.state, p.crc), (n, Queued, crc));
             assert!(w
                 .body
                 .ends_with(format!(r#"{{"bytes":{n},"crc32":"{crc:08x}"}}"#).as_bytes()));

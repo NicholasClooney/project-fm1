@@ -6,8 +6,8 @@ use super::{
 include!("progress.rs");
 const PAGE: &[u8] = include_bytes!("index.html");
 const COMMON: &[u8] = b"\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: ";
-const HTML: &[u8] = b"text/html; charset=utf-8\r\n\r\n";
-const JSON: &[u8] = b"application/json\r\n\r\n";
+const HTML: &[u8] = b"text/html; charset=utf-8\r\nContent-Length: ";
+const JSON: &[u8] = b"application/json\r\nContent-Length: ";
 
 #[derive(Clone, Copy)]
 enum Stage {
@@ -123,6 +123,18 @@ impl Server {
     }
 }
 
+fn decimal(mut n: usize, buf: &mut [u8; 10]) -> &[u8] {
+    let mut start = buf.len();
+    loop {
+        start -= 1;
+        buf[start] = b'0' + (n % 10) as u8;
+        n /= 10;
+        if n == 0 {
+            return &buf[start..];
+        }
+    }
+}
+
 fn send(
     t: &mut tcp::Tcp,
     w: &mut dyn tcp::Wire,
@@ -142,12 +154,17 @@ fn send(
         _ => b"HTTP/1.1 400 Bad Request",
     };
     let page = code == 200 && s.len == 0;
+    let body = if page { PAGE } else { &s.json[..s.len] };
+    // Recreate identical header bytes on every short-write retry.
+    let mut digits = [0; 10];
     let mut skip = cursor;
     for part in [
         status,
         COMMON,
         if page { HTML } else { JSON },
-        if page { PAGE } else { &s.json[..s.len] },
+        decimal(body.len(), &mut digits),
+        b"\r\n\r\n",
+        body,
     ] {
         if skip >= part.len() {
             skip -= part.len();
@@ -247,7 +264,7 @@ pub fn poll(
             if let Some(p) = &mut s.progress {
                 if p.slot == i && p.state == State::Reply && matches!(s.slots[i].stage, Stage::Done)
                 {
-                    p.state = State::Done;
+                    p.state = State::Queued;
                 }
             }
         }

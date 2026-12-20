@@ -16,8 +16,8 @@ pub fn upload(c: &mut Canvas, ip: u32, p: Option<crate::http::Progress>, offline
             Receiving if offline => b"Aborted",
             Receiving => b"RX idle ",
             Reply if offline => b"Reply lost",
-            Reply => b"Reply queue",
-            Done => b"Reply Done",
+            Reply => b"Reply queueing",
+            Queued => b"Reply queued",
             Excess => b"Excess data",
             Short => b"Early FIN",
             Timeout => b"RX timeout",
@@ -29,7 +29,7 @@ pub fn upload(c: &mut Canvas, ip: u32, p: Option<crate::http::Progress>, offline
         if p.state == Receiving && !offline {
             bottom.number(p.idle as i32).put(b"s");
         }
-        if matches!(p.state, Reply | Done | ReplyLost | ReplyTimeout) {
+        if matches!(p.state, Reply | Queued | ReplyLost | ReplyTimeout) {
             bottom.put(b" CRC ");
             for i in (0..8).rev() {
                 bottom.put(&[b"0123456789ABCDEF"[((p.crc >> (4 * i)) & 15) as usize]]);

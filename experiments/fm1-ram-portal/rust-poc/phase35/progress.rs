@@ -3,7 +3,8 @@
 pub enum State {
     Receiving,
     Reply,
-    Done,
+    /// All response bytes accepted by local TCP. Peer delivery is unknown.
+    Queued,
     Excess,
     Short,
     Timeout,
@@ -57,7 +58,7 @@ pub struct Display {
 }
 
 impl Display {
-    // Sample after TCP service. Short-lived Reply may collapse into Done.
+    // Sample after TCP service. Short-lived Reply may collapse into Queued.
     pub fn sample(&mut self, server: &Server, ms: u32) -> Option<Progress> {
         let mut p = server.progress?;
         if self.shown.is_some() && ms.wrapping_sub(self.drawn) < 500 {

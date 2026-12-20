@@ -7,6 +7,13 @@
 - The offline bridge checks the supervision deadline at shutdown and rejects repeated starts before any I/O.
 - The virtual central can receive one final termination reply after staging is invalidated. Physical packet transfer remains blocked.
 
+## Show when the FM1 has queued an upload receipt
+
+`v0.89.2` · 2026-12-20 · Fix
+
+- Phase 3.5 sends the exact HTTP response length so the browser can identify a complete receipt before connection close.
+- The display says “Reply queued” once local TCP accepts the response. Browser receipt still needs confirmation on the phone.
+
 ## Keep the FM1 address visible during uploads
 
 `v0.89.1` · 2026-12-20 · Fix
