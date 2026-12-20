@@ -1,5 +1,12 @@
 # Changelog
 
+## Tidepool panel lock skips the Blank Canvas
+
+`v0.72.1` · 2026-12-20 · Fix
+
+- The EDIT hold that locks the panel no longer works on the Blank Canvas: there EDIT held keeps showing the delete picker, however long it is held.
+- The lock still works on the preset banks' play screen. Host simulator only: not tried on a real FM1.
+
 ## Tidepool panel lock
 
 `v0.72.0` · 2026-12-20 · Feature

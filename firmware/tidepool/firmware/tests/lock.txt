@@ -89,7 +89,7 @@ leds
 tapkey w6
 wait 100
 expect wanted 3
-# not on other screens: the Bluetooth page, recording mode (EDIT held does nothing new there)
+# not on other screens: the Bluetooth page, recording mode (and below, the Blank Canvas) (EDIT held does nothing new there)
 bta add Speaker
 tap FX
 wait 1200
@@ -113,22 +113,11 @@ wait 100
 tap GLO
 wait 100
 expect recmode 0
-# the Blank Canvas's playback screen: EDIT held with a key deletes (no lock), held alone locks
+# the Blank Canvas: EDIT held alone only shows the delete picker, never locks; with a key it picks a loop
 press EDIT
-wait 200
-tapkey w0
-wait 1600
+wait 1700
+expect locked 0
 release EDIT
 wait 100
 expect locked 0
-press EDIT
-wait 1600
-release EDIT
-wait 100
-expect locked 1
-expect delsel -1
-press EDIT
-wait 1600
-release EDIT
-wait 300
-expect locked 0
+expect backlight 16

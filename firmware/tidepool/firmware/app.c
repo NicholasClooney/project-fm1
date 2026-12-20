@@ -1386,7 +1386,7 @@ static int night_input(uint32_t btn, uint32_t keys)
 
 /* EDIT held LOCK_MS with nothing else touched locks; EDIT held that long again unlocks. A short EDIT keeps its
  * uses (the canvas's delete, the Bluetooth page's saved list): they act at the press, the lock only at the
- * hold. Only on the normal play screen: not on the Bluetooth page, the HOME config, recording mode, Sleep's menu
+ * hold. Only on the normal play screen: not on the Bluetooth page, the HOME config, the Blank Canvas, Sleep's menu
  * or a dark screen, where EDIT is as it was. Another button or key during the hold: no lock. */
 static int lock_input(uint32_t btn, uint32_t keys)
 {
@@ -1413,7 +1413,7 @@ static int lock_input(uint32_t btn, uint32_t keys)
         return 0;
     }
     if (pressed) {
-        lock.down = btn == edit && !keys && !bt_page && !config_open && !(IS_CANVAS && ui.rec_mode) &&
+        lock.down = btn == edit && !keys && !bt_page && !config_open && !IS_CANVAS &&
                     !night.menu && !night.asleep && !night.swallow && night.level;
         lock.down_at = now;
     } else if (btn != edit || keys)
