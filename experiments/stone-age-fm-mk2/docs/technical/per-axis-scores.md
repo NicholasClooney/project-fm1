@@ -55,13 +55,13 @@ One balanced base and four variants, each differing on one axis by at least the 
 Readings (all from numbers, none from ears):
 
 - The in-search notes proxy does not track the transcription match: the worse-on-notes `space-step` has the best F1 (0.71), the best-on-notes base 0.57. Treat the proxy as weak; rate by ear before trusting either.
-- Timbre against the stem and against the averaged single notes disagree: the base is close to the stem (4.6 dB) but 16.8 dB from the good single-note targets; `space-step` is 8.2 dB from them. The targets come from other tracks (worker-2: held-out t0 notes correlate only 0.2 to 0.3 with them), so this may mean the stem is not that instrument, or the targets are not t0's. Not resolved.
+- Timbre against the stem and against the averaged single notes disagree: the base is close to the stem (4.6 dB) but 16.8 dB from the good single-note targets; `space-step` is 8.2 dB from them. The targets come from other tracks ([timbre-targets.md](timbre-targets.md): held-out t0 notes correlate only 0.2 to 0.3 with them), so this may mean the stem is not that instrument, or the targets are not t0's. Not resolved.
 - Held-out windows 1 to 3 (the rest of the 19.59 s, voice not refitted): timbre holds (4.6 to 6.4 dB against 4.6 to 6.6 on the fit window), notes worsen by about 0.15, level drifts 2 to 5 dB because the gain is set against window 0's anchor RMS.
 - `base`, `notes-step`, `timbre-step` and `space-step` were all selected within the other axes' tolerance; the `notes-step` also moves reverb (rt60 4 s, wet 1.2), so a rating difference there is not purely notes.
 
 ## Notes on the extra scope (M30 brief additions)
 
-- Timbre targets from worker-2 (`scratch/targets/v1`, grade good first, weak reported separately, t0 window excluded): used as a reporting column (`axes/targets.py`, provenance recorded in `report.json`), not yet inside the search loss.
+- Averaged timbre targets (`scratch/targets/v1`, grade good first, weak reported separately, t0 window excluded): used as a reporting column (`axes/targets.py`, provenance recorded in `report.json`), not yet inside the search loss.
 - Presets: only the repo's own voices and any `.vced` in `scratch/axes/seed_voices/` are seeded (mapped to the nearest point of the search space). The FM1 factory Piano 4/7, electric piano, vibraphone and harp data is not in the repo; drop them there and rerun with a new tag.
 - Dry-voice partial fit (partials 2, 3, 4, 6, 8 over time to carrier ratios and envelopes): not done. The search fits the whole voice at once.
 - Octave ambiguity: the notes proxy uses chroma (octave-invariant); the F1 reports an octave-tolerant column. V7 Hands and Low are triggers, so they are not in the pitch score; the stem transcription is the reference.

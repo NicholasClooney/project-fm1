@@ -1,5 +1,14 @@
 # Changelog
 
+## M30 review fixes for stone-age-fm-mk2
+
+`v0.66.1` · 2026-12-20 · Fix
+
+- `uv run python -m unittest` in the experiment passes again: the embed tests skip themselves outside the embed venv.
+- Every downloaded weight and code file is now sha256-pinned and checked; the MERT code files were unpinned before.
+- Scripts that read sibling worktrees (`targets.build`, `degrade.dataset`, `tools/build_pairwise_pool.py`) take flags or environment variables with the old paths as defaults; the layout is documented in `docs/technical/toolchain.md`.
+- Doc fixes: the embedding benchmark wording and variant count, a stale degradation-dataset sentence, and internal agent names removed from the per-axis notes and the changelog.
+
 ## Phone pairwise review
 
 `v0.66.0` · 2026-12-20 · Feature
@@ -14,7 +23,7 @@
 
 - New `axes/` package scores a layer against the Demucs 'other' stem on four separate axes (notes, timbre, space incl. stereo side energy and L/R correlation, level) and `python -m axes.search` optimises each axis separately plus a Pareto front, cached under `scratch/axes/`.
 - Layers render in stereo (pan, hall reverb with adjustable width). `axes.pick` chooses a balanced base and variants that differ on one axis by a clear step, adds the basic-pitch transcription match and held-out window scores.
-- Not done: fit from averaged single notes (worker-2), FM1 factory preset seeds, partial-track fit of the dry voice. See docs/technical/per-axis-scores.md.
+- Not done: fit from averaged single notes, FM1 factory preset seeds, partial-track fit of the dry voice. See docs/technical/per-axis-scores.md.
 
 ## Degradation dataset and per-axis distance heads
 

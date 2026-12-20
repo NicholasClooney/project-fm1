@@ -5,6 +5,7 @@ append one JSON line per clip to scratch/degrade/features.jsonl (resumes by id).
 """
 import argparse
 import json
+import os
 import wave
 from multiprocessing import Pool
 from pathlib import Path
@@ -21,11 +22,13 @@ SCRATCH_ROOT = MK2.parents[2]  # repo scratch/ when run in a worktree, repo root
 WINDOW_START = 647868 * 2  # the t0 window (22050 Hz sample 647868) at 44100 Hz
 WINDOW_N = 107979 * 2
 T0_TRACK = SCRATCH_ROOT / "stoneage" / "sabgm_t0.wav"  # whole track, 44100 Hz stereo
+# The inputs sit in sibling worktrees; override with the flags of `build` or these environment variables.
+SYNTHETIC = Path(os.environ.get("MK2_SYNTHETIC_ANCHOR", SCRATCH_ROOT / "m28-1-g" / "experiments" / "stone-age-fm-mk2" / "scratch" / "synthetic-anchor" / "synthetic-anchor.wav"))
+NOTES = Path(os.environ.get("MK2_T0_NOTES", SCRATCH_ROOT / "m28-1-c" / "experiments" / "stone-age-fm-mk2" / "scratch" / "cleaned" / "sabgm_t0" / "other-5de09ce40dd2.json"))
 SOURCES = {
     "original": T0_TRACK,  # read as a window, see _load
-    "synthetic": SCRATCH_ROOT / "m28-1-g" / "experiments" / "stone-age-fm-mk2" / "scratch" / "synthetic-anchor" / "synthetic-anchor.wav",
+    "synthetic": SYNTHETIC,
 }
-NOTES = SCRATCH_ROOT / "m28-1-c" / "experiments" / "stone-age-fm-mk2" / "scratch" / "cleaned" / "sabgm_t0" / "other-5de09ce40dd2.json"
 
 
 def read_wav(path):
@@ -148,8 +151,10 @@ def main(argv=None):
     b.add_argument("--workers", type=int, default=4)
     b.add_argument("--keep-audio", type=int, default=1, help="write wavs for seeds below this")
     b.add_argument("--out", default=str(OUT))
+    b.add_argument("--synthetic", default=str(SYNTHETIC), help="synthetic-anchor.wav (mono 22,050 Hz)")
+    b.add_argument("--notes", default=str(NOTES), help="cleaned `other` notes json of t0")
     a = p.parse_args(argv)
-    build(SOURCES, read_notes(NOTES), a.seeds, a.out, a.workers, a.keep_audio)
+    build({**SOURCES, "synthetic": Path(a.synthetic)}, read_notes(a.notes), a.seeds, a.out, a.workers, a.keep_audio)
 
 
 if __name__ == "__main__":

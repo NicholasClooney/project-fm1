@@ -20,5 +20,5 @@
 | Seed the search from FM1 factory presets (Piano 4/7, electric piano, vibraphone, harp) and c11 | partial | repo voices and `scratch/axes/seed_voices/*.vced` are seeded; the factory preset data is not in the repo |
 | Fit the dry voice first (partials 2, 3, 4, 6, 8 over time) and validate on held-out phrases of the 19.59 s window | partial | held-out windows 1 to 3 are scored for the chosen candidates; the partial-track fit is not done |
 | Notes axis: check Dry octave ambiguity (53/65, 55/67); V7 Hands and Low are triggers, not pitches | tried | octave-tolerant F1 reported; triggers are not scored |
-| Timbre targets from averaged single notes (worker-2) instead of the Demucs stem | open | waiting for worker-2's files |
+| Timbre targets from averaged single notes instead of the Demucs stem | done | [timbre-targets.md](../technical/timbre-targets.md): 34 pitches built, 8 graded good; not yet listened to, and the search loss does not use them yet |
 | Phone pairwise review: two 3 s clips vs the original, A / B / same, pairs chosen by a Bradley-Terry fit, anchors of known damage in the pool | tried | M30 part D: [pairwise-review.md](../technical/pairwise-review.md); needs the user's 50 pairs |

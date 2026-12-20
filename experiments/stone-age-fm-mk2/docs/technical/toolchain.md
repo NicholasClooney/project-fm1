@@ -77,3 +77,19 @@ The small config, tokenizer and preprocessor files are fetched at the same revis
 - MERT custom code was read in full: pure model definition on top of transformers' Hubert classes, no network, no exec, no subprocess; the only optional import is `nnAudio` (CQT, off in this config). It loads from the local folder with `trust_remote_code=True`, never from the hub id. Do not point `trust_remote_code` at the hub.
 - transformers 5 collects hidden states with decorators that MERT's own `forward` lacks, so `embed/extract.py` hooks the encoder layers instead of using `output_hidden_states`.
 - Python in this venv: run our own `embed` code without `-I` (isolated mode ignores the working directory); use `-I` for the download and convert scripts.
+
+## Where the scripts read their inputs
+
+Audio, stems and notes live in `scratch/` of the worktrees that produced them (gitignored). Scripts default to the current layout, with every worktree a sibling of the one you work in (`../../..` from `experiments/stone-age-fm-mk2/`), and each has a flag or an environment variable to point elsewhere:
+
+| Script | Input | Default | Override |
+|---|---|---|---|
+| `targets.build` | the 26 `sabgm_*.ogg` | `../../../m12/scratch/music` | `--music`, `$MK2_MUSIC_DIR` |
+| `targets.build` | Demucs and basic-pitch stems (`index.json`, `<hash>/midi/other.mid`) | `../../../m28-1-c/experiments/stone-age-fm-mk2/scratch/stems` | `--stems`, `$MK2_STEMS_DIR` |
+| `degrade.dataset build` | synthetic anchor wav | `m28-1-g/.../scratch/synthetic-anchor/synthetic-anchor.wav` under the repo `scratch/` | `--synthetic`, `$MK2_SYNTHETIC_ANCHOR` |
+| `degrade.dataset build` | cleaned t0 `other` notes | `m28-1-c/.../scratch/cleaned/sabgm_t0/other-5de09ce40dd2.json` | `--notes`, `$MK2_T0_NOTES` |
+| `tools/build_pairwise_pool.py` | rounds 3, 4, 5 results and audio | `m28-1-c`, `m28-1-e`, `m29-sweep` under `--scratch-root` | `--round-dir N=NAME` (repeatable) |
+| `tools/build_pairwise_pool.py` | part C candidates, part A degraded clips | `m30-c`, `m30-a` under `--scratch-root` | `--cands-dir`, `--degraded-dir`, `--scratch-root` |
+| `embed.*` | `scratch/embed/rounds.json` (list of round results and audio folders) | written by hand, see [embedding-benchmark.md](../research/embedding-benchmark.md) | `--rounds` |
+
+A fresh checkout has none of these folders: regenerate them from the tracks (stems: `tools/run_stems.py`) or point the flags at your copies.

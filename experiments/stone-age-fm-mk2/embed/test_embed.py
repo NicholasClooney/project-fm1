@@ -4,7 +4,11 @@ import unittest
 from pathlib import Path
 
 import numpy as np
-import soundfile as sf
+
+try:
+    import soundfile as sf
+except ImportError:  # only the embed venv has it: skip the module under the default `uv run python -m unittest`
+    raise unittest.SkipTest("needs the embed venv (soundfile); see docs/technical/toolchain.md")
 
 from embed import metrics
 from embed.benchmark import evaluate, leave_round_out

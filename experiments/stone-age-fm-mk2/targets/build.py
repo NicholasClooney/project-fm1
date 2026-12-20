@@ -9,6 +9,7 @@ template and averaged in the STFT domain with a coherence mask. The t0 validatio
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -22,8 +23,9 @@ sys.path.insert(0, "tools")
 import midi_io  # noqa: E402
 
 SR = align.SR
-MUSIC = Path("../../../m12/scratch/music")
-STEMS = Path("../../../m28-1-c/experiments/stone-age-fm-mk2/scratch/stems")
+# Inputs live in sibling worktrees of the M12 and M28-1 work; override with --music / --stems or these environment variables.
+MUSIC = Path(os.environ.get("MK2_MUSIC_DIR", "../../../m12/scratch/music"))  # sabgm_*.ogg
+STEMS = Path(os.environ.get("MK2_STEMS_DIR", "../../../m28-1-c/experiments/stone-age-fm-mk2/scratch/stems"))  # index.json + <hash>/midi/other.mid
 CACHE = Path("scratch/targets/cache")
 HELD_OUT = {"sabgm_t0": (647868, 647868 + 431912)}  # validation window (samples at 22050 Hz): never in a template
 PRE = int(0.06 * SR)  # extra audio before the guessed onset in every snippet
@@ -175,12 +177,16 @@ def parse_range(s):
 
 
 def main(argv=None):
+    global MUSIC, STEMS
     ap = argparse.ArgumentParser()
     ap.add_argument("--pitches", default="55-88")
     ap.add_argument("--out", default="scratch/targets/v1")
     ap.add_argument("--min-corr", type=float, default=0.3)
+    ap.add_argument("--music", help=f"folder with the 26 sabgm_*.ogg (default {MUSIC}, or $MK2_MUSIC_DIR)")
+    ap.add_argument("--stems", help=f"folder with the Demucs/basic-pitch index.json and stem hashes (default {STEMS}, or $MK2_STEMS_DIR)")
     ap.add_argument("--only-track", help="build from this track alone, each onset an equal source (for example sabgm_t0)")
     a = ap.parse_args(argv)
+    MUSIC, STEMS = Path(a.music or MUSIC), Path(a.stems or STEMS)
     tracks = [a.only_track] if a.only_track else sorted(json.loads((STEMS / "index.json").read_text()))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

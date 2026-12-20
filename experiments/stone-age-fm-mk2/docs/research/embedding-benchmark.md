@@ -1,6 +1,6 @@
 # Embedding benchmark
 
-Summary: do CLAP, MERT and simple spectral distances to the original predict the user's ratings better than the STFT baseline? On all 42 rated candidates of rounds 0 to 5, **pooled over rounds nothing is strong, and the STFT baseline is weak (rho -0.24)**; inside a round the baseline even flips sign in rounds 3 and 4 (the harsh bright voices are spectrally close but rated 1). **MERT mean-pooled at layer 8 is the best (pooled -0.44, per round -0.50 to -0.80, right sign in every round)** and also wins a leave-one-round-out layer pick (mean -0.66). CLAP is no better than chance. n is small and the layer was chosen among 26 variants, so treat MERT as a lead to confirm, not a finding. Code: `embed/` (`python -m embed.benchmark`); setup and weights: [toolchain.md](../technical/toolchain.md).
+Summary: do CLAP, MERT and simple spectral distances to the original predict the user's ratings better than the STFT baseline? On all 42 rated candidates of rounds 0 to 5, **pooled over rounds nothing is strong, and the STFT baseline is weak (rho -0.24)**; inside a round the baseline even flips sign in rounds 3 and 4 (the harsh bright voices are spectrally close but rated 1). **MERT mean-pooled at layer 8 is the best (pooled -0.44, per round -0.50 to -0.80, right sign in every round)** and also wins a leave-one-round-out layer pick (mean -0.66). CLAP is no better than chance. n is small and the layer was chosen among 28 MERT variants (13 layers x 2 poolings, plus 2 layer averages), so treat MERT as a lead to confirm, not a finding. Code: `embed/` (`python -m embed.benchmark`); setup and weights: [toolchain.md](../technical/toolchain.md).
 
 ## Setup
 
@@ -27,18 +27,18 @@ Summary: do CLAP, MERT and simple spectral distances to the original predict the
 | clap | -0.07 | -0.39 to +0.28 | -0.92 | -0.77 | +0.73 | +0.55 | -0.41 |
 | stft_logmag | -0.04 | -0.42 to +0.35 | -0.80 | -0.77 | +0.87 | +0.93 | -0.55 |
 
-All rows are in `scratch/embed/benchmark.json` (gitignored); the full list of 13 layers by two poolings prints from `python -m embed.benchmark`.
+All rows are in `scratch/embed/benchmark.json` (gitignored); the full list of 13 layers by two poolings plus the two layer averages prints from `python -m embed.benchmark`.
 
 Honest layer choice: for each held-out round the layer with the best pooled rho on the other rounds is used on it. mert_mean picks L8 every time: r0 -0.80, r3 -0.78, r4 -0.50, r5 -0.55, mean **-0.66**. mert_frame picks L0 (r3 -0.87, r4 -0.24, r5 -0.55 and r0 -0.75 with L8), mean -0.60.
 
 ## Reading
 
-- **Rounds 3 and 4 are where every spectral metric fails.** Their worst candidates (the searched bright voice, rated 1, "harsh") match the original's spectrum and notes well, so STFT, mel, MFCC, chroma and CLAP all call them close: rho +0.55 to +0.93. The user hears harshness, which a spectral distance rewards when it is the louder, brighter thing the original also has. Only MERT mean-pooled layers 7 to 10 keep the right sign there (r4 -0.50 at L8).
+- **Rounds 3 and 4 are where every spectral metric fails.** Their worst candidates (the searched bright voice, rated 1, "harsh") match the original's spectrum and notes well, so STFT, mel, MFCC, chroma and CLAP all call them close: rho +0.55 to +0.93. The user hears harshness, which a spectral distance rewards when it is the louder, brighter thing the original also has. Only MERT variants keep the right sign in both rounds (11 of the 28: mean-pooled L7 to L10 and frame-wise L0 to L2 and L6 to L9), and mostly weakly: r4 is -0.07 to -0.31 except the mean-pooled L8 at -0.50; r3 runs -0.47 to -0.87.
 - The rounds that look good for every metric (r0, r1) are the ones with large differences, like broken candidates against decent ones. Any metric can order those.
 - **Round 5 carries almost no information:** eight candidates tied at 3 and one at 1. Its -0.55 is only r5-09, the synthetic anchor, being farther away than the rest. See [round5-ratings.md](round5-ratings.md). Rating ties make a Spearman of this round mostly a one-point test.
 - **Pooled rho mixes rounds that have different originals and different rating habits** (the same r4-08 recipe rated 4 in round 4 and 3 in round 5), which is part of why pooled values are low.
 - **CLAP is the wrong tool here.** It is trained to match audio to text, so it is nearly blind to the differences between two FM renderings of the same tune (it mostly encodes "this is a synth lead").
-- **MERT lead, with caveats.** 26 MERT variants were tried and the best was reported, so the pooled -0.44 is optimistic; the leave-one-round-out pick (-0.66 mean over four rounds) is the fairer number, but each round has 8 to 12 items and r5 is one point. The interval for L8 excludes zero (-0.66 to -0.16), while the baseline's does not (-0.54 to +0.12).
+- **MERT lead, with caveats.** 28 MERT variants were tried and the best was reported, so the pooled -0.44 is optimistic; the leave-one-round-out pick (-0.66 mean over four rounds) is the fairer number, but each round has 8 to 12 items and r5 is one point. The interval for L8 excludes zero (-0.66 to -0.16), while the baseline's does not (-0.54 to +0.12).
 
 ## Use
 
