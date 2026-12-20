@@ -47,6 +47,8 @@ def target_shape(folder, pitch):
 def render_note(voice_params, pitch, emu_render=b.emu_render):
     """One dry note of the voice, as a signal that starts like the targets (onset at ONSET_S)."""
     n = [(round(ONSET_S * b.TICKS_PER_SEC), pitch, round(0.6 * b.TICKS_PER_SEC), 90)]
+    if isinstance(voice_params, (bytes, bytearray)):  # a raw 155-byte VCED voice (factory bank), note held as written
+        return emu_render(n, bytes(voice_params), 1.0, b.SECONDS)
     return emu_render(n, s.make_voice(voice_params), voice_params["air_dur"], b.SECONDS)
 
 

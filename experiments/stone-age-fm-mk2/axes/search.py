@@ -94,6 +94,12 @@ def vced_seeds(*dirs):
     return out
 
 
+def dryfit_seeds(path, n=SEEDS):
+    """The n best voices (by train distance) of an axes.dryfit cache, with the hall reverb and gain 0."""
+    rows = [r for r in load_cache(path).values() if r["train"] == r["train"]] if Path(path).exists() else []
+    return [pm.with_extras({**s.base_params(), **r["params"]}) for r in sorted(rows, key=lambda r: r["train"])[:n]]
+
+
 def usable(rows):
     return [r for r in rows if not any(np.isnan(v) for v in r["scores"].values())]
 
@@ -170,11 +176,14 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--max-minutes", type=float, default=MAX_MIN)
     ap.add_argument("--plateau-minutes", type=float, default=PLATEAU_MIN)
+    ap.add_argument("--dryfit", type=Path, nargs="*", default=[], help="dryfit caches whose best voices seed the search")
     ap.add_argument("--min-gain", type=float, default=MIN_GAIN)
     a = ap.parse_args()
     ex, many = pool_runner(a.workers)
     with ex:
         pts = seeds(b.MK2 / "scratch" / "search_other") + vced_seeds(b.VOICES, OUT / "seed_voices")
+        for f in a.dryfit:
+            pts += dryfit_seeds(f)
         run(many, OUT, a.tag, pts, a.workers, a.seed, a.min_gain,
             a.plateau_minutes, a.max_minutes)
 

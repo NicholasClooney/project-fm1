@@ -87,3 +87,29 @@ class ParamsAndStereoTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DryfitSeedsTest(unittest.TestCase):
+    def test_best_train_voices_become_seeds_with_space_defaults(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "dryfit.jsonl"
+            rows = [dict(key=str(i), params={"lvl0": 10 + i}, train=float(5 - i), valid=1.0) for i in range(4)]
+            rows.append(dict(key="nan", params={"lvl0": 99}, train=float("nan"), valid=1.0))
+            f.write_text("\n".join(json.dumps(r) for r in rows))
+            seeds = ax.dryfit_seeds(f, n=2)
+            self.assertEqual([x["lvl0"] for x in seeds], [13, 12])
+            self.assertEqual(seeds[0]["rt60"], 2.5)
+            self.assertEqual(ax.dryfit_seeds(Path(d) / "missing.jsonl"), [])
+
+
+class Stage2Test(unittest.TestCase):
+    def test_only_space_keys_move_and_the_voice_is_kept(self):
+        from . import stage2
+        voice = {k: v for k, v in pm.with_extras(s.base_params()).items() if k not in pm.EXTRA}
+        rng = np.random.default_rng(0)
+        rows = stage2.run(fake_eval, voice, 90, rng)
+        self.assertGreater(len(rows), 90)
+        for r in rows:
+            self.assertEqual({k: r["params"][k] for k in voice}, voice)
+        self.assertGreater(len({r["params"]["rt60"] for r in rows}), 50)

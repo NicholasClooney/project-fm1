@@ -1,5 +1,13 @@
 # Changelog
 
+## Dry voice fit and FM1 factory bank seeds
+
+`v0.67.0` · 2026-12-20 · Feature
+
+- `axes/dryfit.py` fits the voice to partial tracks (levels over time, detune) of the averaged single-note targets, validated on held-out pitches (13.8 to 7.2 dB on train, 6.9 held out); `axes/stage2.py` then searches only space.
+- `axes/factory_bank.py` decodes the FM1 V15 factory bank (128 DX7-format voices) from the vendor's open source, hash-checked, as seeds with a provenance README.
+- The voice that fits the averaged notes is far from the Demucs stem and the reverse; see docs/technical/per-axis-scores.md. Reruns of the axes search and refreshed candidates are in the same doc.
+
 ## M30 review fixes for stone-age-fm-mk2
 
 `v0.66.1` · 2026-12-20 · Fix
