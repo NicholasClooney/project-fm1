@@ -53,3 +53,20 @@ Stop the whole test, power off, write down the screen text and browser message, 
 | 5 | 1048576 | `04d0e435` | | | | | | | |
 
 Compare the gap between bar-full and final state across rows. A long gap only on 1 MiB, as in the M64 report, points at reply framing and not at the upload.
+
+## Recorded result (2026-12-20, user run)
+
+Image sha256 `0a27d44dafa0f6d1b8ffa2617874c8489f73bd92a014ae6926914027c0daffe2`, launched with `rust-poc/phase2/launch.py` over USB `run-ram`. RAM only, nothing flashed.
+
+| Client | Sizes | Result |
+| --- | --- | --- |
+| Mac browser | 4 KiB, 200 KiB, 256 KiB, 1 MiB − 1 B, 1 MiB | All five passed. |
+| iPhone | not completed | Could not reach the network at all later, while a roommate's phone could. Looks phone-side. Unresolved, and not shown to be the app. |
+
+No per-row timings (bar full, final state) were recorded, so the table above stays empty and the M64 1 MiB gap question is not answered. The phone drop after an upload is unresolved. [Candidate causes](../product/ideas.md) were read from code only and nothing was measured.
+
+Two bugs came up before the passing run, both fixed:
+
+- The root `launch.py` left the placeholder session key `00000000`, so the QR carried it and every `/probe` got 403. Fix: one launcher, `rust-poc/phase2/launch.py`, writes a random key and refuses an all-zero one. The device shows “No session key” instead of a QR if it is still zero.
+- The root launcher also failed with FileNotFoundError on macOS without `m-flasher` on PATH. The surviving launcher finds `/Applications/M-Flasher.app` first.
+- The launcher now prints the session key (`Session key: XXXXXXXX`) so the page can be opened by hand.
