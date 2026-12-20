@@ -13,8 +13,10 @@ def run(*args):
 
 
 def main():
-    for data, expected in [(bytes(range(256)) * 16, 0xa2912082), (bytes(4096), 0xc71c0011)]:
-        if zlib.crc32(data) != expected:
+    pattern = bytes(range(256)) * 4096
+    for count, expected in [(1, 0xd202ef8d), (4096, 0xa2912082), (204800, 0xfa8191cc),
+                            (1048575, 0x04a8505f), (1048576, 0x04d0e435)]:
+        if zlib.crc32(pattern[:count]) != expected:
             raise ValueError("CRC vector mismatch")
     Path("scratch").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir="scratch") as tmp:

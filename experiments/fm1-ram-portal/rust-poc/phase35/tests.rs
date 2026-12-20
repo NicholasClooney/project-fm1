@@ -11,16 +11,7 @@ const HEAD: &str = "POST /probe HTTP/1.1\r\nX-FM1: TEST_123\r\nContent-Length: 4
 #[test]
 fn framing() {
     let mut r = Receiver::new();
-    for name in [
-        "",
-        "4095",
-        "4097",
-        "-4096",
-        "+4096",
-        "4294971392",
-        "4 096",
-        "4096,4096",
-    ] {
+    for name in ["", "-4096", "+4096", "4294971392", "4 096", "4096,4096"] {
         assert!(r.start(HEAD.replace("4096", name).as_bytes(), KEY).is_err());
     }
     for extra in [
@@ -150,4 +141,40 @@ fn get_uses_same_framing() {
         ));
     }
     assert!(!receiver::valid_get(HEAD.as_bytes()));
+}
+
+#[test]
+fn lengths_and_zlib_vectors() {
+    let mut r = Receiver::new();
+    let mut out = [0; 64];
+    let head = |n: usize| HEAD.replace("4096", &n.to_string());
+    assert_eq!(r.start(head(0).as_bytes(), KEY), Err(400));
+    assert_eq!(r.start(head(1048577).as_bytes(), KEY), Err(413));
+    let data: Vec<u8> = (0..1048576).map(|i| i as u8).collect();
+    for (n, crc) in [
+        (1, "d202ef8d"),
+        (4096, "a2912082"),
+        (204800, "fa8191cc"),
+        (1048575, "04a8505f"),
+        (1048576, "04d0e435"),
+    ] {
+        let header = head(n);
+        for stop in [0, n / 2, n - 1] {
+            assert_eq!(r.start(header.as_bytes(), KEY), Ok(n));
+            for part in data[..stop].chunks(3072) {
+                r.feed(part).unwrap();
+            }
+            r.abort();
+            assert!(r.finish(&mut out).is_err());
+        }
+        assert_eq!(r.start(header.as_bytes(), KEY), Ok(n));
+        for part in data[..n].chunks(3071) {
+            r.feed(part).unwrap();
+        }
+        let bytes = r.finish(&mut out).unwrap();
+        assert_eq!(
+            &out[..bytes],
+            format!(r#"{{"bytes":{n},"crc32":"{crc}"}}"#).as_bytes()
+        );
+    }
 }

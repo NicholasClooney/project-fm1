@@ -1,6 +1,8 @@
-# Phase 3.5 · 4 KiB transport probe
+# Phase 3.5 · RAM-only transport probe
 
-[Step 1](../../docs/development/phase35-upload.md) checks a generated pattern over plaintext HTTP. No hardware acceptance, real package support, Flash access, install or payload execution. A CRC detects transport errors only. The QR fragment is a short-lived key visible to anyone observing the request on the LAN.
+[Steps 2 and 3](../../docs/development/phase35-upload.md) extend the verified 4 KiB baseline over plaintext HTTP. Choose a generated pattern (4 KiB, 200 KiB or 1 MiB) or select a local file of 1…1,048,576 bytes. Selection alone sends nothing. Use only non-sensitive test data on an isolated LAN and explicitly start the transfer. Check progress, rate and elapsed time. Only matching byte counts and CRC32 values confirm success. A lost reply is unconfirmed. Cancel and retry from zero, rescan for a new session after a 403.
+
+The device treats the stream as opaque bytes. No hardware acceptance, real package support, Flash access, install or payload execution. A CRC detects transport errors only. The QR fragment is a short-lived key visible to anyone observing the request on the LAN.
 
 ## Run offline from the experiment root
 
@@ -13,25 +15,25 @@ export PI32V2_RUST=/absolute/path/to/pi32v2-rust
 python3 -B rust-poc/phase35/build.py
 ```
 
-The host check compares two zlib vectors, runs unchanged Phase 02 Rust tests, receiver tests and transport tests, then passes a loopback executable to the headless browser test. Only the host uses a dummy key.
+The host check compares five zlib vectors, runs unchanged Phase 02 tests, receiver and transport tests including the real TCP FIN regression, then passes a loopback executable to the headless browser. Only the host uses a dummy key.
 
 ## What changed from Backup 02
 
-Backup's anonymous 1…204800-byte probe returned a checksum. This overlay retains TCP rings, Wi-Fi, QR, REC and `wire::update`. It drops raw Backup and UDP probe handling. A single shared parser adapts Phase 03 field and decimal checks for public `GET /` with no body and `POST /probe` with the current non-placeholder X-FM1 key and Content-Length 4096. Headers including the terminator fit in 2048 bytes. Duplicate fields, Transfer-Encoding and buffered excess fail.
+Backup's anonymous 1…204800-byte probe returned a checksum. This overlay retains TCP rings, Wi-Fi, QR, REC and `wire::update`. It drops raw Backup and UDP probe handling. A single shared parser adapts Phase 03 field and decimal checks for public `GET /` with no body and `POST /probe` with the current non-placeholder X-FM1 key and a decimal Content-Length from 1 to 1048576. Headers including the terminator fit in 2048 bytes. Duplicate fields, Transfer-Encoding and buffered excess fail.
 
 While a POST owns the receiver, another complete non-GET header within the limit gets 409 before route or key checks. Retry once the owner releases the slot. A 409 says nothing about the key. A 403 calls for a fresh QR scan.
 
 The staged TCP module includes `peer_fin.rs` so HTTP can detect a truncated header even while the receive ring holds unread bytes. The existing `eof` still requires an empty ring. A FIN alone cannot rule out a complete buffered request.
 
-Each slice updates the running CRC from all ones, then is discarded. Exactly 4096 consumed bytes permit one receipt. The browser pattern yields `{"bytes":4096,"crc32":"a2912082"}`. Other bodies of that length yield their own CRC. The browser must verify both fields.
+Each slice updates the running CRC from all ones, then is discarded. Consuming exactly the declared length permits one receipt. The 4 KiB browser pattern yields `{"bytes":4096,"crc32":"a2912082"}`. The 200 KiB and 1 MiB patterns yield `fa8191cc` and `04d0e435`. Other bodies yield their own CRC. The browser must verify both fields.
 
 ## Link checks
 
 [Phase 03 sizing helpers](../phase3/SIZING.md) stage committed Backup blobs under scratch, skip local configuration and measure two offline `make build/fm1/wifi.app` links with a private vendored Cargo home. Only the second tree gets the overlay. Both check APP1, allocated section bounds and the embedded page. The overlay also checks the session slot, request and receipt literals and live receiver functions and server after LTO. Missing tools or failed checks leave fit unproven. Never launch either output.
 
-Slot [0x01C30000, 0x01C7F000) includes initialized data, BSS and stacks (16384 + 1024). Stack peak is unknown. DMA uses [0x01C16800, 0x01C20000) separately. Linked totals already include 2 × (8192 RX + 4096 TX), one 3072-byte scratch and one server containing one 8-byte receiver on PI32v2.
+Slot [0x01C30000, 0x01C7F000) includes initialized data, BSS and stacks (16384 + 1024). Stack peak is unknown. DMA uses [0x01C16800, 0x01C20000) separately. Linked totals already include 2 × (8192 RX + 4096 TX), one 3072-byte scratch and one server containing one 12-byte receiver (expected length, count, CRC) on PI32v2.
 
-## Measured at 2a488b5
+## Verified 4 KiB baseline at 2a488b5 (preserved at 1886a96)
 
 With Python 3.13 and Playwright 1.66.1 (set `CHROME` to override the macOS Google Chrome path), the 1 Phase 02, 4 receiver and 5 transport tests passed, including the legacy probe comparison. Loopback and the 390 px headless browser passed.
 

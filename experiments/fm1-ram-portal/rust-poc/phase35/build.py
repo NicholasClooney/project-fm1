@@ -51,7 +51,7 @@ def verify(root, llvm):
     build = root / "build/fm1"
     app = (build / "wifi.app").read_bytes()
     for marker in (b'FM1-LINK-SESSION00000000', b'POST /probe HTTP/1.1\r',
-                   b'{"bytes":4096,"crc32":"'):
+                   b'{"bytes":', b',"crc32":"'):
         if marker not in app:
             raise ValueError(f"missing linked data {marker}")
     symbols = subprocess.check_output([llvm / "bin/llvm-readelf", "-sW", build / "wifi.elf"],

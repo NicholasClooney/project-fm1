@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 // One authenticated body at a time. No body storage.
 pub const LIMIT: usize = 2048;
-pub const SIZE: usize = 4096;
+pub const MAX_SIZE: usize = 1_048_576;
 
 pub struct Receiver {
+    expected: usize, // zero while idle
     count: usize,
     crc: u32,
 }
@@ -70,7 +71,8 @@ pub fn valid_get(head: &[u8]) -> bool {
 impl Receiver {
     pub const fn new() -> Self {
         Self {
-            count: usize::MAX,
+            expected: 0,
+            count: 0,
             crc: 0,
         }
     }
@@ -81,26 +83,26 @@ impl Receiver {
 
     // Keep dispatch and receipt identifiable in the linked ELF.
     #[inline(never)]
-    pub fn start(&mut self, headers: &[u8], key: &[u8; 8]) -> Result<(), u16> {
-        if self.count != usize::MAX {
+    pub fn start(&mut self, headers: &[u8], key: &[u8; 8]) -> Result<usize, u16> {
+        if self.expected != 0 {
             return Err(409);
         }
         let (auth, length) = parse(headers, b"POST /probe HTTP/1.1\r")?;
         if key == b"00000000" || auth != Some(key.as_slice()) {
             return Err(403);
         }
-        match length.map(|n| n as usize) {
-            Some(SIZE) => (),
-            Some(n) if n > SIZE => return Err(413),
-            _ => return Err(400),
-        }
+        self.expected = match length.map(|n| n as usize) {
+            Some(n @ 1..=MAX_SIZE) => n,
+            Some(0) | None => return Err(400),
+            _ => return Err(413),
+        };
         self.count = 0;
         self.crc = !0;
-        Ok(())
+        Ok(self.expected)
     }
 
     pub fn feed(&mut self, bytes: &[u8]) -> Result<(), u16> {
-        if self.count > SIZE || bytes.len() > SIZE - self.count {
+        if self.expected == 0 || bytes.len() > self.expected - self.count {
             self.abort();
             return Err(400);
         }
@@ -112,18 +114,32 @@ impl Receiver {
     #[inline(never)]
     pub fn finish(&mut self, out: &mut [u8]) -> Result<usize, u16> {
         let receipt = core::mem::replace(self, Self::new());
-        if receipt.count != SIZE {
+        if receipt.expected == 0 || receipt.count != receipt.expected {
             return Err(400);
         }
-        let mut body = *br#"{"bytes":4096,"crc32":"00000000"}"#;
+        let prefix = br#"{"bytes":"#;
+        let mut suffix = *br#","crc32":"00000000"}"#;
         let mut crc = !receipt.crc;
-        for digit in body.iter_mut().rev().skip(2).take(8) {
+        for digit in suffix.iter_mut().rev().skip(2).take(8) {
             *digit = b"0123456789abcdef"[(crc & 15) as usize];
             crc >>= 4;
         }
-        out.get_mut(..body.len())
-            .ok_or(400u16)?
-            .copy_from_slice(&body);
-        Ok(body.len())
+
+        let mut count = receipt.count;
+        let mut digits = [0; 7]; // MAX_SIZE has seven decimal digits.
+        let mut first = digits.len();
+        while count > 0 {
+            first -= 1;
+            digits[first] = b'0' + (count % 10) as u8;
+            count /= 10;
+        }
+        let mut end = 0;
+        for part in [prefix.as_slice(), &digits[first..], &suffix] {
+            out.get_mut(end..end + part.len())
+                .ok_or(400u16)?
+                .copy_from_slice(part);
+            end += part.len();
+        }
+        Ok(end)
     }
 }

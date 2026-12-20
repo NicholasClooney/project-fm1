@@ -1,5 +1,12 @@
 # Changelog
 
+## Verify variable-length uploads up to 1 MiB
+
+`v0.85.0` · 2026-12-20 · Feature
+
+- The RAM probe returns the actual byte count and CRC32 for authenticated streams of 1 to 1,048,576 bytes.
+- It discards the body as it arrives. Hardware validation is still pending.
+
 ## Report incomplete probe requests promptly
 
 `v0.84.2` · 2026-12-20 · Fix
