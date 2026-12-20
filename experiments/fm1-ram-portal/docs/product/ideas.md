@@ -23,3 +23,4 @@
 | Reuse wireless services in FM-1 mask ROM | investigated | [WL82 evidence](../research/rom-wireless.md) gives no verified savings. The mask revision and radio ABI remain unknown |
 | Fit B with stronger compression and compiler or linker tuning | measured | [Upkr -9 and safe folding](../research/boot-compression.md) save 1,547 B. Flash still exceeds the limit by 7,848 B and private RAM by 15,616 B |
 | Minimize BLE RF replay without dropping writes or live calibration | measured | [RF sizing](../research/rf-minimization.md) saves 942 B packed with official Upkr. Bare GATT remains 3,591 B over flash |
+| Keep custom GATT and swap RF startup or reuse factory trims | investigated | [WL82 alternatives](../research/alternate-rf.md) fail direct SDK links. Even skipping live calibration leaves 1,531 B over flash and 440 B over RAM |

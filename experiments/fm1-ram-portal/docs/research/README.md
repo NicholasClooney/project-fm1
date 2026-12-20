@@ -9,3 +9,4 @@
 - [rom-wireless.md](rom-wireless.md) checks WL82 mask ROM evidence for reusable BLE and Wi-Fi services.
 - [boot-compression.md](boot-compression.md) compares linked receiver sizes, host codecs and unpack memory limits.
 - [rf-minimization.md](rf-minimization.md) profiles BLE RF startup and tests lossless replay compression against the boot limits.
+- [alternate-rf.md](alternate-rf.md) tests WL82 SDK link dependencies and the stored-trim budget with custom GATT.
