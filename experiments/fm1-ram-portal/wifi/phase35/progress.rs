@@ -123,6 +123,24 @@ pub struct Counters {
     pub evicted: u32,
 }
 
+impl Counters {
+    /// The counters accrued since `base`, so each transfer reads from zero (wrapping, as the device counters do).
+    pub fn since(self, base: Counters) -> Counters {
+        Counters {
+            seg_in: self.seg_in.wrapping_sub(base.seg_in),
+            seg_out: self.seg_out.wrapping_sub(base.seg_out),
+            retransmits: self.retransmits.wrapping_sub(base.retransmits),
+            timeouts: self.timeouts.wrapping_sub(base.timeouts),
+            fast: self.fast.wrapping_sub(base.fast),
+            dropped_order: self.dropped_order.wrapping_sub(base.dropped_order),
+            held: self.held.wrapping_sub(base.held),
+            bad_sum: self.bad_sum.wrapping_sub(base.bad_sum),
+            resets_out: self.resets_out.wrapping_sub(base.resets_out),
+            evicted: self.evicted.wrapping_sub(base.evicted),
+        }
+    }
+}
+
 /// What the reply direction of the upload connection looked like at the last sample.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub struct TxDetail {

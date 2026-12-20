@@ -61,6 +61,14 @@ fn upload(n: usize, crc: u32, capacity: Option<usize>) -> (Tcp, Wire, u32) {
         .unwrap();
     assert!(headers.starts_with("HTTP/1.1 200 "));
     assert_eq!(body, format!(r#"{{"bytes":{n},"crc32":"{crc:08x}"}}"#));
+    // The same receipt rides in the headers, once each, so a client that stalls on the body can still confirm.
+    let header = |name: &str| -> Vec<&str> {
+        headers.lines().filter_map(|l| l.strip_prefix(name)).collect()
+    };
+    assert_eq!(header("X-FM1-Bytes: "), [n.to_string()]);
+    assert_eq!(header("X-FM1-CRC32: "), [format!("{crc:08x}")]);
+    assert_eq!(header("Content-Length: "), [body.len().to_string()]);
+    assert_eq!(headers.lines().count(), 7);
     (t, w, seq)
 }
 

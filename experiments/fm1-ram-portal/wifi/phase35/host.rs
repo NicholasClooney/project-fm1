@@ -647,6 +647,19 @@ mod counters {
     }
 
     #[test]
+    fn counters_read_from_the_start_of_each_transfer() {
+        let base = Counters { seg_in: 10, seg_out: 8, retransmits: 1, ..Counters::default() };
+        let now = Counters { seg_in: 25, seg_out: 20, retransmits: 4, timeouts: 2, ..Counters::default() };
+        let d = now.since(base);
+        assert_eq!((d.seg_in, d.seg_out, d.retransmits, d.timeouts), (15, 12, 3, 2));
+        assert_eq!(now.since(now), Counters::default());
+        // A counter that wrapped between the baseline and now still gives the small difference.
+        let wrapped = Counters { seg_in: 3, ..Counters::default() };
+        let before = Counters { seg_in: u32::MAX - 1, ..Counters::default() };
+        assert_eq!(wrapped.since(before).seg_in, 5);
+    }
+
+    #[test]
     fn verdict_is_ok_only_when_everything_finished() {
         let done = Some(TxDetail { acked: 300, unacked: 0, fin_sent: true, fin_acked: true });
         assert_eq!(judge(4096, State::Queued, done, End::Rec), "result OK");

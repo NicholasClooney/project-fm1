@@ -27,6 +27,7 @@ def check_http(url, data, receipt):
         lengths = [line for line in headers.split(b"\r\n")
                    if line.lower().startswith(b"content-length:")]
         assert lengths == [b"Content-Length: %d" % len(body)]
+        request.headers = headers
         return int(headers.split()[1]), body
 
     post = "POST /probe HTTP/1.1"
@@ -40,6 +41,9 @@ def check_http(url, data, receipt):
         body = pattern[:n]
         expected = b'{"bytes":%d,"crc32":"%08x"}' % (n, zlib.crc32(body))
         assert request(good.replace("4096", str(n)), body) == (200, expected)
+        lines = request.headers.decode().split("\r\n")
+        assert lines.count(f"X-FM1-Bytes: {n}") == 1
+        assert lines.count(f"X-FM1-CRC32: {zlib.crc32(body):08x}") == 1
     for path in ("backup", "info", "check", "sector/0/0", "apply", "probe?x"):
         for verb in ("GET", "POST"):
             assert request(good.replace("POST /probe", f"{verb} /{path}"))[0] == 404
@@ -162,12 +166,101 @@ def check_framing(browser):
             server.shutdown()
 
 
+def check_header_receipt(browser):
+    """The receipt in the response headers confirms the page even if the body never arrives."""
+    n = 262144
+    body = bytes(range(256)) * 1024
+    crc = zlib.crc32(body)
+    receipt = b'{"bytes":%d,"crc32":"%08x"}' % (n, crc)
+    plans = Queue()
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Connection", "close")
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(Path(__file__).with_name("index.html").read_bytes())
+
+        def do_POST(self):
+            headers, payload, release = plans.get(timeout=15)
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.close_connection = True
+            self.wfile.write(b"HTTP/1.1 200 OK\r\nConnection: close\r\nCache-Control: no-store\r\n"
+                             b"Content-Type: application/json\r\n" + headers
+                             + b"Content-Length: %d\r\n\r\n" % len(receipt) + payload)
+            self.wfile.flush()
+            release.wait(60)
+
+    good = b"X-FM1-Bytes: %d\r\nX-FM1-CRC32: %08x\r\n" % (n, crc)
+    wrong_crc = b"X-FM1-Bytes: %d\r\nX-FM1-CRC32: %08x\r\n" % (n, crc ^ 1)
+    wrong_bytes = b"X-FM1-Bytes: %d\r\nX-FM1-CRC32: %08x\r\n" % (n - 1, crc)
+    wrong_body = b'{"bytes":%d,"crc32":"%08x"}' % (n, crc ^ 1)
+    success = f"设备回执校验成功 · {n} 字节 · CRC32 {crc:08x}"
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        page = browser.new_page()
+        try:
+            page.goto(f"http://127.0.0.1:{server.server_port}/#TEST_123")
+            page.locator("select").select_option(str(n))
+            status = page.get_by_role("status")
+            button = page.locator("#send")
+
+            def run(headers, payload):
+                release = Event()
+                plans.put((headers, payload, release))
+                button.click()
+                return release
+
+            # Headers and one body byte (Chrome holds headers until a body byte), the rest never arrives.
+            release = run(good, receipt[:1])
+            try:
+                expect(status).to_have_text(success)
+                expect(button).to_have_text("再次发送")
+                expect(button).to_be_enabled()
+            finally:
+                release.set()
+            # Headers and the whole body: the same text, nothing changes later.
+            release = run(good, receipt)
+            try:
+                expect(status).to_have_text(success)
+                page.wait_for_timeout(300)
+                expect(status).to_have_text(success)
+            finally:
+                release.set()
+            # Headers confirm, then a body that disagrees is shown as a mismatch.
+            release = run(good, wrong_body)
+            try:
+                expect(status).to_contain_text("回执正文与之不一致")
+                expect(button).to_have_text("从头重试")
+            finally:
+                release.set()
+            # Headers that disagree with the data never confirm.
+            for headers in (wrong_crc, wrong_bytes):
+                release = run(headers, receipt)
+                try:
+                    expect(status).to_have_text("校验失败，回执不匹配")
+                    expect(button).to_have_text("从头重试")
+                finally:
+                    release.set()
+            print("header receipt: confirmed without body, mismatches shown", flush=True)
+        finally:
+            page.close()
+            server.shutdown()
+
+
 def check_page(url, data, receipt):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get(
             "CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
             headless=True, args=["--disable-background-networking"])
         check_framing(browser)
+        check_header_receipt(browser)
         page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True)
         page.goto(url)
         assert page.evaluate("document.documentElement.scrollWidth <= 390")
@@ -270,6 +363,8 @@ def check_page(url, data, receipt):
                 const proto=XMLHttpRequest.prototype, send=proto.send
                 proto.send=function(body){
                     proto.send=send
+                    // Hide the receipt headers: this holds the body-only confirmation path.
+                    this.getResponseHeader=()=>null
                     const done=this.onload, progress=this.upload.onprogress
                     this.onload=()=>{window.late=()=>{done();progress({loaded:1})}}
                     send.call(this,body)

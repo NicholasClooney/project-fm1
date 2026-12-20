@@ -73,6 +73,8 @@ Two bugs came up before the passing run, both fixed:
 
 ## Read the final screen (counter build)
 
+Counters count from the moment the upload's request headers were accepted (a new transfer starts them again), so they describe one transfer, not the whole session. The bar's first word is `WiFi lost` only when the access point dropped the device, and `Radio off` after a normal REC.
+
 The session ends on REC or when the access point drops the device. The screen then keeps the bar (bytes received and state, for example `Aborted`, `RX timeout`, `Reply queued`) and shows the TCP counters over the old QR area. After REC the radio is already off, and the screen waits for a **second REC press** before the app returns. The same counters go to one `log!` line in RAM (read with `tools/run.py --reader` after a clean exit).
 
 | Row | Meaning |
@@ -93,3 +95,16 @@ The session ends on REC or when the access point drops the device. The screen th
 | `end` | `REC` when the user ended it, `WiFi lost` when the access point sent the device away. |
 
 Read it together with the browser's message and the byte count in the bar.
+
+## iPhone retest (receipt in the response headers)
+
+The reply now repeats the receipt in two response headers, `X-FM1-Bytes` and `X-FM1-CRC32`. The page confirms the transfer from the headers as soon as they arrive, so a phone that never finishes the body (seen at 256 KiB: bar full, stuck on "已收到响应头，等待完整回执正文…" while the device said `result OK`) still shows success. A body that later disagrees shows "响应头已确认，但回执正文与之不一致，请勿采信". Headers that disagree with the data show "校验失败，回执不匹配".
+
+Run each size in its own launch, so one failure cannot taint the next. Power-cycle into DOWNLOAD MODE and `launch.py wifi.txt --run` each time, then scan the new QR. Order: 200 KiB (a size that already worked), then 256 KiB (the failing one), then 1 MiB.
+
+For each launch, send once, wait until the phone text stops changing or 2 minutes pass, then press REC and read the final screen (a second REC leaves). Photograph:
+
+1. The phone page: the whole status text, the bar and the elapsed seconds line.
+2. The FM-1 final screen: the `result` row, every counter row and the bar (bytes, state, CRC).
+
+Record per launch: size, the phone's exact status text, whether it appeared by itself or only after the body, the `result` row, `stall`, `rtx`/`tmo`/`fast`/`ooo`, and the device CRC against the expected one in the table above. If 256 KiB still shows the old waiting text, note whether the device says `result OK` (then the phone's body handling is the problem) or `result FAIL` (read the cause). Stop after the first anomaly.

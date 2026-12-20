@@ -23,6 +23,9 @@ struct Slot {
     stage: Stage,
     json: [u8; 64],
     len: usize,
+    /// The receipt again, for the response headers: bytes consumed and their CRC32.
+    bytes: u32,
+    crc: u32,
 }
 const EMPTY: Slot = Slot {
     id: 0,
@@ -30,6 +33,8 @@ const EMPTY: Slot = Slot {
     stage: Stage::Headers(0),
     json: [0; 64],
     len: 0,
+    bytes: 0,
+    crc: 0,
 };
 pub struct Server {
     slots: [Slot; tcp::CONNS],
@@ -112,6 +117,8 @@ impl Server {
             let slot = &mut self.slots[i];
             p.crc = self.rx.checksum();
             slot.len = self.rx.finish(&mut slot.json)?;
+            slot.bytes = p.received as u32;
+            slot.crc = p.crc;
             p.state = State::Reply;
             Ok(Stage::Reply(200, 0))
         } else if last_slice {
@@ -157,12 +164,27 @@ fn send(
     let body = if page { PAGE } else { &s.json[..s.len] };
     // Recreate identical header bytes on every short-write retry.
     let mut digits = [0; 10];
+    // A receipt also goes in the headers, so the page can confirm it from the
+    // headers alone, whatever its browser does with the body.
+    let receipt = code == 200 && !page;
+    let mut count = [0; 10];
+    let mut hex = *b"00000000";
+    let mut crc = s.crc;
+    for digit in hex.iter_mut().rev() {
+        *digit = b"0123456789abcdef"[(crc & 15) as usize];
+        crc >>= 4;
+    }
+    let none: &[u8] = b"";
     let mut skip = cursor;
     for part in [
         status,
         COMMON,
         if page { HTML } else { JSON },
         decimal(body.len(), &mut digits),
+        if receipt { b"\r\nX-FM1-Bytes: " } else { none },
+        if receipt { decimal(s.bytes as usize, &mut count) } else { none },
+        if receipt { b"\r\nX-FM1-CRC32: " } else { none },
+        if receipt { &hex } else { none },
         b"\r\n\r\n",
         body,
     ] {

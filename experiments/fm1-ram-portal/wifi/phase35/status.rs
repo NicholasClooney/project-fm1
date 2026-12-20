@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Only dirty the 40 rows below the QR quiet zone.
-pub fn upload(c: &mut Canvas, ip: u32, p: Option<crate::http::Progress>, offline: bool) {
+pub fn upload(c: &mut Canvas, ip: u32, p: Option<crate::http::Progress>, offline: bool, lost: bool) {
     use crate::http::State::*;
     let mut top = Line::<40>::new();
     let mut bottom = Line::<40>::new();
-    if offline {
+    // `offline`: the radio is off. `lost`: the access point sent the device away, not the user.
+    if lost {
         bottom.put(b"WiFi lost ");
+    } else if offline {
+        bottom.put(b"Radio off ");
     }
     if let Some(p) = p {
         top.number(p.received as i32)

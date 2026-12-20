@@ -44,7 +44,7 @@ output{display:block;margin-top:12px}
 const $=s=>document.querySelector(s)
 const mode=$('select'), file=$('input'), choose=$('#choose'), send=$('#send'), cancel=$('#cancel')
 const bar=$('progress'), stats=$('#stats'), message=$('output')
-let active=null, selection
+let active=null, done=null, selection
 function crc32(data){
   let c=-1
   for(const b of data){
@@ -72,6 +72,7 @@ function unlock(){
 }
 function reset(newSession=false){
   const old=active
+  done=null
   unlock()
   old?.xhr.abort()
   if(newSession)mode.selectedIndex=0
@@ -147,9 +148,19 @@ send.onclick=async()=>{
     xhr.responseType='json'
     xhr.timeout=120000
     xhr.upload.onprogress=e=>progress(job,e.loaded)
+    const confirmed='设备回执校验成功 · '+data.length+' 字节 · CRC32 '+sum
     xhr.onreadystatechange=()=>{
       if(xhr.readyState===XMLHttpRequest.HEADERS_RECEIVED && current(job)){
         job.headers=true
+        // The device repeats its receipt in the headers, so a browser that never finishes the body still confirms.
+        const n=xhr.getResponseHeader('X-FM1-Bytes'), c=xhr.getResponseHeader('X-FM1-CRC32')
+        if(xhr.status===200 && n!==null && c!==null && xhr.responseURL===location.origin+'/probe'){
+          if(n!==String(data.length) || c!==sum)return finish(job,'校验失败，回执不匹配')
+          progress(job,data.length)
+          finish(job,confirmed,true)
+          done=job
+          return
+        }
         progress(job,bar.value)
       }
     }
@@ -158,6 +169,15 @@ send.onclick=async()=>{
     xhr.ontimeout=()=>finish(job,job.headers?'等待完整回执正文超时，传输未确认':
       bar.value===job.size?'等待设备回执响应头超时，传输未确认':'浏览器发送超时，传输未确认')
     xhr.onload=()=>{
+      if(done===job){
+        // Already confirmed from the headers: only a body that disagrees changes that.
+        const r=xhr.response
+        if(matches(job) && (!r || r.bytes!==data.length || r.crc32!==sum)){
+          message.textContent='响应头已确认，但回执正文与之不一致，请勿采信'
+          send.textContent='从头重试'
+        }
+        return
+      }
       if(!current(job))return
       if(xhr.status===403)return finish(job,'请重新扫描设备二维码')
       if(xhr.status!==200)return finish(job,'发送失败，HTTP '+xhr.status)
@@ -165,7 +185,7 @@ send.onclick=async()=>{
       if(!r || !job.headers || xhr.responseURL!==location.origin+'/probe')return finish(job,'回执异常，无法确认传输')
       if(r.bytes!==data.length || r.crc32!==sum)return finish(job,'校验失败，回执不匹配')
       progress(job,data.length)
-      finish(job,'设备回执校验成功 · '+r.bytes+' 字节 · CRC32 '+sum,true)
+      finish(job,confirmed,true)
     }
     if(current(job))xhr.send(data)
   }catch{failed()}
