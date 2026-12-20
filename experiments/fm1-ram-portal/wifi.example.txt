@@ -1,0 +1,2 @@
+ssid=Lab network
+password=Example only 123

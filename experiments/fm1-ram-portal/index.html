@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>FM-1 Recovery</title>
+<style>body{background:#121616;color:#edf4ee;font:17px system-ui;margin:12vh auto;padding:24px;max-width:380px}small,output{color:#9fe9bd}button,input{display:block;margin:20px 0;max-width:100%}button{background:#b5f2cd;color:#13271b;padding:16px;border:0;border-radius:12px;font:bold 17px system-ui;width:100%}</style>
+<small>FM-1　/　RECOVERY LAB</small><h1>无线传输测试</h1><p>选择 1 至 204800 字节的测试文件，或直接发送 200 KiB 测试数据。只校验，不写入闪存。请勿发送敏感文件。</p>
+<input type=file id=f><button id=b>开始测试</button><output id=o>等待发送</output>
+<script>
+b.onclick=async()=>{b.disabled=true;try{
+let file=f.files[0];if(file&&(!file.size||file.size>204800))throw Error('文件大小超出范围')
+let a=file?new Uint8Array(await file.arrayBuffer()):Uint8Array.from({length:204800},(_,i)=>i*17+(i>>7))
+let c=-1;for(let x of a){c^=x;for(let i=0;i<8;i++)c=c>>>1^((c&1)?0xedb88320:0)}
+o.value='传输中…'
+let r=await fetch('/probe',{method:'POST',body:a,signal:AbortSignal.timeout(60000)})
+let t=await r.text();if(!r.ok||t!==((~c)>>>0).toString(16).padStart(8,'0'))throw Error('校验失败')
+o.value=a.length+' B · CRC32 '+t+' · 校验通过'
+}catch(e){o.value=e.message}finally{b.disabled=false}}
+</script>

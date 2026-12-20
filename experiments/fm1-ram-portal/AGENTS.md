@@ -1,0 +1,10 @@
+# fm1-ram-portal agent notes
+
+Repo-wide rules are in the root [AGENTS.md](../../AGENTS.md). Run everything from this folder with relative paths. Not a uv workspace member (Rust, C and plain Python scripts, no `pyproject.toml`).
+
+- RAM only. Nothing here flashes the FM1; do not add flashing. The FM1 stays off and untouched unless the user says otherwise.
+- `wifi.txt` holds a real Wi-Fi password: never read, copy or commit it. Use `wifi.example.txt`.
+- The repo is public: no `recovery.app`, no binaries or build output. Rebuild from step 5 of [README.md](README.md).
+- `LICENSE`, `LICENSES/` and `NOTICE.TXT` (MPL-2.0, Apache-2.0, OFL from upstream m-apps) stay beside the files they cover, also under `upstream-probe/`.
+- Flash and recovery-region analysis: [docs/research/layout-review.md](docs/research/layout-review.md).
+- Record every idea the user raises in [docs/product/ideas.md](docs/product/ideas.md).
