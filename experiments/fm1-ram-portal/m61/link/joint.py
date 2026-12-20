@@ -37,6 +37,36 @@ BASE = 0x1c02000
 LIMIT = 16112
 
 
+def audit_calls(asm, full, lto):
+    edges = {}
+    for line in asm.decode().splitlines():
+        label = re.match(r'^[0-9a-f]+ <([^>]+)>:$', line)
+        if label:
+            current = edges.setdefault(label[1], set())
+        target = re.search(r'\b(?:call|goto) -?\d+ <([^>+]+)>', line)
+        if target:
+            current.add(target[1])
+    assert 'boot' in edges['normal']
+    if not lto:
+        assert {'local', 'fallback', 'play_entry'} <= edges['boot']
+        assert 'run' in edges['play_entry']
+        if full:
+            assert {'m61_rf', 'm61_shutdown'} <= edges['play_entry']
+            assert 'run' in edges['m61_shutdown']
+        else:
+            assert 'rf_entry' in edges['play_entry']
+    pending = ['normal']
+    seen = set()
+    while pending:
+        caller = pending.pop()
+        seen.add(caller)
+        pending.extend(edges.get(caller, set()) - seen)
+    required = {'step', 'sha256_transform'}
+    if full:
+        required.update(('run', 'm61_rf'))
+    assert required <= seen, required - seen
+
+
 def link(name, sources, roots=(), flags=(), lto=False):
     d = out/name
     d.mkdir()
@@ -135,11 +165,7 @@ def link(name, sources, roots=(), flags=(), lto=False):
         if not name.endswith('-roots'):
             for sym in ['mock', *args.root]:
                 assert re.search(rf' {re.escape(sym)}$', layout, re.M), sym
-            if not lto:
-                if full:
-                    assert re.search(r'call .*<m61_shutdown>', asm.decode())
-                for sym in ('local', 'fallback', 'play_entry', 'run', rf):
-                    assert re.search(rf'call .*<{sym}>', asm.decode()), sym
+            audit_calls(asm, full, lto)
     return bytes(image), bss
 
 
@@ -190,5 +216,10 @@ for bus in (False, True):
     compare(label, common+[src/'play.c']+protocol+[radio], [], flags)
 
 if args.rf_object:
+    subprocess.check_call(['clang', '-O2', '-Wall', '-Wextra', '-Werror',
+                           '-fsanitize=undefined,bounds', '-fno-sanitize-recover=all',
+                           '-I', args.staging.parents[1], src/'check.c', protocol[1],
+                           protocol[0], '-o', out/'check'])
+    subprocess.check_call([out/'check'])
     compare('full', common+[src/'full.c']+protocol+[Path('m61/io/io.c')],
             ['m61_spi', 'm61_poll', 'm61_dma'], [])

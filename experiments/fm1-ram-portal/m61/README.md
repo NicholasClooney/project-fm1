@@ -1,6 +1,6 @@
 # M61 joint BLE sizing
 
-The smallest full model exceeds the 16,112 B slot by **1,680 B** before a
+The smallest full model exceeds the 16,112 B slot by **1,729 B** before a
 real BLE link layer or hardware backend. Offline analysis only. Keep the
 FM-1 off. Never load these outputs or execute received bytes.
 
@@ -11,13 +11,13 @@ The LTO build optimizes the other C inputs.
 
 | Link | Raw | Packed | BSS | Packed over slot |
 |---|---:|---:|---:|---:|
-| full-mock | 20,532 | 18,016 | 1,656 | 1,904 |
-| full-lto | 20,240 | 17,792 | 1,656 | 1,680 |
+| full-mock | 20,572 | 18,055 | 1,656 | 1,943 |
+| full-lto | 20,288 | 17,841 | 1,656 | 1,729 |
 
 Packed includes the startup and decoder prefix, padding and stream.
 For full-lto, keeping that source live with the expanded body and BSS
-requires 17,792 + (20,240 − 160) + 1,656 = 39,528 B. The private
-29,696 B region is **9,832 B short**. The separate 90,112 B staging
+requires 17,841 + (20,288 − 160) + 1,656 = 39,625 B. The private
+29,696 B region is **9,929 B short**. The separate 90,112 B staging
 buffer cannot cover the gap. The full-mock static frame sum is 2,096 B.
 It does not measure peak stack or bound the LTO build.
 

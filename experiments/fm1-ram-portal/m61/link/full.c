@@ -20,6 +20,9 @@ void play_entry(void) {
     Event *e = &snapshot;
     if (e->op < STOP_INPUT)
         mock.result = run(e);
+    // Validate the original timestamp before narrowing to the gate ABI.
+    else if (e->fault || !e->confirmed || e->now >= 500)
+        mock.result = close_session(false);
     else
         mock.result = m61_shutdown(e->epoch, (unsigned)e->now, e->op,
                                    mock.evidence, mock.hazards);
