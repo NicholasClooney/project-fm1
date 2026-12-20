@@ -13,4 +13,5 @@
 - [timbre-targets.md](timbre-targets.md): averaged single-note timbre targets from repeated onsets across the 26 tracks, format, method, provenance and limits.
 - [degradation-dataset.md](degradation-dataset.md): controlled damage of the t0 window (nine axes, stereo 44.1 kHz, 13.8k clips) and per-axis distance heads, `degrade/`.
 - [per-axis-scores.md](per-axis-scores.md): notes, timbre, space (stereo) and level scored separately, Pareto layer search, one-axis candidates (M30).
+- [window-compare.md](window-compare.md): t0 window A/B/C/D file (Mix7 with only Air or only Dry replaced by FM), per-layer files, B vs old GM numbers, per-note MIDI check (M40).
 - [pairwise-review.md](pairwise-review.md): phone pairwise page (A / B / same vs the original), Bradley-Terry pair selection, pool builder (M30 D).
