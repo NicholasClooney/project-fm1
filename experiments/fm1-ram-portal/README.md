@@ -29,4 +29,4 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 
 ## M61 offline BLE study
 
-[Joint sizing and evidence](m61/README.md) shows the smallest full model exceeds the slot by 1,680 B. Keep the FM-1 off. The USB instructions above do not apply to M61.
+[Joint sizing and evidence](m61/README.md) shows the smallest full model exceeds the slot by 1,729 B. Keep the FM-1 off. The USB instructions above do not apply to M61.
