@@ -3,6 +3,7 @@
 | Idea | Status | Outcome |
 |---|---|---|
 | Compare boot and application IRQ ownership and test polling and DMA observations | host only | [M58](../../m53/irq-study/observations.md) checks synthetic traces. Hardware remains blocked. |
+| Extend the partial RF probe through PHY, AGC and per-unit calibration | partially measured | [M59](../../m59/rf/README.md) measures 11,051 B raw and 8,964 B packed with external data. The skipped D loop and physical shutdown remain unresolved. |
 | Require recovery even with broken boot before any boot write | blocked | [Recovery gates](../../m53/irq-study/README.md#before-any-future-boot-write) require independent ROM entry and proven same-unit restore. REC and software depend on running code. SPEC §4.3 USB_KEY evidence covers SMK-37 Pro. Neither gate is proven on this FM1. |
 | Recheck whether boot can borrow the working FM1 application's BLE vectors | investigated | [IRQ study](../../m53/irq-study/README.md) finds application takeover and write protection. Slots 29 and 45 miss named fields but reset ownership remains unknown. |
 | Measure standalone RF initialization and minimal radio service separately from LL while IRQ ownership is unresolved | partially measured | [Offline RF probe](../../m53/rf-study/README.md) measures 2,678 B raw and 2,751 B packed including decoder. Missing tables, trim searches and hardware integration leave complete fit open. |

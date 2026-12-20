@@ -4,8 +4,6 @@ from pathlib import Path
 import subprocess
 import sys
 
-root = Path(sys.argv[1])
-
 
 def audit(name, base):
     raw = (root / (name + '.raw')).read_bytes()
@@ -44,27 +42,29 @@ def audit(name, base):
     return raw
 
 
-audit('direct', 0x1c02000)
-resident = audit('resident', 0x1c02000)
-stream = pack(audit('expanded', 0x1c03000))
-total = (len(resident)+3 & ~3) + len(stream)
-assert total <= 0x1000
-print('stream including header', len(stream), 'packed', total)
-(root / 'stream').write_bytes(stream)
-subprocess.run([root / 'check', root / 'stream', root / 'expanded.raw'], check=True)
+if __name__ == '__main__':
+    root = Path(sys.argv[1])
+    audit('direct', 0x1c02000)
+    resident = audit('resident', 0x1c02000)
+    stream = pack(audit('expanded', 0x1c03000))
+    total = (len(resident)+3 & ~3) + len(stream)
+    assert total <= 0x1000
+    print('stream including header', len(stream), 'packed', total)
+    (root / 'stream').write_bytes(stream)
+    subprocess.run([root / 'check', root / 'stream', root / 'expanded.raw'], check=True)
 
-# Force overlapping copies and both token length limits.
-fixture = bytes(range(128)) + b'x'*513
-(root / 'fixture').write_bytes(fixture)
-(root / 'repeat').write_bytes(pack(fixture))
-subprocess.run([root / 'check', root / 'repeat', root / 'fixture'], check=True)
+    # Force overlapping copies and both token length limits.
+    fixture = bytes(range(128)) + b'x'*513
+    (root / 'fixture').write_bytes(fixture)
+    (root / 'repeat').write_bytes(pack(fixture))
+    subprocess.run([root / 'check', root / 'repeat', root / 'fixture'], check=True)
 
-for mode in ('cal', 'service', 'bus'):
-    audit(mode, 0x1c02000)
-    out = mode + '-out'
-    payload = pack(audit(out, 0x1c03000))
-    cost = ((len(resident)+3) & ~3) + len(payload)
-    assert cost <= 4096
-    print(mode, 'stream', len(payload), 'packed', cost)
-    (root / mode).write_bytes(payload)
-    subprocess.run([root / 'check', root / mode, root / (out+'.raw')], check=True)
+    for mode in ('cal', 'service', 'bus'):
+        audit(mode, 0x1c02000)
+        out = mode + '-out'
+        payload = pack(audit(out, 0x1c03000))
+        cost = ((len(resident)+3) & ~3) + len(payload)
+        assert cost <= 4096
+        print(mode, 'stream', len(payload), 'packed', cost)
+        (root / mode).write_bytes(payload)
+        subprocess.run([root / 'check', root / mode, root / (out+'.raw')], check=True)
