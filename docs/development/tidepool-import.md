@@ -23,6 +23,8 @@ Upstream history stays upstream. Native `git subtree add/pull` makes merge commi
    - `autosave-delay`: the HOME Config screen picks a 1-60 s autosave delay with SELECT.
    - `knob-turns`: Sleep rows and the loop knobs share one 0-100 `panel_value()` step, so a reversal at the end of a row acts at once; adds the last-turn readout.
 
+6. `lock`: long-press EDIT (1.5 s, nothing else touched) on the normal play screen locks the panel. Music and Bluetooth audio carry on; all key lights and the backlight (at `PLAT_BACKLIGHT_MIN`, as Sleep does) go dark; knobs, keys and short EDIT are ignored. Long-press EDIT again unlocks and the lights and screen come back as they were. Session-only. Not active on the Bluetooth page, HOME config, recording mode, Sleep's menu or a dark screen, where EDIT is unchanged. Short EDIT keeps its uses (canvas delete, Bluetooth saved list) because they act at the press; EDIT held with a key (canvas delete) does not lock. Test: `lock.txt`. Ours only, not for upstream.
+
 Only the Bluetooth commit is meant to go upstream.
 
 The Sleep3 snapshot's `base` and `bsp` are byte-identical to fm1-base `3a13209` and felucca-bsp `033f827`, our existing pins (checked 2026-12-20 with `diff -r`), and fm1-base already has `plat_backlight`, so no pin bump. Its `.fwsc`, `.html`, screenshots, `midi_out.txt` and `web/` build output are not committed; the `.fwsc` is kept in the gitignored `scratch/firmware-builds/` for reference. Nothing was flashed. Host tests need Pillow: run `uv sync --frozen` in `firmware/tidepool/base` (creates an ignored `.venv`) and build with `base/.venv/bin/python base/tools/build.py firmware --host`.

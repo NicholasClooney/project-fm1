@@ -374,6 +374,14 @@ static struct {
     int32_t last_delta, last_row, last_value;
     int down, menu, changed, asleep, blank, swallow;
 } night;
+/* Panel lock: session-only like Sleep. Long-press EDIT locks (the music, Bluetooth audio and timers carry on; all
+ * lights and the backlight go dark; every input is ignored); long-press EDIT again unlocks. */
+#define LOCK_MS 1500u
+static struct {
+    uint32_t down_at;
+    uint8_t on, down;                    /* locked; an EDIT hold being timed */
+} lock;
+static uint32_t led_b, led_k;            /* what the lights were last given (the simulator's check) */
 static const int mins[] = {0, 1, 2, 3, 5, 10, 15, 30, 45, 60, 90, 120};
 static volatile float sleep_gain;
 static float gain_now;                   /* glides to MASTER: no step at a block's edge */
@@ -458,6 +466,7 @@ void app_init(void)
     settings_load();
     config_load();
     memset(&night, 0, sizeof night);
+    memset(&lock, 0, sizeof lock);
     night.level = 4;
     night.lights = 1;
     night.fade = 5;
@@ -1375,6 +1384,51 @@ static int night_input(uint32_t btn, uint32_t keys)
     return 0;
 }
 
+/* EDIT held LOCK_MS with nothing else touched locks; EDIT held that long again unlocks. A short EDIT keeps its
+ * uses (the canvas's delete, the Bluetooth page's saved list): they act at the press, the lock only at the
+ * hold. Only on the normal play screen: not on the Bluetooth page, the HOME config, recording mode, Sleep's menu
+ * or a dark screen, where EDIT is as it was. Another button or key during the hold: no lock. */
+static int lock_input(uint32_t btn, uint32_t keys)
+{
+    uint32_t now = plat_ms(), edit = 1u << B_EDIT;
+    int held = (btn & edit) != 0, pressed = held && !(ui.btn & edit);
+    if (lock.on) {
+        for (int k = 0; k < NE; ++k) (void)plat_enc(k);
+        if (!held)
+            lock.down = 0;
+        else if (pressed) {                  /* the hold that locked must be let go first */
+            lock.down = 1;
+            lock.down_at = now;
+        } else if (lock.down && now - lock.down_at >= LOCK_MS) {
+            lock.on = lock.down = 0;
+            ui.redraw = 7;
+            app_say("UNLOCKED", "");
+        }
+        ui.keys = keys;
+        ui.btn = btn;
+        return 1;
+    }
+    if (!held) {
+        lock.down = 0;
+        return 0;
+    }
+    if (pressed) {
+        lock.down = btn == edit && !keys && !bt_page && !config_open && !(IS_CANVAS && ui.rec_mode) &&
+                    !night.menu && !night.asleep && !night.swallow && night.level;
+        lock.down_at = now;
+    } else if (btn != edit || keys)
+        lock.down = 0;
+    if (!lock.down || now - lock.down_at < LOCK_MS)
+        return 0;
+    lock.down = 0;
+    lock.on = 1;
+    ui.edit_down = 0;                        /* a delete waiting is dropped */
+    ui.del_sel = -1;
+    ui.keys = keys;
+    ui.btn = btn;
+    return 1;
+}
+
 static void night_draw(uint32_t now)
 {
     uint16_t mint = RGB(110,236,204), bg = RGB(9,28,42);
@@ -1435,7 +1489,7 @@ static void input(void)
         keys = plat_keys();
     if ((keys & ~ui.keys) || (btn & ~ui.btn))
         ui.touched = 1;
-    if (night_input(btn, keys)) {
+    if (lock_input(btn, keys) || night_input(btn, keys)) {
         ui.keys = keys;
         ui.btn = btn;
         return;
@@ -2093,9 +2147,11 @@ void app_frame(void)
         btn |= 1u << B_HOME;
         ui.redraw |= 1;
     }
-    int lit = night.lights && !night.asleep;
+    int lit = night.lights && !night.asleep && !lock.on;
     plat_glow(lit);
-    plat_leds(lit ? btn : 0u, lit ? keys : 0u);
+    led_b = lit ? btn : 0u;
+    led_k = lit ? keys : 0u;
+    plat_leds(led_b, led_k);
     /* each row's first white key (1, 5, 9, 13) a little lit while it is not, so the rows can be found on the keys;
      * not while the keys are deleting or playing a take */
     plat_lights_mid(0, !lit || (IS_CANVAS && (ui.edit_down || ui.rec_mode)) ? 0u :
@@ -2129,7 +2185,7 @@ void app_frame(void)
     }
     /* A physical backlight OFF latches the FM-1 dark until a power cycle.
      * Draw black at the supported minimum instead. */
-    int black = night.asleep || (!night.menu && !night.level);
+    int black = lock.on || night.asleep || (!night.menu && !night.level);
     uint32_t level = black || !night.level ? PLAT_BACKLIGHT_MIN : 4u * (uint32_t)night.level;
     if (plat_backlight_level() != level) plat_backlight(level);
     if (black) {
@@ -2354,6 +2410,8 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "sleepgain")) *got = (int)(100.0f * sleep_gain);
     else if (!strcmp(what, "sleepblack")) *got = night.blank;
     else if (!strcmp(what, "sleeplights")) *got = night.lights;
+    else if (!strcmp(what, "locked")) *got = lock.on;
+    else if (!strcmp(what, "ledsout")) *got = !led_b && !led_k;
     else if (!strcmp(what, "config")) *got = config_open;
     else if (!strcmp(what, "delay")) *got = delays[delay_id];
     else if (!strcmp(what, "autosave")) *got = !manual_only;

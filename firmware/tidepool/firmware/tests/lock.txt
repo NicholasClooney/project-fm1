@@ -1,0 +1,134 @@
+# Panel lock: a long press of EDIT locks (lights and screen dark, input ignored, the music carries on),
+# another unlocks. A short EDIT is unchanged.
+#   firmware/build/host/tidepool_host firmware/tests/lock.txt firmware/build/host
+wait 800
+tapkey w4
+tap PLAY
+wait 3000
+expect want8 1
+expect state8 5
+expect backlight 16
+expect ledsout 0
+# a short EDIT does not lock (a preset bank: not used)
+tap EDIT
+wait 100
+expect locked 0
+expect ledsout 0
+# EDIT with another key during the hold does not lock
+press EDIT
+wait 200
+tapkey w5
+wait 1500
+release EDIT
+wait 100
+expect locked 0
+# a hold shorter than the threshold does not lock
+press EDIT
+wait 1000
+release EDIT
+wait 100
+expect locked 0
+# a long hold locks: lights and screen dark, the music plays on
+press EDIT
+wait 1600
+expect locked 1
+release EDIT
+wait 100
+expect locked 1
+expect ledsout 1
+expect sleepblack 1
+expect backlight 4
+expect state8 5
+leds
+# every other input is ignored: keys, buttons, knobs, a short EDIT
+tapkey w6
+tap PLAY
+tap SAVE
+tap GLO
+tap HOME
+tap FX
+spin K1 5
+spin SELECT 8
+spin PRESET 3
+tap EDIT
+wait 1500
+expect want8 1
+expect wanted 2
+expect state8 5
+expect bpm 72
+expect bank 0
+expect held 0
+expect sleepmenu 0
+expect bta 0
+expect locked 1
+expect ledsout 1
+expect backlight 4
+# a short hold does not unlock
+press EDIT
+wait 1000
+release EDIT
+wait 100
+expect locked 1
+# the hold that locked is not an unlock: a press and let go starts it again
+wait 1000
+expect locked 1
+expect state8 5
+# a long hold unlocks: lights and screen back
+press EDIT
+wait 1600
+expect locked 0
+release EDIT
+wait 300
+expect ledsout 0
+expect sleepblack 0
+expect backlight 16
+expect want8 1
+expect state8 5
+leds
+# input works again
+tapkey w6
+wait 100
+expect wanted 3
+# not on other screens: the Bluetooth page, recording mode (EDIT held does nothing new there)
+bta add Speaker
+tap FX
+wait 1200
+press EDIT
+wait 1700
+expect locked 0
+release EDIT
+tap FX
+wait 100
+spin PRESET 13
+wait 2500
+expect bank 13
+tap GLO
+wait 100
+expect recmode 1
+press EDIT
+wait 1700
+expect locked 0
+release EDIT
+wait 100
+tap GLO
+wait 100
+expect recmode 0
+# the Blank Canvas's playback screen: EDIT held with a key deletes (no lock), held alone locks
+press EDIT
+wait 200
+tapkey w0
+wait 1600
+release EDIT
+wait 100
+expect locked 0
+press EDIT
+wait 1600
+release EDIT
+wait 100
+expect locked 1
+expect delsel -1
+press EDIT
+wait 1600
+release EDIT
+wait 300
+expect locked 0

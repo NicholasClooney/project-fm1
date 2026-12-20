@@ -1,5 +1,12 @@
 # Changelog
 
+## Tidepool panel lock
+
+`v0.72.0` · 2026-12-20 · Feature
+
+- Hold EDIT for 1.5 seconds on the normal play screen to lock the panel: the music (and Bluetooth audio) keeps playing, every key light and the screen backlight go off, and all input is ignored. Hold EDIT again for 1.5 seconds to unlock; lights and screen come back as they were.
+- Not available on the Bluetooth page, HOME config, recording mode or Sleep's menu, where EDIT is unchanged. A short EDIT, and EDIT held with a key to delete a canvas loop, still work. Host simulator only: not tried on a real FM1.
+
 ## Sleep knobs react to every turn
 
 `v0.71.0` · 2026-12-20 · Feature
