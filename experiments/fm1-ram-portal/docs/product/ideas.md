@@ -3,7 +3,7 @@
 | Idea | Status | Outcome |
 |---|---|---|
 | Expand the M61 body in place by reusing consumed input | host tested, blocked | [M67](../../m67/README.md) removes the modeled RAM deficit. The target link exceeds the slot by 1,809 B. ROM placement and DMA remain unresolved. |
-| Reduce the full PLAY image through RF encoding, code sharing and compression | measured offline | [M66 joint comparison](../../m66/README.md) reproduces the 17,841 B baseline against a 16,112 B slot. |
+| Reduce the full PLAY image through RF encoding, code sharing and compression | measured offline | [M66 joint comparison](../../m66/README.md) finds all 12 links over both budgets. The smallest packs to 17,708 B, exceeding storage by 1,596 B and private RAM by at least 9,636 B. |
 | Compare boot and application IRQ ownership and test polling and DMA observations | host only | [M58](../../m53/irq-study/observations.md) checks synthetic traces. Hardware remains blocked. |
 | Measure PLAY boot with RF startup, staging and shutdown together | partially measured | [M61 joint link](../../m61/README.md) exceeds the slot by 1,729 B packed and lacks 9,929 B for simultaneous expansion. Hardware handoff stays blocked. |
 | Extend the partial RF probe through PHY, AGC and per-unit calibration | partially measured | [M59](../../m59/rf/README.md) measures 11,051 B raw and 8,964 B packed with external data. The skipped D loop and physical shutdown remain unresolved. |

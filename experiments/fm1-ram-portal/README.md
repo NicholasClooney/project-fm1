@@ -37,4 +37,4 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 
 ## M66 offline joint image comparison
 
-[Joint size and RAM comparison](m66/README.md) reproduces the M61 full-lto baseline and compares complete packed links. Keep the FM-1 off.
+[Joint size and RAM comparison](m66/README.md) compares 12 complete links. The smallest exceeds storage by 1,596 B and private RAM by at least 9,636 B. Keep the FM-1 off.
