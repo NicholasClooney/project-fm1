@@ -61,6 +61,8 @@ The root `LICENSE`, `LICENSES/` and `NOTICE.TXT` stay at the root and cover the 
 | From | To |
 | --- | --- |
 | `portal.patch http.rs tcp.rs wire.rs index.html qr.rs qrtest.rs template.in host.rs test.mjs test.py check.py gen.py launch.py size.txt results.txt wifi.example.txt` | `wifi/portal/` |
+
+Root `launch.py` was deleted by M70-1; the one launcher is `rust-poc/phase2/launch.py`, which moves with phase2 to `wifi/phase2/`. Also fix the "One launcher" line in `AGENTS.md`. M76 is still in design and not a blocker; its docs, if any, land later and follow the new layout.
 | `rust-poc/backup/` | `wifi/m-apps/` |
 | `rust-poc/phase2/ phase3/ phase35/` | `wifi/phase2/ phase3/ phase35/` |
 | `rust-poc/ble-study/` | `ble-boot/ble-study/` |
