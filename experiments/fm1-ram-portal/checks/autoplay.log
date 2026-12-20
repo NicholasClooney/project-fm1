@@ -1,0 +1,56 @@
+  ok wanted == 0
+  ok u4_0 == 25
+  ok u7_0 == 25
+  ok u0_0 == 70
+  ok auto == 1
+  ok wanted == 1
+  leds: buttons SEQ PLAY | white +...+.#.+...+... black ...........
+  ok rowon0 == 1 (>0)
+  ok rowon1 == 1 (>0)
+  ok rowon2 == 1 (>0)
+  ok rowon3 == 1 (>0)
+  ok rowon0 == 2
+  ok rowon1 == 2
+  ok rowon2 == 2
+  ok rowon3 == 1
+  ok wanted == 7
+  ok rowon0 == 2 (>0)
+  ok rowon1 == 2 (>0)
+  ok rowon2 == 2 (>0)
+  ok rowon3 == 1 (>0)
+  ok rowon0 == 2 (<3)
+  ok rowon1 == 2 (<3)
+  ok rowon2 == 2 (<3)
+  ok rowon3 == 1 (<2)
+  ok texmoves == 0 (<3)
+  ok wanted == 7 (>5)
+  ok wanted == 7 (<8)
+  ok chordmoves == 3 (>1)
+  ok rowon0 == 2 (>0)
+  ok rowon3 == 1
+  ok wanted == 7 (>5)
+  ok rowon3 == 1
+  ok texmoves == 6 (>0)
+  ok texmoves == 6 (<8)
+  ok wanted == 7 (>5)
+  ok rowon0 == 2 (<3)
+  ok rowon1 == 2 (<3)
+  ok rowon2 == 2 (<3)
+  ok wanted == 7 (>5)
+  ok auto == 2
+  ok wanted == 5 (<6)
+  ok wanted == 3 (<4)
+  ok wanted == 2 (<3)
+  ok rowon0 == 1
+  ok rowon2 == 0
+  ok wanted == 0
+  ok auto == 0
+  ok voices == 0
+  ok auto == 1
+  ok auto == 2
+  ok auto == 1
+  ok auto == 0
+  ok wanted == 0
+  ok bank == 13
+  ok auto == 0
+host: 966272 ms simulated, 41257 blits, render 0.8% of real time (host CPU)

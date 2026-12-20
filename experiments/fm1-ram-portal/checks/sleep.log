@@ -1,0 +1,21 @@
+  ok sleepmenu == 1
+  ok backlight == 8
+  ok sleeplights == 0
+  ok sleeptimer == 15
+  ok sleepfade == 10
+  ok sleepmenu == 0
+  ok sleepblack == 1
+  ok backlight == 4
+  ok sleepblack == 0
+  ok backlight == 16
+  ok want8 == 1
+  ok held == 0
+  ok sleepgain == 49
+  ok sleepgain == 0
+  ok held == 1
+  ok sleepblack == 1
+  ok held == 1
+  ok sleepblack == 0
+  ok held == 0
+  ok want8 == 1
+host: 903209 ms simulated, 36087 blits, render 0.4% of real time (host CPU)

@@ -8,3 +8,5 @@ Repo-wide rules are in the root [AGENTS.md](../../AGENTS.md). Run everything fro
 - `LICENSE`, `LICENSES/` and `NOTICE.TXT` (MPL-2.0, Apache-2.0, OFL from upstream m-apps) stay beside the files they cover, also under `upstream-probe/`.
 - Flash and recovery-region analysis: [docs/research/layout-review.md](docs/research/layout-review.md).
 - Record every idea the user raises in [docs/product/ideas.md](docs/product/ideas.md).
+- Bundle hand-off and what was dropped: [docs/development/handoff-2026-12-20.md](docs/development/handoff-2026-12-20.md). Never commit `scratch/archives/` (music not cleared), `recovery.app`, `.bin`, `.fwsc` or images. `rust-poc/backup/` is a patched upstream m-apps tree: after editing it, sync `rust-poc/phase2/` and never re-apply `backup.patch`.
+- Findings: [tp-diff](docs/research/tp-diff.md), [slim loader](docs/research/slim-wireless-loader.md), [hub screen](docs/research/hub-catalog-screen.md).

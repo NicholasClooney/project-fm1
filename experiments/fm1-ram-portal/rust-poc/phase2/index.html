@@ -1,0 +1,35 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>FM-1 · 只读备份</title>
+<style>*{box-sizing:border-box}body{background:#101614;color:#f6f6ee;font:16px/1.6 system-ui;margin:7vh auto;padding:22px;max-width:470px}small,output{color:#aff2cd}h1{letter-spacing:-1px}section{background:#1d2925;border-radius:18px;padding:20px}button,a{display:block;text-align:center;font:bold 16px system-ui;border:none;padding:15px;background:#b7f6cb;color:#123526;border-radius:11px;width:100%;margin:15px 0;text-decoration:none}[hidden]{display:none}button:disabled{opacity:.45}progress{width:100%;accent-color:#b7f6cb}p{font-size:14px;color:#bdc9c3}input{width:100%}</style>
+<small>FM-1　/　RECOVERY　02</small><h1>备份设备</h1>
+<section><div id=info>连接中…</div><p>使用可信网络。HTTP 未加密，备份含私人数据，请妥善保管。</p><progress id=m max=1048580 value=0></progress><output id=o>只读模式</output><button disabled id=b>读取完整 Flash</button><a id=d hidden download=FM1-wireless.bin>保存 .bin 文件</a></section>
+<p>可选 · 与本地 USB 备份逐字节比较</p><input id=f type=file disabled><p id=v></p>
+<script>
+let key=location.hash.slice(1),data
+const get=async path=>{
+let r=await fetch(path,{headers:{'X-FM1':key},cache:'no-store'})
+if(!r.ok)throw Error(r.status===403?'请重新扫码':'设备读取失败')
+return r}
+get('/info').then(r=>r.text()).then(x=>{info.textContent='FM-1　·　0x'+x+'　·　1 MiB';b.disabled=false}).catch(e=>o.value=e.message)
+b.onclick=async()=>{
+b.disabled=f.disabled=d.hidden=true;m.value=0;v.textContent='';f.value=''
+if(d.href)URL.revokeObjectURL(d.href)
+try{
+o.value='正在读取…'
+let reader=(await get('/backup')).body.getReader(),a=new Uint8Array(1048580),n=0,c=-1
+for(;;){let {done,value}=await reader.read();if(done)break;a.set(value,n);n+=value.length;m.value=n}
+if(n!==a.length)throw Error('数据不完整')
+data=a.subarray(0,1048576)
+for(let x of data){c^=x;for(let j=8;j--; )c=c>>>1^((c&1)?0xedb88320:0)}
+c=~c>>>0
+if(c!==new DataView(a.buffer).getUint32(data.length))throw Error('CRC 错误')
+o.value='传输校验通过 · CRC32 '+c.toString(16).padStart(8,'0')
+d.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}))
+d.hidden=f.disabled=false
+}catch(e){o.value='未保存 · '+e.message}finally{b.disabled=false}}
+f.onchange=async()=>{
+let file=f.files[0];if(!file)return
+if(file.size!==data.length){v.textContent='需要 1 MiB 原始文件';return}
+let a=new Uint8Array(await file.arrayBuffer()),n=0
+for(let i=0;i<a.length;i++)if(a[i]!==data[i])n++
+v.textContent=n?n+' 字节不同，建议同次开机重新对比':'全部 1,048,576 字节一致'}
+</script></html>

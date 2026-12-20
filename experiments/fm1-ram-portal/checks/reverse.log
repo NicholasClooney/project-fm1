@@ -1,0 +1,12 @@
+  ok sleeplights == 0
+  ok sleepraw == -1
+  ok sleepvalue == 0
+  ok sleeplights == 1
+  ok sleepraw == 1
+  ok sleepvalue == 100
+  ok sleepvalue == 25
+  ok backlight == 16
+  ok sleepvalue == 75
+  ok sleepvalue == 100
+  ok sleeplights == 1
+host: 5655 ms simulated, 180 blits, render 0.7% of real time (host CPU)

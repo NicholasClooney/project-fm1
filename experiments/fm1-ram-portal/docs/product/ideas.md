@@ -5,3 +5,7 @@
 | RAM-only recovery/Wi-Fi portal for the FM-1, with the device URL shown as a QR code for a phone on the same LAN | tried | M34 import: host tests and QR matrix checks pass; not verified on a physical screen, camera or device |
 | Keep a 64 KiB recovery region in the 1 MiB flash at [0xB9000, 0xC9000) | open | [layout-review.md](../research/layout-review.md): test in RAM first, no writes until partition tables are checked |
 | Device hotspot, scanning, BLE receive, persisting the network, flashing | open | not implemented in the current lab |
+| Wireless backup of the full flash via the Rust portal (Backup 02, `rust-poc/phase2`) | tried | host simulation passes; not yet verified on a device. Next: compare the wireless `.bin` byte for byte with the USB backup |
+| Minimal BLE MIDI SysEx loader into RAM, or a receive entry in our own Tidepool | open | [slim sizing](../research/slim-wireless-loader.md): D 25867 B, E 23326 B LZMA, both over the 16 KiB boot region |
+| 64 KiB recovery region at `[0xC2000, 0xD2000)` instead of `[0xB9000, 0xC9000)` | open | [hub screen](../research/hub-catalog-screen.md): no overlap in four checked projects; not safety-certified |
+| Wireless flashing, permanent install, dynamic migration, hotspot provisioning | open | not available; no mechanism to verify download provenance (CRC only detects transfer errors) |

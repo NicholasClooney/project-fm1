@@ -1,0 +1,20 @@
+  ok sleeptimer == 1
+  ok sleeptimer == 2
+  ok sleeptimer == 3
+  ok sleeptimer == 5
+  ok sleeptimer == 10
+  ok sleeptimer == 15
+  ok sleeptimer == 30
+  ok sleeptimer == 45
+  ok sleeptimer == 60
+  ok sleeptimer == 90
+  ok sleeptimer == 120
+  ok sleeptimer == 90
+  ok sleeptimer == 1
+  ok sleeplights == 0
+  ok backlight == 12
+  ok sleepfade == 1
+  ok sleepgain == 49
+  ok held == 1
+  ok sleepblack == 1
+host: 65738 ms simulated, 2588 blits, render 0.4% of real time (host CPU)

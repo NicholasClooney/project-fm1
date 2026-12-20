@@ -1,0 +1,50 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>FM-1 · 安装前检查</title>
+<style>
+*{box-sizing:border-box}body{margin:5vh auto;padding:0 20px;max-width:780px;background:#101d23;color:#eef8f6;font:16px/1.65 system-ui}small,h2{color:#70dcc5;letter-spacing:.07em}h1{font-size:30px;margin:10px 0}section{background:#192d35;padding:20px;border-radius:14px;margin:18px 0}select,input{width:100%;font:inherit;padding:9px;background:#0e2028;color:white;border:1px solid #54737b;border-radius:7px;margin:6px 0 16px}#result{border-left:4px solid #ffb276;overflow-wrap:anywhere}h2{font-size:18px;margin:0}p{margin:6px 0;color:#c3d8dc}code{font-size:13px}#hash{overflow-wrap:anywhere}b{color:#ffc785}label{display:block}</style>
+<small>FM-1　/　RECOVERY LAB</small><h1>安装前检查</h1>
+<p>离线分析内置 Flash 预留区。只读取本地文件，不连接设备，不刷机。</p>
+<section>
+<label>选择目标固件（按 SHA-256 匹配本次构建）<input id=file type=file accept=".fwsc"></label>
+<code id=hash></code>
+<label>或预览源码布局（不验证安装包）<select id=model></select></label>
+<label>从 0xB9000 开始预留（KiB）<select id=size><option>140</option><option>128</option><option>124</option><option>96</option><option>64</option></select></label>
+<label>当前设备的应用分区结束地址（不含）<select id=old><option value="">未知</option><option>0x93000</option><option>0xA9000</option><option>0xB9000</option><option>0xCE000</option><option>0xE0000</option></select></label></section>
+<section id=result aria-live=polite></section>
+<p>本页没有放行状态。重叠即阻止，未发现重叠仍需核查运行时写入、保存迁移、更新器擦除范围和断电恢复。当前分区结束地址不可用文件大小代替。</p>
+<script>
+const rows=/*PROFILES*/[], $=id=>document.getElementById(id), hex=n=>'0x'+n.toString(16).toUpperCase()
+let verified=false, generation=0
+rows.forEach((r,i)=>$('model').add(new Option(r.name,i)))
+$('model').add(new Option('未识别的文件',-1))
+function show(){
+ const r=rows[$('model').value], lo=0xb9000, hi=lo+Number($('size').value)*1024, prev=Number($('old').value)
+ const lines=[], block=[]
+ if(!r)block.push('未知文件，不能按文件名或相似型号推断布局。')
+ else {
+ if(!verified)lines.push('仅模拟源码布局，未绑定实际固件包。')
+ if(!r.install_end)lines.push('目标安装器的写入边界未知。')
+ if(Number(r.install_end)>lo)block.push('目标应用分区进入预留区。')
+ for(const [a,b] of r.claims)if(Number(a)<hi&&Number(b)>lo)block.push('与声明区域重叠 '+hex(Number(a))+' – '+hex(Number(b))+'（末端不含）。')
+ if(r.name.includes('patch'))block.push('存档地址已变，未迁移旧数据。'+(r.name.includes('140')?'新地址还与 Sleep 3 的蓝牙存储重叠。':''))
+ }
+ if(prev>lo)block.push('旧分区延伸至预留区内或更远，升级清理可能擦除数据。')
+ if(!prev)block.push('无法排除升级时擦除旧分区尾部的风险。')
+ const out=$('result');out.replaceChildren()
+ for(const [tag,str] of [['h2',block.length?'阻止安装':'需复核 · 未见已知重叠'],['b',hex(lo)+' – '+hex(hi)+' / '+$('size').value+' KiB'],...[...new Set([...block,...lines])].map(x=>['p',x])]){
+ const el=document.createElement(tag);el.textContent=str;out.append(el)}
+}
+$('model').onchange=()=>{generation++;verified=false;$('file').value='';$('hash').textContent='';show()}
+$('size').onchange=$('old').onchange=show
+$('file').onchange=async()=>{
+ const f=$('file').files[0],g=++generation
+ verified=false;$('model').value=-1;$('hash').textContent='';show()
+ if(!f)return
+ try{if(f.size>4194304)throw Error()
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('')
+ if(g!==generation)return
+ const i=rows.findIndex(r=>r.fwsc_sha256===digest)
+ verified=i>=0;$('model').value=i;$('hash').textContent=(verified?'已匹配构建 ':'未收录 ')+digest;show()
+ }catch{if(g===generation)$('hash').textContent='读取失败或文件大于 4 MiB'}
+}
+show()
+</script></html>

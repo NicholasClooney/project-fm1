@@ -1,0 +1,18 @@
+  ok want8 == 1
+  ok dirty == 1
+  ok dirty == 1
+  ok dirty == 0
+  ok wanted == 2
+  ok held == 1
+  ok bank == 1
+  ok wanted == 0
+  ok bank == 0
+  ok wanted == 2
+  ok held == 1
+  ok dirty == 0
+  ok wanted == 0
+  ok wanted == 1
+  ok held == 1
+  ok bank == 1
+  ok wanted == 1
+host: 24913 ms simulated, 835 blits, render 0.6% of real time (host CPU)

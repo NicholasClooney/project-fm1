@@ -1,0 +1,33 @@
+  ok bank == 5
+  ok wanted == 16
+  ok voices == 16 (>6)
+  ok wanted == 0
+  ok bank == 6
+  ok wanted == 16
+  ok voices == 11 (>6)
+  ok wanted == 0
+  ok bank == 7
+  ok wanted == 16
+  ok voices == 12 (>6)
+  ok wanted == 0
+  ok bank == 8
+  ok wanted == 16
+  ok voices == 11 (>6)
+  ok wanted == 0
+  ok bank == 9
+  ok wanted == 16
+  ok voices == 13 (>6)
+  ok wanted == 0
+  ok bank == 10
+  ok wanted == 16
+  ok voices == 17 (>6)
+  ok wanted == 0
+  ok bank == 11
+  ok wanted == 16
+  ok voices == 13 (>6)
+  ok wanted == 0
+  ok bank == 12
+  ok wanted == 16
+  ok voices == 9 (>6)
+  ok wanted == 0
+host: 112904 ms simulated, 4834 blits, render 0.9% of real time (host CPU)

@@ -1,0 +1,21 @@
+{
+  "sha256": "dcb9d06d9620f428166d77d4cefb72dd441383e085adde3900b08a6118cbae19",
+  "package": "moss.fwsc",
+  "app_end": 602112,
+  "reservation": [
+    757760,
+    888832
+  ],
+  "old_map": [
+    1032192,
+    901120,
+    884736
+  ],
+  "map": [
+    1032192,
+    901120,
+    892928
+  ],
+  "status": "REVIEW",
+  "migration_required": true
+}

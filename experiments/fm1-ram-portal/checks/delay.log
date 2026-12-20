@@ -1,0 +1,7 @@
+  ok delay == 2
+  ok delay == 5
+  ok delay == 5
+  ok dirty == 1
+  ok dirty == 1
+  ok dirty == 0
+host: 14841 ms simulated, 508 blits, render 0.7% of real time (host CPU)

@@ -18,3 +18,7 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 ## 导入说明
 
 `recovery.app`（75076 B）不在本仓库中，请按第 5 步从源码重建（`make build/fm1/wifi.app`，产物即 recovery.app）。`launch.py` 需要把它放在本目录。个人 `wifi.txt` 已在 .gitignore 中，永不提交。
+
+## M35 导入
+
+2026-12-20 总包已导入：`rust-poc/`（`backup/` 已打补丁的 m-apps 源树，`phase2/` Backup 02 发布目录）、`slim/`、`bench/`、`recovery-lab/`、`hub/`、`checks/`、`historical-scripts/`、`FM1-Analyzer.html`、`BT-README.md`。说明见 [docs/development/handoff-2026-12-20.md](docs/development/handoff-2026-12-20.md)，研究结论见 [docs/research/](docs/research/README.md)。13 份原始 ZIP（含石器时代音乐，未获再分发许可）只在本机 gitignored 的 `scratch/archives/`，不入库。`tp/`（Sleep3 源码）未入库，与 `firmware/tidepool` 的差异见 [tp-diff](docs/research/tp-diff.md)。`recovery.app`、`.bin`、`.fwsc`、图片不入库。

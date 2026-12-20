@@ -1,0 +1,54 @@
+  ok playhint == 0
+  ok playhint == 1
+  ok playhint == 0
+  ok held == 1
+  ok want8 == 1
+  ok row == 1
+  ok state8 == 2
+  ok held == 1
+  leds: buttons SAVE PLAY | white +...#...+...+... black ...........
+  ok held == 0
+  ok state8 == 5
+  ok playhint == 1
+  ok want8 == 1
+  ok want8 == 0
+  ok held == 1
+  ok want8 == 1
+  ok held == 0
+  leds: buttons PLAY | white +...#...+...+... black ...........
+  ok prog == 3
+  ok want8 == 1
+  ok setting == 3
+  ok u8_3 == 56
+  ok dirty == 1
+  ok bpm == 76
+  ok dirty == 0
+  ok u8_3 == 56
+  ok bpm == 76
+  ok prog == 3
+  ok want8 == 1
+  ok held == 1
+  ok voices == 20 (>8)
+  leds: buttons PLAY | white ################ black ...........
+  ok want0 == 0
+  ok want15 == 0
+  ok want0 == 1
+  ok want15 == 1
+  ok wanted == 16
+  ok wanted == 16
+  ok wanted == 16
+  leds: buttons HOME PLAY | white ################ black ...........
+  ok wanted == 6 (>2)
+  ok wanted == 6 (<9)
+  ok bank == 0
+  ok bank == 1
+  ok want0 == 0
+  ok held == 1
+  ok voices == 10 (>6)
+  ok bank == 3
+  ok bank == 4
+  ok want0 == 0
+  ok bank == 4
+  ok want0 == 1
+  ok bank == 2
+host: 82160 ms simulated, 3768 blits, render 1.0% of real time (host CPU)

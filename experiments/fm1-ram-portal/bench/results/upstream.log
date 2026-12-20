@@ -1,0 +1,16 @@
+classic host (--classic), new loader: the classic install (2324 reads of 512 B at most) ok
+new host, loader from before the fast install: no answer, classic (2324 reads) ok
+fast install: the table, then only the 48 changed sectors of 143, 4 KiB each   ok
+fast install: the loader's 0x32 frames (18), the bar never goes back           ok
+the same package again: the table only, no sector sent                         ok
+power cut after 40 sectors: the install stops, the record stays (the loader runs again) ok
+... resumed: only the 8 sectors still different are sent                       ok
+host gone after 21 sectors, back while the loader kept its fast session: finished ok
+a damaged table: refused (-12) with nothing erased or written                  ok
+classic install with res.bin: the region written after the app, at 0xab000     ok
+classic: the same package again: the region kept, its record read once         ok
+fast install with res.bin: the region written after the app, at 0xab000        ok
+fast: the same package again: the region kept, its record read once            ok
+the hello: the vector shared with the other hosts                              ok
+the table: the vector shared with the hosts                                    ok
+fast install tests passed

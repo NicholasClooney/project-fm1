@@ -1,0 +1,13 @@
+# M-VAVE firmware and one unit's data: never commit (docs/SPEC.md §0.3)
+/testdata/
+# Downloaded toolchain (see README for verification)
+/toolchain/
+/pi32v2-rust/
+# build output
+/build/
+
+# Host Python bytecode
+__pycache__/
+*.pyc
+/toolchain.tar.xz
+/pi32v2-rust.tar.xz

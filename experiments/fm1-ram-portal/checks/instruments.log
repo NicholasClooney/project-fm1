@@ -1,0 +1,29 @@
+  ok bank == 13
+  ok recmode == 1
+  ok instr == 19
+  ok oct == 1
+  ok voices == 1 (>0)
+  ok oct == 0
+  ok rs == 3
+  ok rs == 0
+  ok used0 == 1
+  ok notes0 == 4
+  ok linstr0 == 19
+  ok instr == 20
+  ok instr == 21
+  ok instr == 22
+  ok instr == 23
+  ok instr == 24
+  ok instr == 25
+  ok instr == 26
+  ok instr == 27
+  ok instr == 28
+  ok instr == 29
+  ok instr == 30
+  ok instr == 31
+  ok instr == 32
+  ok instr == 33
+  ok instr == 34
+  ok instr == 35
+  ok instr == 35
+host: 54080 ms simulated, 2244 blits, render 0.4% of real time (host CPU)

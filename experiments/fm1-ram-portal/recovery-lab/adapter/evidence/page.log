@@ -1,0 +1,5 @@
+null 阻止安装 0xB9000 – 0xDC000 / 140 KiB 未知文件，不能按文件名或相似型号推断布局。
+../../Tidepool-BT-Sleep3.fwsc 需复核 · 未见已知重叠 0xB9000 – 0xDC000 / 140 KiB
+/tmp/moss/app/build/moss.fwsc 阻止安装 0xB9000 – 0xDC000 / 140 KiB 与声明区域重叠 0xD8000 – 0xDA000（末端不含）。
+/tmp/moss140/app/build/moss.fwsc 阻止安装 0xB9000 – 0xDC000 / 140 KiB 存档地址已变，未迁移旧数据。新地址还与 Sleep 3 的蓝牙存储重叠。
+/tmp/moss128/app/build/moss.fwsc 阻止安装 0xB9000 – 0xDC000 / 140 KiB 与声明区域重叠 0xDA000 – 0xDC000（末端不含）。 存档地址已变，未迁移旧数据。

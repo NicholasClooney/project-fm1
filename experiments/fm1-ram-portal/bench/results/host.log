@@ -1,0 +1,2 @@
+mock UDP ACK 1550, SysEx ACK 1600
+PASS 200 KiB, 1600 chunks, CRC, truncation, duplicates, gaps, replay after 50 unrecorded writes, partial write and retry, no changed guard bytes. Host mock only.

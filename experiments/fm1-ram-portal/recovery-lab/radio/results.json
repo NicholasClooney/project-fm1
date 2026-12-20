@@ -1,0 +1,54 @@
+{
+  "build_script_sha256": "8d0c3f9a985b1088de1b783d8f457e20b010f01aa39459c47ce7e0f0f49b68dd",
+  "zlib": "1.4",
+  "measurements": {
+    "baseline": {
+      "flash": 66676,
+      "ram": 14132,
+      "pool": 5764,
+      "ramtext": 3408,
+      "app_slot": 581564,
+      "zlib9": 31203,
+      "sram": 23304,
+      "text": 63188,
+      "sram_plus_text": 86492,
+      "features": "parts    the screen reader"
+    },
+    "ble": {
+      "flash": 105092,
+      "ram": 22444,
+      "pool": 5764,
+      "ramtext": 3752,
+      "app_slot": 581564,
+      "zlib9": 58615,
+      "sram": 31960,
+      "text": 101260,
+      "sram_plus_text": 133220,
+      "features": "parts    Bluetooth MIDI, the screen reader"
+    },
+    "ap": {
+      "flash": 130760,
+      "ram": 25336,
+      "pool": 7536,
+      "ramtext": 3752,
+      "app_slot": 581564,
+      "zlib9": 77811,
+      "sram": 36624,
+      "text": 126912,
+      "sram_plus_text": 163536,
+      "features": "parts    Bluetooth MIDI, WiFi, the screen reader, WiFi (own stack), WiFi access point (MODE AP)"
+    },
+    "both": {
+      "flash": 134468,
+      "ram": 26440,
+      "pool": 7536,
+      "ramtext": 3752,
+      "app_slot": 581564,
+      "zlib9": 80459,
+      "sram": 37728,
+      "text": 130620,
+      "sram_plus_text": 168348,
+      "features": "parts    Bluetooth MIDI, WiFi, the screen reader, WiFi (own stack), WiFi access point (MODE AP)"
+    }
+  }
+}

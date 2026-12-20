@@ -1,0 +1,7 @@
+  ok bta == 2
+  ok bta == 7
+  ok bta_known == 1
+  ok bta == 10
+  ok bta == 7
+  ok bta == 0
+host: 6318 ms simulated, 288 blits, render 0.7% of real time (host CPU)

@@ -1,0 +1,11 @@
+--- a/app/app.h
++++ b/app/app.h
+@@ -13,7 +13,7 @@
+ void app_overload(void);
+ 
+ enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_SLOTS, OBJ_NOBJ };
+-#define APP_STORE_MAP {0xFC000u, 0xDC000u, 0xD8000u}
++#define APP_STORE_MAP {0xFC000u, 0xDC000u, 0xDA000u}
+ #define APP_SYSEX                        /* loops out to the computer: F0 7D 4D 4F ("MO") */
+ int app_sysex(const uint8_t *p, uint32_t n);
+ 

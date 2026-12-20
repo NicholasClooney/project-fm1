@@ -1,0 +1,24 @@
+{
+  "build_script_sha256": "8d0c3f9a985b1088de1b783d8f457e20b010f01aa39459c47ce7e0f0f49b68dd",
+  "zlib": "1.4",
+  "measurements": {
+    "D": {
+      "raw": 39492,
+      "zlib9": 28484,
+      "low_sram": 20972,
+      "entry": "0x1c28000",
+      "lzma": 25867,
+      "decoder_scratch": 8270,
+      "sha256": "85c267d900ad276e961f8615c9649e09daa461366fad89c3fbf1aa540e688f6e"
+    },
+    "E": {
+      "raw": 35636,
+      "zlib9": 25685,
+      "low_sram": 20512,
+      "entry": "0x1c28000",
+      "lzma": 23326,
+      "decoder_scratch": 8270,
+      "sha256": "989ff331995f9936f714b3d4ced3134bda68fb0123efe47d9ce4ff70d614baaf"
+    }
+  }
+}

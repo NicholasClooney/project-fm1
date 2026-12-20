@@ -1,0 +1,453 @@
+[
+  {
+    "name": "Tidepool Sleep 3",
+    "repo": null,
+    "commit": null,
+    "references": {
+      "firmware/app.h": {
+        "lines": "13-16",
+        "sha256": "bf5a9a6656306a9c7fef47e45d9c6624ef9bef8ff24d404ebdc608d70474b90c"
+      },
+      "firmware/fm1.toml": {
+        "lines": "1-23",
+        "sha256": "ee80ec76db07fa80347583fec41e8ffe4c79c427f930f8f878170624af19a1d9"
+      },
+      "base/tools/build.py": {
+        "lines": "888-907",
+        "sha256": "8d0c3f9a985b1088de1b783d8f457e20b010f01aa39459c47ce7e0f0f49b68dd"
+      },
+      "base/bsp/loader/ldr_core.c": {
+        "lines": "220-245",
+        "sha256": "14d5ca8b6bc9ad613d4c31948c2bf19b21f29db1b89655f7eaf2e34634e74718"
+      },
+      "base/bsp/chip/ota.c": {
+        "lines": "15-18",
+        "sha256": "b94cc51bedc292c7efdc5280465467cda4f91e418ebc78bdf8596bf50a955dba"
+      }
+    },
+    "claims": [
+      [
+        "0xfc000",
+        "0xfe000",
+        "A/B pair"
+      ],
+      [
+        "0xdc000",
+        "0xde000",
+        "A/B pair"
+      ],
+      [
+        "0x97000",
+        "0x99000",
+        "A/B pair"
+      ],
+      [
+        "0x99000",
+        "0x9b000",
+        "A/B pair"
+      ],
+      [
+        "0x9b000",
+        "0x9d000",
+        "A/B pair"
+      ],
+      [
+        "0x9d000",
+        "0x9f000",
+        "A/B pair"
+      ],
+      [
+        "0x9f000",
+        "0xa1000",
+        "A/B pair"
+      ],
+      [
+        "0xa1000",
+        "0xa3000",
+        "A/B pair"
+      ],
+      [
+        "0xa3000",
+        "0xa5000",
+        "A/B pair"
+      ],
+      [
+        "0xa5000",
+        "0xa7000",
+        "A/B pair"
+      ],
+      [
+        "0xa7000",
+        "0xa9000",
+        "A/B pair"
+      ],
+      [
+        "0xa9000",
+        "0xab000",
+        "A/B pair"
+      ],
+      [
+        "0xab000",
+        "0xad000",
+        "A/B pair"
+      ],
+      [
+        "0xad000",
+        "0xaf000",
+        "A/B pair"
+      ],
+      [
+        "0xaf000",
+        "0xb1000",
+        "A/B pair"
+      ],
+      [
+        "0xb1000",
+        "0xb3000",
+        "A/B pair"
+      ],
+      [
+        "0xb3000",
+        "0xb5000",
+        "A/B pair"
+      ],
+      [
+        "0xb5000",
+        "0xb7000",
+        "A/B pair"
+      ],
+      [
+        "0xb7000",
+        "0xb9000",
+        "A/B pair"
+      ],
+      [
+        "0xde000",
+        "0xe0000",
+        "A/B pair"
+      ]
+    ],
+    "install_end": "0x93000",
+    "notes": "Use the exact Sleep 3 source archive. Standard pairs cross-checked with build/store_probe.ll. Loader cleanup depends on the outgoing firmware.",
+    "fwsc_sha256": "05e7799f664dbc5055b3d27826a693ed9458b9c9bed6ace15a8864159b9f465a"
+  },
+  {
+    "name": "Tidepool upstream",
+    "repo": "pjh-133/tidepool-fm1",
+    "commit": "3c2e5884e62fbd02b69433ccd03d47885f020646",
+    "references": {
+      "firmware/app.h": {
+        "lines": "13-15",
+        "sha256": "630bf690051e3c32e5e692825d26134f69761949a3218051a693c88375d6f1fb"
+      },
+      "firmware/fm1.toml": {
+        "lines": "1-12",
+        "sha256": "8dddc9657bb51b21734059b125f2208793eca6b95e56bd58d29e3836b959dc2d"
+      }
+    },
+    "claims": [
+      [
+        "0xfc000",
+        "0xfe000",
+        "A/B pair"
+      ],
+      [
+        "0xdc000",
+        "0xde000",
+        "A/B pair"
+      ],
+      [
+        "0x97000",
+        "0x99000",
+        "A/B pair"
+      ],
+      [
+        "0x99000",
+        "0x9b000",
+        "A/B pair"
+      ],
+      [
+        "0x9b000",
+        "0x9d000",
+        "A/B pair"
+      ],
+      [
+        "0x9d000",
+        "0x9f000",
+        "A/B pair"
+      ],
+      [
+        "0x9f000",
+        "0xa1000",
+        "A/B pair"
+      ],
+      [
+        "0xa1000",
+        "0xa3000",
+        "A/B pair"
+      ],
+      [
+        "0xa3000",
+        "0xa5000",
+        "A/B pair"
+      ],
+      [
+        "0xa5000",
+        "0xa7000",
+        "A/B pair"
+      ],
+      [
+        "0xa7000",
+        "0xa9000",
+        "A/B pair"
+      ],
+      [
+        "0xa9000",
+        "0xab000",
+        "A/B pair"
+      ],
+      [
+        "0xab000",
+        "0xad000",
+        "A/B pair"
+      ],
+      [
+        "0xad000",
+        "0xaf000",
+        "A/B pair"
+      ],
+      [
+        "0xaf000",
+        "0xb1000",
+        "A/B pair"
+      ],
+      [
+        "0xb1000",
+        "0xb3000",
+        "A/B pair"
+      ],
+      [
+        "0xb3000",
+        "0xb5000",
+        "A/B pair"
+      ],
+      [
+        "0xb5000",
+        "0xb7000",
+        "A/B pair"
+      ]
+    ],
+    "install_end": "0x93000",
+    "notes": "fm1-base default slot assumed. Build flags and installed loader version unverified."
+  },
+  {
+    "name": "MOSS-1",
+    "repo": "theowecker/fm1-moss",
+    "commit": "ee713ea74b30948b1bc19b313f953361deddc953",
+    "references": {
+      "app/app.h": {
+        "lines": "15-16",
+        "sha256": "00ff0735a48dd474ee20c059b274cc2f66f5fbafdb8bcfe18b539a666723a8f0"
+      },
+      "app/app.c": {
+        "lines": "1558-1562",
+        "sha256": "0f7399decc1e910a5f3a8167a690de0294855d18fa6370aeee43f09502071f29"
+      },
+      "app/fm1.toml": {
+        "lines": "1-12",
+        "sha256": "f803104221b8538ac376f368639371844f385317c214fd99abc791290bf545e7"
+      }
+    },
+    "claims": [
+      [
+        "0xfc000",
+        "0xfe000",
+        "A/B pair"
+      ],
+      [
+        "0xdc000",
+        "0xde000",
+        "A/B pair"
+      ],
+      [
+        "0xd8000",
+        "0xda000",
+        "A/B pair"
+      ]
+    ],
+    "install_end": "0x93000",
+    "notes": "OBJ_SLOTS saves overlap the 128 and 140 KiB candidates."
+  },
+  {
+    "name": "FM1 Open V14",
+    "repo": "m-vave/fm1_open",
+    "commit": "1c93fc6b3cf8a121b0cd1f96c117583972779087",
+    "references": {
+      "sdk/Package.cs": {
+        "lines": "13-13",
+        "sha256": "1073026536b64f0d90a60f1a4229703a7fd8d2eaefee2310d8161a4dabdbe2dd"
+      },
+      "sdk/Build.ps1": {
+        "lines": "346-346",
+        "sha256": "cd941fe58ac5203b19b64dd0c9d050aca282af601426b34c498f0a8c55ef0b45"
+      }
+    },
+    "claims": [
+      [
+        "0x7c000",
+        "0xff000",
+        "Reserved user area (Package.cs lines 143\u2013152)"
+      ]
+    ],
+    "install_end": null,
+    "notes": "Separate project from stock V15/V16. SDK implementation not audited."
+  },
+  {
+    "name": "fm1-dock",
+    "repo": "joakimeriksson/fm1-dock",
+    "commit": "2358f4f54eb515f7dc9096b0ee8c732c1b96ac8e",
+    "references": {
+      "firmware/src/dock.c": {
+        "lines": "161-170",
+        "sha256": "8045c989444f82b4efa532a19a48c3237ae52a56ab8977ddeeb634c99aaee238"
+      },
+      "firmware/loader/ldr_core.c": {
+        "lines": "40-43",
+        "sha256": "103e18fc76be9b957608eaf7d22ae258c2f4c55b4825c457c48cf360bde3f07a"
+      }
+    },
+    "claims": [
+      [
+        "0x96000",
+        "0xe0000",
+        "Module deployment range"
+      ]
+    ],
+    "install_end": "0x93000",
+    "notes": "FM-1 branch only. Module deployments can overwrite the reserve later."
+  },
+  {
+    "name": "Felucca",
+    "repo": "hugelton/Felucca",
+    "commit": "63ab98e36e3b55c01864adb13a68d2f4107d34bd",
+    "references": {
+      "firmware/src/eng_sample.c": {
+        "lines": "41-46",
+        "sha256": "80fa0769b8a3f7ab875120c8ba75bde94a041d3d4912a74e52b8e22380cee433"
+      },
+      "firmware/src/storage.c": {
+        "lines": "20-26",
+        "sha256": "678785d07ca3bb90ec5adf41e8be4a483d9feb0bbf6266353e3ed4e24e131b17"
+      },
+      "firmware/loader/ldr_core.c": {
+        "lines": "32-37",
+        "sha256": "49001288a81b1471961b499e74933e4c0a9b68dac13886af6b4dd07ad8a266b8"
+      }
+    },
+    "claims": [
+      [
+        "0xa0000",
+        "0xdc000",
+        "User samples 1\u20133"
+      ]
+    ],
+    "install_end": "0x93000",
+    "notes": "Three 80 KiB slots, even when empty."
+  },
+  {
+    "name": "SLOOP",
+    "repo": "isod89/sloop-fm1",
+    "commit": "bac9c05ea7627449405aa10e48da21d75b6c8c56",
+    "references": {
+      "firmware/src/eng_sample.c": {
+        "lines": "39-45",
+        "sha256": "70fa16261d23dcd8fea4762a4d4813830d5df58d786500d0df080f05751b26a1"
+      },
+      "firmware/src/storage.c": {
+        "lines": "20-26",
+        "sha256": "0e687d1ff7713d933f6a3a999c62f7905cae2675f0bbc65644d773eddb148360"
+      },
+      "firmware/loader/ldr_core.c": {
+        "lines": "32-37",
+        "sha256": "389aa2e09e74fdac184221edd9b8b7d76eb59ec3dabd11008cbb06081f9fe1de"
+      }
+    },
+    "claims": [
+      [
+        "0xa0000",
+        "0xdc000",
+        "User samples 1\u20133"
+      ]
+    ],
+    "install_end": "0x93000",
+    "notes": "Three 80 KiB slots, even when empty."
+  },
+  {
+    "name": "fm-evergreen / JIANT",
+    "repo": "Comradevergreen/fm-evergreen",
+    "commit": "75a17b72d3bfebdcf9151dbdc88913df220960db",
+    "references": {
+      "firmware/src/storage.c": {
+        "lines": "79-82",
+        "sha256": "174085629a316b1ce7c5b5a4af9cc903e5f9f8623b107c41252524dffe1f8f22"
+      },
+      "firmware/loader/ldr_core.c": {
+        "lines": "32-36",
+        "sha256": "0b919ec622b35684cf6bd6058d8b700e5d6ba077287308316f45e0cb0b4e252e"
+      }
+    },
+    "claims": [
+      [
+        "0xa0000",
+        "0xd8000",
+        "28 song objects"
+      ],
+      [
+        "0xd8000",
+        "0xda000",
+        "Song index"
+      ]
+    ],
+    "install_end": "0x93000",
+    "notes": "Offset calculation at lines 79\u201382 overrides the older comment at line 21."
+  },
+  {
+    "name": "OG Synth (public portion)",
+    "repo": "mikejohnsonbeats/OG-Synth-source",
+    "commit": "246a16a5c9edbdfa213d04a7444429d371a349ae",
+    "references": {
+      "app/app.h": {
+        "lines": "56-80",
+        "sha256": "a480bfb0c5da77106bfd3d1f93943dd7cee37da69215f9339084c2c5c5c53c71"
+      },
+      "app/fm1.toml": {
+        "lines": "16-19",
+        "sha256": "2b69116866f08af83dd973198d8dd26117682d8586bcfeb3ffaa48623f038dd0"
+      }
+    },
+    "claims": [
+      [
+        "0xba000",
+        "0xc0000",
+        "Resource islands 9\u201311"
+      ],
+      [
+        "0xcd000",
+        "0xce000",
+        "Spare"
+      ],
+      [
+        "0xdb000",
+        "0xdc000",
+        "Spare"
+      ],
+      [
+        "0xc0000",
+        "0xdc000",
+        "Custom stores and islands"
+      ]
+    ],
+    "install_end": null,
+    "notes": "Partial conflict evidence only. Extra regions and custom storage require manual review."
+  }
+]

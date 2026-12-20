@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>FM-1 · Flash Inspector</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f4f4ec;--muted:#a9b8b7;--line:#354144;--mint:#8ce9c7;--blue:#7eaffb;--orange:#ff9467;--gold:#f1ce78;--pane:#182023}
+body{background:#0e1416;margin:0;font:15px/1.6 system-ui,"PingFang SC",sans-serif;color:var(--ink)}
+main{max-width:1080px;margin:auto;padding:22px clamp(14px,4vw,42px) 54px}
+header,.row,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:0 0 18px}
+.brand,.eyebrow,code,.num{font:600 13px/1.5 ui-monospace,"SFMono-Regular",Consolas,monospace}
+.brand{letter-spacing:.09em;color:var(--mint)}.logo{display:inline-block;width:19px;height:16px;margin-right:10px;vertical-align:-3px;background:repeating-linear-gradient(90deg,var(--mint) 0 4px,transparent 4px 7px);transform:skew(-14deg)}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.04em;margin-top:22px}h2{font-size:18px}
+p,small,.muted,.legend{color:var(--muted)}p{margin-top:5px}small,.legend{font-size:13px}
+.eyebrow{color:var(--mint);letter-spacing:.1em;font-size:11px;margin-bottom:7px}
+section,.file{padding:clamp(15px,2vw,24px);border:1px solid var(--line);background:var(--pane);border-radius:16px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 14px}
+section+section{margin-top:14px}button,select,.act{font:inherit;border:1px solid #49605e;border-radius:9px;padding:9px 14px;cursor:pointer;background:#233030;color:var(--ink);max-width:100%;min-height:42px}
+button:hover,.act:hover,select:hover{border-color:var(--mint)}.act{display:inline-block;background:var(--mint);color:#102622;font-weight:650;border:none;position:relative}
+.act:focus-within,button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:3px}
+input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.file code,.digest{display:block;overflow-wrap:anywhere;font-size:12px;user-select:all;margin-top:7px}
+.file p{overflow-wrap:anywhere}.good{color:var(--mint)}.warn{color:var(--gold)}.bad{color:var(--orange)}
+#verdict{font-size:19px;font-weight:650;line-height:1.45}
+#summary{border-left:4px solid var(--mint)}#summary[data-tone=bad]{border-color:var(--orange)}#summary[data-tone=warn]{border-color:var(--gold)}
+#map{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:4px;margin:16px 0 10px}
+#map button{padding:0;min-height:0;aspect-ratio:1/1;border-radius:3px;border:1px solid #495554;background:#273135}
+#map .data,.data{background:var(--blue)}#map .blank,.blank{background:#49585d}#map .diff,.diff{background:var(--orange)}
+#map .reserve,.reserve{box-shadow:inset 0 0 0 2px var(--gold)}#map .picked{outline:2px solid white;outline-offset:1px}
+.legend{justify-content:flex-start;gap:8px 16px}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#detail,#report{margin-top:14px;background:#101719;padding:14px;border-radius:9px;font-size:14px;overflow-wrap:anywhere}
+#detail{font-family:ui-monospace,monospace}.options{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;margin-top:16px}select{display:block;margin-top:5px;width:100%}
+details{margin-top:10px;font-size:13px;color:var(--muted)}summary{cursor:pointer}footer{font-size:13px;margin-top:16px;color:var(--muted)}
+@media(max-width:680px){.grid,.options{grid-template-columns:1fr;gap:10px}#map{grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}.act,button,select{font-size:14px}.row{gap:8px}.brand{font-size:11px}}
+</style></head>
+<body><main>
+<header><div class="brand"><span class="logo"></span>FM-1 / FLASH INSPECTOR</div><button id="reset">清空</button></header>
+<h1>备份检查</h1>
+<p>选择 1 MiB 原始 Flash 镜像。文件只在本机处理，不上传、不写入设备。</p>
+<noscript>此工具需要支持 JavaScript 的浏览器。请用浏览器打开，文件预览器无法运行。</noscript>
+<div class="grid">
+<div class="file"><div class="eyebrow">01　/　USB</div><div class="row"><h2>基准备份</h2><label class="act">选择文件<input type="file" id="a" aria-label="USB 基准备份"></label></div><p id="an">M-Flasher 导出的原始文件</p><code id="ah"></code></div>
+<div class="file"><div class="eyebrow">02　/　WI-FI</div><div class="row"><h2>待验证备份</h2><label class="act">选择文件<input type="file" id="b" aria-label="Wi-Fi 待验证备份"></label></div><p id="bn">Recovery 下载的原始文件</p><code id="bh"></code></div>
+</div>
+<section id="summary" aria-live="polite"><div id="verdict"></div><p id="explain"></p></section>
+<section>
+<div class="row"><h2>扇区地图</h2><small id="count">256 × 4 KiB</small></div>
+<p id="scope"></p>
+<div id="map" aria-label="Flash 扇区，按地址从左到右排列"></div>
+<div class="legend"><span><i class="data"></i>含非 FF 数据</span><span><i class="blank"></i>全 FF</span><span><i class="diff"></i>两份不同</span><span><i class="reserve"></i>候选范围</span></div>
+<div id="detail" aria-live="polite"></div>
+<p>按地址从左到右、从上到下排列。点选扇区查看详情。全 FF 仍可能是预留空间。</p>
+</section>
+<section>
+<div class="row"><div><div class="eyebrow">PREFLIGHT　/　只读模拟</div><h2>Recovery 区域冲突检查</h2></div><label class="act">识别 .fwsc<input type="file" id="package" accept=".fwsc" aria-label="识别目标固件包"></label></div>
+<p>备份本身不自动匹配固件。手动选择源码样本，或选择目标固件包按 SHA-256 匹配已收录的构建。</p>
+<div class="options">
+<label>当前布局<select id="old"><option value="-1">未知</option></select></label>
+<label>目标布局<select id="target"><option value="-1">未知</option></select></label>
+<label>候选大小<select id="size"><option>64</option><option>96</option><option>128</option><option>140</option></select></label>
+</div>
+<small id="hash" class="digest"></small><div id="report" aria-live="polite"></div>
+<details><summary>布局来源和限制</summary><div id="refs"></div>
+<p>声明来自 FM-1 Recovery Lab 的 9 份源码快照与 2 份 MOSS 实验补丁。未覆盖所有运行期写入、原厂 VM、恢复出厂设置、OTA 和更新清理。地址上界均不含。仅用于发现冲突，不能批准安装。</p></details>
+</section>
+<footer>仅验证文件内容。备份可能包含设备标识和个人数据，请妥善保管。刷新或清空即可移除页面中的文件引用。</footer>
+</main>
+<script>
+'use strict';
+const profiles=[{"name": "Tidepool Sleep 3", "repo": null, "commit": null, "references": {"firmware/app.h": {"lines": "13-16", "sha256": "bf5a9a6656306a9c7fef47e45d9c6624ef9bef8ff24d404ebdc608d70474b90c"}, "firmware/fm1.toml": {"lines": "1-23", "sha256": "ee80ec76db07fa80347583fec41e8ffe4c79c427f930f8f878170624af19a1d9"}, "base/tools/build.py": {"lines": "888-907", "sha256": "8d0c3f9a985b1088de1b783d8f457e20b010f01aa39459c47ce7e0f0f49b68dd"}, "base/bsp/loader/ldr_core.c": {"lines": "220-245", "sha256": "14d5ca8b6bc9ad613d4c31948c2bf19b21f29db1b89655f7eaf2e34634e74718"}, "base/bsp/chip/ota.c": {"lines": "15-18", "sha256": "b94cc51bedc292c7efdc5280465467cda4f91e418ebc78bdf8596bf50a955dba"}}, "claims": [["0xfc000", "0xfe000", "A/B pair"], ["0xdc000", "0xde000", "A/B pair"], ["0x97000", "0x99000", "A/B pair"], ["0x99000", "0x9b000", "A/B pair"], ["0x9b000", "0x9d000", "A/B pair"], ["0x9d000", "0x9f000", "A/B pair"], ["0x9f000", "0xa1000", "A/B pair"], ["0xa1000", "0xa3000", "A/B pair"], ["0xa3000", "0xa5000", "A/B pair"], ["0xa5000", "0xa7000", "A/B pair"], ["0xa7000", "0xa9000", "A/B pair"], ["0xa9000", "0xab000", "A/B pair"], ["0xab000", "0xad000", "A/B pair"], ["0xad000", "0xaf000", "A/B pair"], ["0xaf000", "0xb1000", "A/B pair"], ["0xb1000", "0xb3000", "A/B pair"], ["0xb3000", "0xb5000", "A/B pair"], ["0xb5000", "0xb7000", "A/B pair"], ["0xb7000", "0xb9000", "A/B pair"], ["0xde000", "0xe0000", "A/B pair"]], "install_end": "0x93000", "notes": "Use the exact Sleep 3 source archive. Standard pairs cross-checked with build/store_probe.ll. Loader cleanup depends on the outgoing firmware.", "fwsc_sha256": "05e7799f664dbc5055b3d27826a693ed9458b9c9bed6ace15a8864159b9f465a"}, {"name": "Tidepool upstream", "repo": "pjh-133/tidepool-fm1", "commit": "3c2e5884e62fbd02b69433ccd03d47885f020646", "references": {"firmware/app.h": {"lines": "13-15", "sha256": "630bf690051e3c32e5e692825d26134f69761949a3218051a693c88375d6f1fb"}, "firmware/fm1.toml": {"lines": "1-12", "sha256": "8dddc9657bb51b21734059b125f2208793eca6b95e56bd58d29e3836b959dc2d"}}, "claims": [["0xfc000", "0xfe000", "A/B pair"], ["0xdc000", "0xde000", "A/B pair"], ["0x97000", "0x99000", "A/B pair"], ["0x99000", "0x9b000", "A/B pair"], ["0x9b000", "0x9d000", "A/B pair"], ["0x9d000", "0x9f000", "A/B pair"], ["0x9f000", "0xa1000", "A/B pair"], ["0xa1000", "0xa3000", "A/B pair"], ["0xa3000", "0xa5000", "A/B pair"], ["0xa5000", "0xa7000", "A/B pair"], ["0xa7000", "0xa9000", "A/B pair"], ["0xa9000", "0xab000", "A/B pair"], ["0xab000", "0xad000", "A/B pair"], ["0xad000", "0xaf000", "A/B pair"], ["0xaf000", "0xb1000", "A/B pair"], ["0xb1000", "0xb3000", "A/B pair"], ["0xb3000", "0xb5000", "A/B pair"], ["0xb5000", "0xb7000", "A/B pair"]], "install_end": "0x93000", "notes": "fm1-base default slot assumed. Build flags and installed loader version unverified."}, {"name": "MOSS-1 \u00b7 lab build", "repo": "theowecker/fm1-moss", "commit": "ee713ea74b30948b1bc19b313f953361deddc953", "references": {"app/app.h": {"lines": "15-16", "sha256": "00ff0735a48dd474ee20c059b274cc2f66f5fbafdb8bcfe18b539a666723a8f0"}, "app/app.c": {"lines": "1558-1562", "sha256": "0f7399decc1e910a5f3a8167a690de0294855d18fa6370aeee43f09502071f29"}, "app/fm1.toml": {"lines": "1-12", "sha256": "f803104221b8538ac376f368639371844f385317c214fd99abc791290bf545e7"}}, "claims": [["0xfc000", "0xfe000", "A/B pair"], ["0xdc000", "0xde000", "A/B pair"], ["0xd8000", "0xda000", "A/B pair"]], "install_end": "0x93000", "notes": "OBJ_SLOTS saves overlap the 128 and 140 KiB candidates.", "fwsc_sha256": "c28c1da15da8e0e3164e1dee42cc16bf8e28ef9c9056624ba040b28ce8e671a4"}, {"name": "FM1 Open V14", "repo": "m-vave/fm1_open", "commit": "1c93fc6b3cf8a121b0cd1f96c117583972779087", "references": {"sdk/Package.cs": {"lines": "13-13", "sha256": "1073026536b64f0d90a60f1a4229703a7fd8d2eaefee2310d8161a4dabdbe2dd"}, "sdk/Build.ps1": {"lines": "346-346", "sha256": "cd941fe58ac5203b19b64dd0c9d050aca282af601426b34c498f0a8c55ef0b45"}}, "claims": [["0x7c000", "0xff000", "Reserved user area (Package.cs lines 143\u2013152)"]], "install_end": null, "notes": "Separate project from stock V15/V16. SDK implementation not audited."}, {"name": "fm1-dock", "repo": "joakimeriksson/fm1-dock", "commit": "2358f4f54eb515f7dc9096b0ee8c732c1b96ac8e", "references": {"firmware/src/dock.c": {"lines": "161-170", "sha256": "8045c989444f82b4efa532a19a48c3237ae52a56ab8977ddeeb634c99aaee238"}, "firmware/loader/ldr_core.c": {"lines": "40-43", "sha256": "103e18fc76be9b957608eaf7d22ae258c2f4c55b4825c457c48cf360bde3f07a"}}, "claims": [["0x96000", "0xe0000", "Module deployment range"]], "install_end": "0x93000", "notes": "FM-1 branch only. Module deployments can overwrite the reserve later."}, {"name": "Felucca", "repo": "hugelton/Felucca", "commit": "63ab98e36e3b55c01864adb13a68d2f4107d34bd", "references": {"firmware/src/eng_sample.c": {"lines": "41-46", "sha256": "80fa0769b8a3f7ab875120c8ba75bde94a041d3d4912a74e52b8e22380cee433"}, "firmware/src/storage.c": {"lines": "20-26", "sha256": "678785d07ca3bb90ec5adf41e8be4a483d9feb0bbf6266353e3ed4e24e131b17"}, "firmware/loader/ldr_core.c": {"lines": "32-37", "sha256": "49001288a81b1471961b499e74933e4c0a9b68dac13886af6b4dd07ad8a266b8"}}, "claims": [["0xa0000", "0xdc000", "User samples 1\u20133"]], "install_end": "0x93000", "notes": "Three 80 KiB slots, even when empty."}, {"name": "SLOOP", "repo": "isod89/sloop-fm1", "commit": "bac9c05ea7627449405aa10e48da21d75b6c8c56", "references": {"firmware/src/eng_sample.c": {"lines": "39-45", "sha256": "70fa16261d23dcd8fea4762a4d4813830d5df58d786500d0df080f05751b26a1"}, "firmware/src/storage.c": {"lines": "20-26", "sha256": "0e687d1ff7713d933f6a3a999c62f7905cae2675f0bbc65644d773eddb148360"}, "firmware/loader/ldr_core.c": {"lines": "32-37", "sha256": "389aa2e09e74fdac184221edd9b8b7d76eb59ec3dabd11008cbb06081f9fe1de"}}, "claims": [["0xa0000", "0xdc000", "User samples 1\u20133"]], "install_end": "0x93000", "notes": "Three 80 KiB slots, even when empty."}, {"name": "fm-evergreen / JIANT", "repo": "Comradevergreen/fm-evergreen", "commit": "75a17b72d3bfebdcf9151dbdc88913df220960db", "references": {"firmware/src/storage.c": {"lines": "79-82", "sha256": "174085629a316b1ce7c5b5a4af9cc903e5f9f8623b107c41252524dffe1f8f22"}, "firmware/loader/ldr_core.c": {"lines": "32-36", "sha256": "0b919ec622b35684cf6bd6058d8b700e5d6ba077287308316f45e0cb0b4e252e"}}, "claims": [["0xa0000", "0xd8000", "28 song objects"], ["0xd8000", "0xda000", "Song index"]], "install_end": "0x93000", "notes": "Offset calculation at lines 79\u201382 overrides the older comment at line 21."}, {"name": "OG Synth (public portion)", "repo": "mikejohnsonbeats/OG-Synth-source", "commit": "246a16a5c9edbdfa213d04a7444429d371a349ae", "references": {"app/app.h": {"lines": "56-80", "sha256": "a480bfb0c5da77106bfd3d1f93943dd7cee37da69215f9339084c2c5c5c53c71"}, "app/fm1.toml": {"lines": "16-19", "sha256": "2b69116866f08af83dd973198d8dd26117682d8586bcfeb3ffaa48623f038dd0"}}, "claims": [["0xba000", "0xc0000", "Resource islands 9\u201311"], ["0xcd000", "0xce000", "Spare"], ["0xdb000", "0xdc000", "Spare"], ["0xc0000", "0xdc000", "Custom stores and islands"]], "install_end": null, "notes": "Partial conflict evidence only. Extra regions and custom storage require manual review."}, {"name": "MOSS-1 \u00b7 128 KiB patch", "fwsc_sha256": "dcb9d06d9620f428166d77d4cefb72dd441383e085adde3900b08a6118cbae19", "claims": [["0xfc000", "0xfe000", "pair"], ["0xdc000", "0xde000", "pair"], ["0xda000", "0xdc000", "pair"]], "install_end": "0x93000"}, {"name": "MOSS-1 \u00b7 140 KiB patch", "fwsc_sha256": "2c8e41b403c036d6ade5dff384778c21e2e3624e059340a40e4a6d35a24e1229", "claims": [["0xfc000", "0xfe000", "pair"], ["0xdc000", "0xde000", "pair"], ["0xde000", "0xe0000", "pair"]], "install_end": "0x93000"}];
+const $=id=>document.getElementById(id), N=1048576,S=4096,LO=0xb9000,
+ hex=n=>'0x'+n.toString(16).toUpperCase().padStart(5,'0'),
+ crcTable=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i>>>1^((i&1)?0xedb88320:0);return i>>>0});
+function crc(a){let c=-1;for(const b of a)c=(c>>>8)^crcTable[(c^b)&255];return ((~c)>>>0).toString(16).toUpperCase().padStart(8,'0')}
+async function sha(a){
+ if(!globalThis.crypto?.subtle)return null;
+ try{return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',a)),v=>v.toString(16).padStart(2,'0')).join('')}catch{return null}
+}
+function scan(a,b){
+ const sectors=[];let first=-1,total=0,changed=0,blank=0;
+ const ref=a||b;
+ for(let s=0;s<256;s++){
+  let diff=0,ff=0;
+  for(let i=s*S;i<(s+1)*S;i++){
+   if(ref&&ref[i]===255)ff++;
+   if(a&&b&&a[i]!==b[i]){diff++;if(first<0)first=i}
+  }
+  sectors.push({diff,ff});total+=diff;if(diff)changed++;if(ff===S)blank++;
+ }
+ return {first,total,changed,blank,sectors}
+}
+let A=null,B=null,stats=scan(null,null),picked=LO/S,gen={a:0,b:0,package:0},verified=false;
+const end=()=>LO+Number($('size').value)*1024;
+const cells=Array.from({length:256},(_,i)=>{
+ let btn=document.createElement('button');btn.type='button';btn.onclick=()=>{picked=i;map()};$('map').append(btn);return btn
+});
+function map(){
+ let ref=A||B;
+ $('scope').textContent=ref?('显示'+(A?' USB ':' Wi-Fi ')+'镜像 · '+stats.blank+' 个全 FF 扇区'):'尚未加载镜像。金色框标出预检范围。';
+ cells.forEach((btn,i)=>{
+  let {diff,ff}=stats.sectors[i];
+  const kind=!ref?'':diff?'diff':ff===S?'blank':'data';
+  btn.className=kind+(i*S>=LO&&i*S<end()?' reserve':'')+(i===picked?' picked':'');
+  btn.title=hex(i*S)+' · '+(!ref?'未知':diff?diff+' B 不同':ff===S?'全 FF':'含数据');
+  btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-pressed',i===picked?'true':'false');
+ });
+ let lo=picked*S,hi=lo+S;
+ const info=['#'+picked,hex(lo)+' – '+hex(hi)];
+ if(A)info.push('USB CRC32 '+crc(A.subarray(lo,hi)));
+ if(B)info.push('Wi-Fi CRC32 '+crc(B.subarray(lo,hi)));
+ if(A&&B)info.push(stats.sectors[picked].diff+' B 不同');
+ $('detail').textContent=info.join(' · ');
+}
+function refresh(){
+ stats=scan(A,B);let v,d,t='warn';
+ if(A&&B){
+  const suspect=[A,B].some(x=>x.every(b=>b===x[0]));
+  if(stats.total){
+   v=stats.total.toLocaleString()+' 字节不同';t='bad';picked=Math.floor(stats.first/S);
+   d=stats.changed+' 个扇区有差异，首处在 '+hex(stats.first)+'。若两次读取之间启动过固件，存档可能已变化。';
+  }else{
+   v='逐字节一致';t=suspect?'warn':'good';d='1,048,576 字节已全部比对。两份内容相同不代表可安全恢复。'
+  }
+  if(suspect)d+=' 检测到单一字节填满整份镜像，请重新读取。';
+ }else if(A||B){v='已读取一份备份';d='选择另一份备份进行逐字节比较。'}
+ else{v='等待备份';d='支持未封装的 1,048,576 字节文件。请先解压 ZIP。'}
+ $('verdict').textContent=v;$('verdict').className=t;$('explain').textContent=d;$('summary').dataset.tone=t;
+ map();report()
+}
+function say(parent,txt,kind=''){let p=document.createElement('p');p.textContent=txt;p.className=kind;parent.append(p)}
+function inspect(r,hi){
+ if(!r)return ['布局未知'];
+ const issues=[];
+ if(!r.install_end)issues.push('安装边界未知');
+ if(Number(r.install_end)>LO)issues.push('应用或旧分区清理可能覆盖');
+ for(const [a,b,label] of r.claims)if(+a<hi&&+b>LO)issues.push(label+' '+hex(+a)+' – '+hex(+b));
+ if(r.name.includes('patch'))issues.push('需迁移旧存档并检查蓝牙数据');
+ return issues
+}
+function report(){
+ const area=$('report'),refs=$('refs'),hi=end();area.replaceChildren();refs.replaceChildren();
+ say(area,hex(LO)+' – '+hex(hi)+' · '+(hi-LO)/1024+' KiB · '+(hi-LO)/S+' 个扇区','num');
+ let stop=false;
+ for(const [id,name] of [['old','当前'],['target','目标']]){
+  const r=profiles[$(id).value],issues=inspect(r,hi);
+  if(issues.length)stop=true;
+  say(area,name+' · '+(id==='target'&&verified?'构建已匹配':'手选模拟')+' · '+(issues.join('；')||'未发现已声明的重叠'),issues.length?'warn':'muted');
+  if(r)say(refs,name+' · '+r.name+' · '+(r.repo||'本地构建')+' '+(r.commit||'')+' '+Object.entries(r.references||{}).map(([k,v])=>k+' '+v.lines).join(', '));
+ }
+ for(const [x,name] of [[A,'USB'],[B,'Wi-Fi']])if(x){
+  let occupied=0;
+  for(let i=LO;i<hi;i+=S)if(x.subarray(i,i+S).some(b=>b!==255))occupied++;
+  if(occupied)stop=true;
+  say(area,name+' · '+occupied+' 个扇区含非 FF 数据',occupied?'warn':'muted')
+ }
+ say(area,stop?'停止 · 有冲突或关键信息缺失':'仍需复核 · 无法证明此范围安全',stop?'bad':'warn');
+ say(area,'此范围落在原厂 VM 内。Elite 016 更新暂存区及旧版擦除操作可能覆盖这里。')
+}
+async function load(k,f){
+ const g=++gen[k],pack=k==='package',name=$(pack?'hash':k+'n');
+ if(pack){verified=false;$('target').value='-1'}
+ else{if(k==='a')A=null;else B=null;$(k+'h').textContent=''}
+ name.textContent=f?'读取中…':'';name.className='digest';refresh();if(!f)return;
+ try{
+  if(pack?(!f.size||f.size>4194304):f.size!==N)throw Error(pack?'请选择 4 MiB 以内的非空固件包':'文件长度不符。需要 1,048,576 B，实际 '+f.size.toLocaleString()+' B。');
+  const bytes=new Uint8Array(await f.arrayBuffer()),digest=await sha(bytes);
+  if(g!==gen[k])return;
+  if(bytes.length!==f.size)throw Error('读取不完整，请重新选择。');
+  const hash=digest||'当前浏览器无法计算 SHA-256，请在安全上下文中打开';
+  if(pack){
+   const idx=digest?profiles.findIndex(r=>r.fwsc_sha256===digest):-1;
+   verified=idx>=0;$('target').value=String(idx);
+   name.textContent=(verified?'已匹配':'未识别')+' · '+f.name+' · '+hash
+  }else{
+   if(k==='a')A=bytes;else B=bytes;
+   name.textContent=f.name+' · 1 MiB';
+   $(k+'h').textContent='CRC32 '+crc(bytes)+' · SHA-256 '+hash
+  }
+ }catch(e){if(g!==gen[k])return;name.textContent=e.message;name.className='bad'}
+ refresh()
+}
+for(const id of ['old','target']){
+ profiles.forEach((r,i)=>$(id).add(new Option(r.name,i)));
+ $(id).onchange=()=>{if(id==='target'){gen.package++;verified=false;$('hash').textContent='';$('package').value=''}report()}
+}
+$('size').onchange=()=>{map();report()};
+for(const id of ['a','b','package'])$(id).onchange=()=>{const f=$(id).files[0];$(id).value='';load(id,f)};
+$('reset').onclick=()=>{
+ A=B=null;verified=false;picked=LO/S;
+ for(const id of ['a','b','package']){gen[id]++;$(id).value=''}
+ for(const id of ['old','target'])$(id).value='-1';
+ $('size').value='64';
+ for(const id of ['hash','ah','bh'])$(id).textContent='';
+ $('an').textContent='M-Flasher 导出的原始文件';$('bn').textContent='Recovery 下载的原始文件';
+ $('an').className=$('bn').className='';refresh()
+};
+refresh()
+</script></body></html>

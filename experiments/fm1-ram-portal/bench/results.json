@@ -1,0 +1,69 @@
+{
+  "build_script_sha256": "8d0c3f9a985b1088de1b783d8f457e20b010f01aa39459c47ce7e0f0f49b68dd",
+  "zlib": "1.4",
+  "measurements": {
+    "A": {
+      "raw": 768,
+      "zlib9": 661,
+      "low_sram": 556,
+      "entry": "0x1c28000",
+      "lzma": 651,
+      "decoder_scratch": 8270,
+      "sha256": "ceaf4765b3cf9f390d1e8baa7e10176be44e6aac23effebabc9d08fe559516e4"
+    },
+    "B": {
+      "raw": 43868,
+      "zlib9": 31271,
+      "low_sram": 22348,
+      "entry": "0x1c28000",
+      "lzma": 28167,
+      "decoder_scratch": 8270,
+      "sha256": "0892948ef1137423de2c25a904875e567167f7a9dc4339937ebef8c6fd7bac65"
+    },
+    "C": {
+      "raw": 66032,
+      "zlib9": 47690,
+      "low_sram": 32280,
+      "entry": "0x1c28000",
+      "lzma": 42775,
+      "decoder_scratch": 8270,
+      "sha256": "379684a42f43af1e425afdf26bf1335fcf34fd0f7dc2ecfd32421849fe26a44d"
+    },
+    "X": {
+      "raw": 70180,
+      "zlib9": 50795,
+      "low_sram": 33880,
+      "entry": "0x1c28000",
+      "lzma": 45558,
+      "decoder_scratch": 8270,
+      "sha256": "46bf78d867b513061909cf154acb88e4b4b31d6c43ef829ef77cc53d729d4b2b"
+    },
+    "D": {
+      "raw": 70520,
+      "zlib9": 51079,
+      "low_sram": 37992,
+      "entry": "0x1c28000",
+      "lzma": 45779,
+      "decoder_scratch": 8270,
+      "sha256": "ce1337eefc2ac02c59b27aaa303ac2bc9775ba850b7dd2b88b7c14adaa211006"
+    },
+    "E": {
+      "raw": 70684,
+      "zlib9": 51216,
+      "low_sram": 42104,
+      "entry": "0x1c28000",
+      "lzma": 45965,
+      "decoder_scratch": 8270,
+      "sha256": "86b7b919c687c6644bb7a72f5fd2bb28d665b3c13e3fa2070c042bf5a4760532"
+    },
+    "L": {
+      "raw": 1144,
+      "zlib9": 1028,
+      "low_sram": 0,
+      "entry": "0x1c28000",
+      "lzma": 1018,
+      "decoder_scratch": 8270,
+      "sha256": "7572f56ff3ad377028e5687685551547075688673198faebbe43780efd78a5e3"
+    }
+  }
+}

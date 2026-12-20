@@ -1,0 +1,15 @@
+  ok autosave == 1
+  ok config == 1
+  ok autosave == 0
+  ok config == 0
+  ok dirty == 1
+  ok autosave == 0
+  ok wanted == 0
+  ok dirty == 1
+  ok dirty == 0
+  ok want8 == 1
+  ok autosave == 1
+  ok dirty == 0
+  ok autosave == 1
+  ok wanted == 2
+host: 21430 ms simulated, 733 blits, render 0.8% of real time (host CPU)
