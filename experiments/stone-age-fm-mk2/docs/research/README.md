@@ -4,3 +4,4 @@
 - [round1-ratings.md](round1-ratings.md): round 1 ratings, the user's comments and the rules for round 2 and later.
 - [ear-model.md](ear-model.md): ridge model that predicts the ratings from audio features (LOO rho 0.52 on 25); for ranking and pruning only.
 - [round3-ratings.md](round3-ratings.md): round 3 ratings (all 1 to 3), the user's comment on volume and 空灵, the level-and-space diagnosis.
+- [synthetic-anchor.md](synthetic-anchor.md): FM drums and bass fitted to the Demucs stems, anchor c06 rebuilt with them, loss numbers.

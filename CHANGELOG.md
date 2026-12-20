@@ -1,5 +1,12 @@
 # Changelog
 
+## FM drums and bass fitted to the t0 stems
+
+`v0.59.0` · 2026-12-20 · Feature
+
+- `candidates/synth_drums_bass.py` searches emu FM voices for three drum classes and the bass against the Demucs stems and rebuilds c06 with them; see `docs/research/synthetic-anchor.md`.
+- The fit is slightly worse than the sample parts (drums loss 2.09 against 1.79). The Dry part is still sample audio.
+
 ## Layer rounds no longer overwrite rounds 3 and 4
 
 `v0.58.1` · 2026-12-19 · Fix
