@@ -2,7 +2,7 @@
 
 Custom firmware for the M-VAVE FM1, one folder each. See [Tidepool firmware import](../docs/development/tidepool-import.md) for how a folder is imported, updated and exported.
 
-- [tidepool](tidepool/README.md): the Tidepool ambient loop instrument, a squashed subtree of upstream `pjh-133/tidepool-fm1` with our changes on top (Bluetooth audio, autosave, browser emulator).
+- [tidepool](tidepool/README.md): the Tidepool ambient loop instrument, a squashed subtree of upstream `pjh-133/tidepool-fm1` with our changes on top (Bluetooth audio, autosave with a 1-60 s delay, a GLO-hold sleep timer, browser emulator).
 
 ## Autosave status
 

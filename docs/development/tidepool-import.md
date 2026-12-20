@@ -18,8 +18,14 @@ Upstream history stays upstream. Native `git subtree add/pull` makes merge commi
 2. Bluetooth: bump fm1-base to the Bluetooth-audio revision and send A2DP audio from the FX button. Self-contained: it must export alone onto upstream, so it never touches autosave or WebAssembly code.
 3. Autosave: per-scene loop persistence, debounced autosave, the HOME config screen. Ours only, not for upstream. Works on a real FM1 (user's hardware test).
 4. WebAssembly emulator and WebMIDI installer. Ours only, not for upstream.
+5. Sleep3 features, from the offline "Tidepool BT Sleep3" snapshot (an untrusted download, hand-diffed against our tree), one commit per feature with a `Tidepool-Feature:` trailer, each building and passing the host tests alone. Ours only, not for upstream:
+   - `sleep`: long-press GLO opens a Sleep menu (screen level, key lights, 1-120 min timer, fade-out); enables `backlight = true` in `fm1.toml`.
+   - `autosave-delay`: the HOME Config screen picks a 1-60 s autosave delay with SELECT.
+   - `knob-turns`: Sleep rows and the loop knobs share one 0-100 `panel_value()` step, so a reversal at the end of a row acts at once; adds the last-turn readout.
 
 Only the Bluetooth commit is meant to go upstream.
+
+The Sleep3 snapshot's `base` and `bsp` are byte-identical to fm1-base `3a13209` and felucca-bsp `033f827`, our existing pins (checked 2026-12-20 with `diff -r`), and fm1-base already has `plat_backlight`, so no pin bump. Its `.fwsc`, `.html`, screenshots, `midi_out.txt` and `web/` build output are not committed; the `.fwsc` is kept in the gitignored `scratch/firmware-builds/` for reference. Nothing was flashed. Host tests need Pillow: run `uv sync --frozen` in `firmware/tidepool/base` (creates an ignored `.venv`) and build with `base/.venv/bin/python base/tools/build.py firmware --host`.
 
 ## Update from upstream
 
