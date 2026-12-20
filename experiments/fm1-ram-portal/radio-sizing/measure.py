@@ -162,7 +162,7 @@ def prepare_strip(work):
     return boot
 
 
-def measure(name, obj, tools, boot=Path("scratch/B")):
+def measure(name, obj, tools, boot=Path("scratch/B"), *, encoder=None):
     out = Path("scratch/m45") / name
     out.parent.mkdir(exist_ok=True)
     build = boot / "build"
@@ -187,7 +187,7 @@ def measure(name, obj, tools, boot=Path("scratch/B")):
     subprocess.run(link, check=True)
     subprocess.run([copy, "-O", "binary", "-j", ".text", elf, raw], check=True)
     subprocess.run([sys.executable, build.parent / "tools/pack_stage1.py", raw, pack], check=True,
-                   env=dict(os.environ, UPKR=str(HERE / "greedy.py")))
+                   env=dict(os.environ, UPKR=encoder or str(HERE / "greedy.py")))
     subprocess.run(["scratch/m45/check", pack, raw], check=True, stdout=subprocess.DEVNULL)
     symbols = subprocess.check_output([tools / "llvm-nm", elf], text=True)
     end = int(re.search(r"^(\w+) . __ram_end$", symbols, re.M)[1], 16)
@@ -200,6 +200,8 @@ def measure(name, obj, tools, boot=Path("scratch/B")):
         for sym in ("ble_wl82_rx_irq", "ble_wl82_event_irq", "ble_ll_send", "fm1_ble_rf_exec", "rx_loop"):
             if not re.search(r" " + sym + "$", symbols, re.M):
                 raise ValueError(sym)
+    if encoder:
+        return s0, init, end, total
     print(name, s0, raw.stat().st_size + s0, total, 25507 - total, hex(init), hex(end), end - 0x1c09300)
     if name == "base" and hashlib.sha256(raw.read_bytes()).hexdigest() != "2b0553461a7473f10e195c758d4e4f09591dc1e64444e249857280a2edcaf759":
         raise ValueError("M44 baseline drift")

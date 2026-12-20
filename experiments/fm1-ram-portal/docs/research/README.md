@@ -8,3 +8,4 @@
 - [ble-budget.md](ble-budget.md) breaks down the linked BLE cost and measures a bidirectional GATT echo with and without status.
 - [rom-wireless.md](rom-wireless.md) checks WL82 mask ROM evidence for reusable BLE and Wi-Fi services.
 - [boot-compression.md](boot-compression.md) compares linked receiver sizes, host codecs and unpack memory limits.
+- [rf-minimization.md](rf-minimization.md) profiles BLE RF startup and tests lossless replay compression against the boot limits.
