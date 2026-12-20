@@ -1,5 +1,12 @@
 # Changelog
 
+## Detect a closed sender with buffered header bytes
+
+`v0.84.1` · 2026-12-20 · Fix
+
+- The 4 KiB probe can distinguish a peer FIN from a drained receive ring, so HTTP can identify incomplete headers promptly.
+- Backup 02 and its EOF behavior are unchanged. Device testing remains pending.
+
 ## Check a 4 KiB transfer from the Phase 3.5 browser page
 
 `v0.84.0` · 2026-12-20 · Feature

@@ -4,6 +4,8 @@
 
 ## Run offline from the experiment root
 
+Use Rust with edition 2024 support and Python with Playwright installed (tested with Python 3.13 and Playwright 1.66.1). The headless test defaults to Google Chrome under macOS /Applications. Set `CHROME` to the browser executable elsewhere.
+
 ```sh
 python3 -B rust-poc/phase35/check.py
 export TOOLCHAIN=/absolute/path/to/pi32v2-llvm
@@ -11,11 +13,15 @@ export PI32V2_RUST=/absolute/path/to/pi32v2-rust
 python3 -B rust-poc/phase35/build.py
 ```
 
-The host check compares two zlib vectors, runs unchanged Phase 02 Rust tests, receiver tests and transport tests, then passes a loopback executable to the headless browser test. Use host Rust with edition 2024 support. Only the host uses a dummy key.
+The host check compares two zlib vectors, runs unchanged Phase 02 Rust tests, receiver tests and transport tests, then passes a loopback executable to the headless browser test. Only the host uses a dummy key.
 
 ## What changed from Backup 02
 
 Backup's anonymous 1…204800-byte probe returned a checksum. This overlay retains TCP rings, Wi-Fi, QR, REC and `wire::update`. It drops raw Backup and UDP probe handling. A single shared parser adapts Phase 03 field and decimal checks for public `GET /` with no body and `POST /probe` with the current non-placeholder X-FM1 key and Content-Length 4096. Headers including the terminator fit in 2048 bytes. Duplicate fields, Transfer-Encoding and buffered excess fail.
+
+While a POST owns the receiver, another complete non-GET header within the limit gets 409 before route or key checks. Retry once the owner releases the slot. A 409 says nothing about the key. A 403 calls for a fresh QR scan.
+
+The staged TCP module includes `peer_fin.rs` so HTTP can detect a truncated header even while the receive ring holds unread bytes. The existing `eof` still requires an empty ring. A FIN alone cannot rule out a complete buffered request.
 
 Each slice updates the running CRC from all ones, then is discarded. Exactly 4096 consumed bytes permit one receipt. The browser pattern yields `{"bytes":4096,"crc32":"a2912082"}`. Other bodies of that length yield their own CRC. The browser must verify both fields.
 

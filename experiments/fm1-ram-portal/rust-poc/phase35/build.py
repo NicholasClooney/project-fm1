@@ -21,8 +21,10 @@ def replace(text, start, end, new):
 
 def overlay(root):
     wifi = root / "apps/wifi"
-    for name in ("receiver.rs", "http.rs", "index.html"):
+    for name in ("receiver.rs", "http.rs", "index.html", "peer_fin.rs"):
         shutil.copyfile(PHASE / name, wifi / name)
+    with (wifi / "tcp.rs").open("a") as tcp:
+        tcp.write('\ninclude!("peer_fin.rs");\n')
     main = wifi / "main.rs"
     code = main.read_text().replace("mod raw;", """mod receiver;
 #[unsafe(no_mangle)]
