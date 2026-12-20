@@ -23,6 +23,7 @@ static int fail(void) {
 // One fresh synthetic epoch per reset. Trace counter units are virtual us.
 int bridge_start(M61IO io, unsigned key, unsigned value) {
     unsigned now;
+    if (phase) return fail();
     trace = io;
     if (!m68_radio_upload(&trace, key, value) || !m68_radio_time(&trace, &now) ||
         !inject(BEGIN, 0, LENGTH) ||
@@ -44,21 +45,29 @@ static bool deliver(void) {
     return state.tx_len == 2 || ll_send(&air, state.tx+2, state.tx_len-2);
 }
 
-// Separate caller-owned packet buffers. -1 terminal, 0 silent, 1 TX.
+// Separate caller-owned packet buffers. -1 terminal, 0 silent, 1 TX, 2 final TX.
 int bridge_step(const ll_packet *in, ll_packet *out) {
     unsigned now;
     if (phase != STOP_INPUT || !m68_radio_time(&trace, &now)) return fail();
     int tx = ll_step(&air, now, in, out);
     if (!m68_radio_channel(&trace, tx ? out->channel : air.channel)) return fail();
-    if (!air.connected) return state.connected ? fail() : tx;
+    if (!air.connected) {
+        if (!state.connected) return tx; // advertising
+        fail(); // Invalidate staging even when LL scheduled a final reply.
+        return tx ? 2 : -1;
+    }
     if (!state.connected && !inject(CONNECT, 0, 0)) return fail();
     if (!air.tx_len && !deliver()) return fail();
     return tx;
 }
 
 int bridge_stop(unsigned op, unsigned tick, unsigned evidence, unsigned hazards) {
-    if (!air.connected || air.tx_len || air.rx_len ||
-        !m61_shutdown(1, tick, op, evidence, hazards)) return fail();
+    unsigned now;
+    // The last ACK may precede shutdown by a full supervision interval.
+    if (!air.connected ||
+        (phase == STOP_INPUT && op == STOP_INPUT &&
+         (!m68_radio_time(&trace, &now) || (int32_t)(now - air.deadline) >= 0)) ||
+        air.tx_len || air.rx_len || !m61_shutdown(1, tick, op, evidence, hazards)) return fail();
     if (op == SPY) ll_disconnect(&air, 0);
     return 0;
 }

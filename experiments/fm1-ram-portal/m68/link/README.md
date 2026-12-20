@@ -27,22 +27,32 @@ roots and host decoder round trips. Budget failure does not fail the audit.
 
 The three bridge functions are additional linker roots. PLAY still performs
 one synthetic M61 dispatch. The host drives the bridge separately, once per
-fresh reset, with caller-owned packets and a synchronous trace callback.
+fresh reset, with caller-owned packets and a synchronous, non-reentrant trace callback.
 The central and callback implementation are excluded from target sizes.
 
 - `bridge_start` traces one SPI upload and uses M53 advertising data.
+  A second start aborts the session before any I/O, even after disconnect.
 - `bridge_step` reads virtual microseconds, steps LL and logs the channel.
   LL owns the outer clock and sequence bits. M53 sees an ordered inner
   connection with fixed synthetic parameters. Each complete L2CAP frame
   becomes a TICK/RX/TX_DONE sequence. The ATT response waits for a later
   event. LL retains it through retries and only a peer ACK releases the
-  inner response. Disconnect or trace failure invalidates the session.
+  inner response. Return 0 means silence, 1 means TX and 2 means deliver
+  the final TX once after peer termination. Both 2 and −1 invalidate the
+  session and staging. On −1 (including timeout or trace failure), discard
+  the output. Reset before starting again.
 - `bridge_stop` refuses undrained frames and passes synthetic evidence to
-  M61 shutdown. Only the M57 spy records success. No received bytes execute.
+  M61 shutdown. The first connected STOP_INPUT reads virtual time even
+  after a final ACK. A failed read or a time at or beyond the supervision
+  deadline aborts. Keep gaps below 2³¹ µs across 32-bit wrap as in LL.
+  Later shutdown phases never read this clock. Only the M57 spy records
+  success. No received bytes execute.
 
 [check.c](check.c) drives independent channel, clock and sequence counters,
 MTU exchange, discovery, rejected offset, 5,632 writes, lost replies,
-final ACK gating, timeout and trace failure. It checks staged bytes and
+final ACK gating, termination TX, repeated start, timeout and trace failure.
+It checks STOP_INPUT one microsecond before and at expiry, including clock
+wrap and a failed clock read. It checks staged bytes and
 the spy after CRC and SHA validation. The RF mailbox remains separate.
 No actual timer conversion, channel scheduling, packet PHY, DMA transport,
 IRQ ownership, vector changes, flash writes or verified power-off.

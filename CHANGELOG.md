@@ -1,5 +1,12 @@
 # Changelog
 
+## Reject expired virtual BLE sessions before handoff
+
+`v0.89.2` · 2026-12-20 · Fix
+
+- The offline bridge checks the supervision deadline at shutdown and rejects repeated starts before any I/O.
+- The virtual central can receive one final termination reply after staging is invalidated. Physical packet transfer remains blocked.
+
 ## Keep the FM1 address visible during uploads
 
 `v0.89.1` · 2026-12-20 · Fix

@@ -33,7 +33,7 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 
 ## M68 offline BLE peripheral
 
-[Virtual central and joint measurements](m68/README.md) cover a 90,112 B mock transfer. The packed model exceeds the slot by 3,577 B. No hardware access.
+[Virtual central and joint measurements](m68/README.md) cover a 90,112 B mock transfer. The packed model exceeds the slot by 3,655 B. No hardware access.
 
 ## M67 offline in-place expansion
 
