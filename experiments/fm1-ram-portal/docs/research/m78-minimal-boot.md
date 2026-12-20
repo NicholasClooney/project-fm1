@@ -53,3 +53,23 @@ register. The RAM image has none (all stores use constants or the GPIO port form
 
 The next step on hardware is [stage 1 of the device script](../../ble-boot/m78-minimal-boot/DEVICE-TEST.md). BLE advertising
 needs the WL82 backend mission first; until then the sender times out by design.
+
+## Size with a real BLE backend (estimate, 2026-12-20)
+
+Estimate only: no port, no device, same toolchain as E (PI32v2 clang -Oz, LTO, `--gc-sections`, `joint.ld`, Upkr, 532 B prefix estimate). Sleep3 `ble_hw_wl82.c` is linked into E as one unit, reusing E's M59 `m61_rf` for RF start, with `BLE_DIAG=0` and `BLE_CENTRAL=0`.
+
+| Step | Packed |
+|---|---:|
+| E (reproduced) | 16,112 |
+| + `ble_hw_wl82.c` backend, marginal (raw +4,622) | +4,343 |
+| + GATT discovery for the Mac | +194 |
+| **Total** | **20,649** |
+| vs the 16,112 B slot | **+4,537** |
+
+- Already in E and not double counted: the M59 RF program, `m61_spi/poll/dma`, runtime, nor. The m68 `radio.c` stubs (88 B raw) were not removed, so the estimate is about 0.1 KB high.
+- Using Sleep3's own `fm1_ble_rf_init` and RF tables instead of M59 adds 6.8 KB more. Keeping `BLE_DIAG=1` adds about 1.4 KB.
+- Stubbed, so not costed: the six `ble_ll_hw_*` callbacks (about 80 B raw; the real link-layer glue joining `ll.c` to the hardware callbacks is the largest unknown), `fm1_fault`, vector stubs, and the 97 B trim scan in `ble_vm`.
+- Extra RAM: about 1,984 B `.bss`, top 0x01C0870C, inside the 0x01C09400 limit.
+- Caveat: compile, link and pack only. It does not show that M59's partial offline RF rebuild satisfies the driver.
+
+**Verdict:** a real backend makes the boot image about 20.6 KB, 4.5 KB over the slot, so the zero-margin E route does not fit 16 KiB. The user has parked the standalone BLE boot.
