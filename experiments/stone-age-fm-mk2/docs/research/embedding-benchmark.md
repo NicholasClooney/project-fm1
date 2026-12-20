@@ -46,3 +46,7 @@ Honest layer choice: for each held-out round the layer with the best pooled rho 
 - Do not rank candidates by STFT distance alone when candidates differ in voice brightness: it points the wrong way in rounds 3 and 4.
 - Before trusting any metric again, collect ratings that are not tied: a forced ranking or A/B of audibly different candidates (see round 5).
 - To rerun: extract the vectors in the embed venv (`embed.extract clap`, `embed.extract mert`), then `python -m embed.benchmark`. Tests: `scratch/tools/embed-venv/bin/python -m unittest embed.test_embed`.
+
+## Check against the timbre targets
+
+Cheap check, [timbre-targets.md](../technical/timbre-targets.md): can MERT L8 tell the held-out t0 notes from random t0 positions using an averaged target? AUC 0.50 (STFT 0.50, mel 0.52, MFCC 0.48, chroma 0.53), so no metric separates them there; inconclusive for MERT, because the targets are a cross-track consensus and the negatives are slices of the same dense mix. It neither supports nor contradicts the rating result above.
