@@ -11,3 +11,5 @@
 - [boot-compression.md](boot-compression.md) compares linked receiver sizes, host codecs and unpack memory limits.
 - [rf-minimization.md](rf-minimization.md) profiles BLE RF startup and tests lossless replay compression against the boot limits.
 - [alternate-rf.md](alternate-rf.md) tests WL82 SDK link dependencies and the stored-trim budget with custom GATT.
+- [m50-profile.md](m50-profile.md) ranks packed functions and tables and checks RF and decoder savings by relinking.
+- [m50-receiver.md](m50-receiver.md) compares checked boot, radio, echo and equivalent C and Rust GATT receivers on PI32v2.
