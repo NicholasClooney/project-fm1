@@ -1,5 +1,11 @@
 # Changelog
 
+## Wi-Fi flasher accepts the real Tidepool Sleep 3 package
+
+`v0.96.0` · 2026-12-20 · Feature
+
+- The flasher's package engine now takes any `FM-1_<id>` identity, a trailing `ota.bin` member (checked, never written) and the real file length. Only `flash.bin` sectors inside the allowed range are written.
+
 ## Flasher: Wi-Fi config record in the slot and an on-device session key
 
 `v0.95.0` · 2026-12-20 · Feature

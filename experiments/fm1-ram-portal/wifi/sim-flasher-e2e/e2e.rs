@@ -6,7 +6,7 @@
 //! and its constants in `wifi_slot.rs`) over small shims for the upstream crate's helpers.
 //! The upstream boot simulator itself is covered by part 2's own tests, not run here.
 #![allow(dead_code)]
-#[path = "../phase3/core.rs"]
+#[path = "../m79-flasher/engine.rs"]
 mod install;
 #[path = "../phase3/upload.rs"]
 mod upload;
@@ -116,6 +116,13 @@ const SECTORS: usize = 143;
 fn fixture(arg: &str) -> Vec<u8> {
     let out = Command::new("python3").args(["-B", "wifi/phase3/fixture.py", arg]).output().unwrap();
     assert!(out.status.success());
+    out.stdout
+}
+
+/// Synthetic package in the real Sleep 3 layout (flash.bin plus ota.bin, no real bytes).
+fn real(case: &str) -> Vec<u8> {
+    let out = Command::new("python3").args(["-B", "wifi/m79-flasher/fixture_real.py", case]).output().unwrap();
+    assert!(out.status.success(), "fixture_real {case}");
     out.stdout
 }
 
@@ -775,4 +782,63 @@ fn session_key_comes_from_the_rng_and_a_dead_rng_is_refused() {
     assert_ne!(&out, b"00000000");
     assert!(!session_key::fill(|| 0, &mut out));
     assert!(!session_key::fill(|| 0xdead_beef, &mut out));
+}
+
+#[test]
+fn real_layout_package_installs_and_only_the_window_changes() {
+    let pkg = real("");
+    assert_eq!(pkg.len(), 616_895, "real Sleep 3 container size");
+    let before = initial_nor();
+    let mut dev = Device::power_on(before.clone()).unwrap();
+    assert_eq!(dev.upload(&pkg), Ok(true));
+    assert_outside_untouched(&dev.nor(), &before.bytes);
+    assert_eq!(dev.nor().bytes, expected_after(&before.bytes)); // ota.bin never reaches flash
+    assert_eq!(dev.config, Some(expected_config()));
+}
+
+#[test]
+fn real_layout_defects_are_rejected_with_no_flash_access() {
+    let good = real("");
+    let before = initial_nor();
+    let mut dev = Device::power_on(before.clone()).unwrap();
+    for case in ["ota-type", "ota-offset", "ota-zero", "ota-huge", "ota-alloc", "ota-name", "ota-crc",
+                 "flash-alloc", "three", "total-long", "total-short", "head-junk", "head-fields",
+                 "pad-junk", "extra", "truncated", "id-none", "id-long", "id-board", "id-family",
+                 "id-alpha", "id-gap"] {
+        let bad = real(case);
+        assert!(dev.upload(&bad).is_err(), "{case} was accepted");
+        assert_ne!(dev.post("/sector/1/0", &good[FIRST..FIRST + 4096]).0, 200, "{case}: stale plan");
+        assert!(dev.nor().touched.is_empty(), "{case} touched flash");
+        assert_eq!(dev.nor().bytes, before.bytes, "{case}");
+    }
+    // A bad ota.bin byte arrives after the sectors' check: the preflight must still catch it.
+    let mut late = good.clone();
+    let n = late.len();
+    late[n - 1] ^= 1;
+    assert!(dev.upload(&late).is_err());
+    assert!(dev.nor().touched.is_empty());
+    assert_eq!(dev.upload(&good), Ok(true));
+}
+
+#[test]
+fn real_layout_power_loss_is_recoverable_by_reupload() {
+    let pkg = real("");
+    let before = initial_nor();
+    let want = expected_after(&before.bytes);
+    for sector in [0u32, 70, 142] {
+        for k in [0u32, 1, 8, 16] {
+            power_cut_then_recover(&pkg, sector * 17 + k, &want, &before);
+        }
+    }
+}
+
+#[test]
+fn switching_between_container_layouts_needs_no_reboot() {
+    // The phase3 layout and the real one carry the same app: the second upload is a no-op.
+    let (old, new) = (fixture(""), real(""));
+    let mut dev = Device::power_on(initial_nor()).unwrap();
+    assert_eq!(dev.upload(&old), Ok(true));
+    let ops = dev.nor().ops;
+    assert_eq!(dev.upload(&new), Ok(true));
+    assert_eq!(dev.nor().ops, ops);
 }
