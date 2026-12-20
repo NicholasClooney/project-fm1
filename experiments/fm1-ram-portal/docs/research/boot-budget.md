@@ -4,7 +4,7 @@ A minimal XIP boot fits. Adding the Sleep3 BLE MIDI receiver **exceeds flash by 
 
 ## What was measured
 
-Use the [v3.1 reference](../../../../docs/development/tidepool-wifi-loader.md). Count stage 0 plus stage 1 before packing (raw) or after the call filter and Upkr encoding including its 8-byte header (packed). The 16-byte BANKCB wrapper is outside the 16,112 B limit. All columns below are bytes. Savings are relative to the full local build unless stated. Positive room means space left.
+Use the [v3.1 reference](../development/wifi-flasher-v1.md). Count stage 0 plus stage 1 before packing (raw) or after the call filter and Upkr encoding including its 8-byte header (packed). The 16-byte BANKCB wrapper is outside the 16,112 B limit. All columns below are bytes. Savings are relative to the full local build unless stated. Positive room means space left.
 
 | FM-1 build | Stage 0 | Raw | Raw saved | Packed | Packed saved | Room |
 |---|---:|---:|---:|---:|---:|---:|

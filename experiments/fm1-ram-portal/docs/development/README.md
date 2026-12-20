@@ -8,3 +8,5 @@
 - [handoff-2026-12-20.md](handoff-2026-12-20.md): M35 bundle hand-off (Chinese) and import notes.
 - [Loader gap scan](loader-gap-scan.md) plans the M36 read-only per-target comparison.
 - [M77 layout reorganisation](layout-reorg.md) plans the two-batch move of mission folders into topic folders.
+- [Wi-Fi flasher v1](wifi-flasher-v1.md): design of our standalone flasher (MB menu entry, resident slot, Tidepool Sleep 3 as first target).
+- [Wi-Fi flasher device test](wifi-flasher-device-test.md): three user-confirmed steps (RAM dry run, backup and slot write, one real firmware), stop conditions and rescue.

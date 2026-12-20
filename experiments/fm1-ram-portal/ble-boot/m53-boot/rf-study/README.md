@@ -131,7 +131,7 @@ stage 0. Its 4,491-byte program cannot be credited to this reducer.
 ## Host-only APP1 and shutdown
 
 Five unittest cases pass. stage.py uses the [§11.8 trailer](../../../wifi/m-apps/m-bootloader/docs/SPEC.md)
-and [v3.1 policy comparison](../../../../../docs/development/tidepool-wifi-loader.md).
+and [v3.1 policy comparison](../../../docs/development/wifi-flasher-v1.md).
 A trusted caller supplies a fresh epoch, one version label bound externally
 to exact length and SHA-256, and three synthetic runtime spans. APP1 carries
 no independent version field. Require disjoint aligned BSS, DMA and stack

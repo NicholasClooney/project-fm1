@@ -10,4 +10,4 @@
 
 ## What remains unverified on hardware
 
-The [Tidepool PLAY entry](../../../../docs/development/tidepool-wifi-loader.md) (M43) is a design. Independent cold boot, radio operation, USB rescue, save retention and recovery after power loss still need validation. A [candidate address](../decisions/2026-12-20-loader-placement.md) also needs evidence that runtime writes, resets and firmware changes preserve the loader and that boot can find it again.
+The [modded-MB PLAY entry for the Wi-Fi flasher](../development/wifi-flasher-v1.md) (M43) is a design. Independent cold boot, radio operation, USB rescue, save retention and recovery after power loss still need validation. A [candidate address](../decisions/2026-12-20-loader-placement.md) also needs evidence that runtime writes, resets and firmware changes preserve the loader and that boot can find it again.
