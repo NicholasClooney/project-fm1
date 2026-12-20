@@ -1,5 +1,12 @@
 # Changelog
 
+## Verify a 4 KiB upload in RAM
+
+`v0.83.0` · 2026-12-20 · Feature
+
+- The Phase 3.5 receiver checks the current QR key and returns a byte count and CRC32 without keeping the body.
+- Host and offline link checks cover the experiment. Device behavior remains unverified.
+
 ## Compare two Loader budgets offline
 
 `v0.82.0` · 2026-12-20 · Feature
