@@ -23,12 +23,25 @@ Record the size, browser count, device screen count or state, elapsed time and f
 Read the FM1 footer beside the IP address. It refreshes at most twice a second.
 
 - The count shows body bytes consumed by the receiver over the declared total. `RX idle` counts seconds since the last consumed byte or request acceptance. If it rises below the total, record the stopping count and any `Early FIN`, `TCP lost`, `Excess data` or `RX timeout` before retrying.
-- At full count, compare the device CRC32 with the table. `Reply queue` means the device is queuing the receipt. `Reply Done` means it queued the whole reply locally. A quick reply can skip the visible queue stage. Neither proves browser delivery. If the browser still waits, record the reply state, including `Reply lost` or `TX timeout`.
+- At full count, compare the device CRC32 with the table. `Reply queueing` (M65 `Reply queue`) means the device is queuing the receipt. `Reply queued` (M65 `Reply Done`) means it queued the whole reply locally. A quick reply can skip the visible queue stage. Neither proves browser delivery. If the browser still waits, record the reply state, including `Reply lost` or `TX timeout`.
 - The last result stays until the next accepted upload. On Wi-Fi loss the probe clears HTTP and TCP state and turns off the radio before showing the snapshot with the last IP. Press REC to exit and start a new session. See the [offline USB diagnostics prototype](usb-debug/README.md) for separate host-side checks.
 
-The 120 s limit covers the whole request. “浏览器发送超时” means the browser had yet to report all bytes. “等待设备回执超时” means it had reported all bytes. “回执异常” flags an unusable response and “校验失败” flags a count or CRC mismatch. Use “从头重试” to repeat the same size.
+## Read the receipt diagnostics
 
-M64 passed both final sizes offline. On hardware the 1 MiB run reportedly waited nearly 120 s for a receipt. The cause remains unknown. M65 diagnostics have only been tested offline.
+M65 used `Connection: close` without a response length. The browser needed the end of the stream to delimit the body. M70 keeps `Connection: close` and supplies the exact response `Content-Length` in bytes. For a receipt this counts the JSON body, even for a 1 MiB upload. The browser can recognize a complete body before the connection closes.
+
+The 120 s timeout covers the whole request. “浏览器发送超时” means the browser had yet to report all bytes. Record the last stage reached on each side.
+
+- **Device queued** (M65 `Reply Done`). The local TCP stack accepted the reply. This says nothing about whether the browser received or validated it.
+- **Browser waiting for headers** (“等待设备回执响应头超时” on timeout). The browser reports the upload sent but has yet to expose response headers.
+- **Browser waiting for the body** (“等待完整回执正文超时” on timeout). Headers arrived. The browser still needs the complete response before it can check the receipt.
+- **Verification**. Only accept a successful response for the current request at the same origin’s `/probe` endpoint. Check the receipt byte count and all eight CRC32 digits against the selected data. A stale response, invalid receipt, mismatch or timeout leaves the transfer unconfirmed. Retry from zero.
+
+### Reported M65 hardware runs
+
+At 256 KiB the screen showed `262144/262144`, `Reply Done` and a reported CRC reading of `790bff6`. Those seven digits match the suffix of the preset’s `c790bff6`. At both 256 and 768 KiB the browser sometimes kept waiting after `Reply Done`. The 1 MiB minus one byte run succeeded. The browser also confirmed the full 1 MiB receipt with `1048576` bytes and CRC32 `04d0e435`.
+
+An earlier M64 hardware run reportedly waited nearly 120 s at 1 MiB. The observations leave the cause of the waits open. M70 framing and diagnostics still need hardware validation.
 
 ## Run offline from the experiment root
 
