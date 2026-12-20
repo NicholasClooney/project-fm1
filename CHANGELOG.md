@@ -1,5 +1,12 @@
 # Changelog
 
+## Inspect simulated upload timing offline
+
+`v0.89.0` · 2026-12-20 · Feature
+
+- Run the optional phase35/usb-debug host probe and read-only monitor to compare body consumption, reply and close timing.
+- USB transport and WiFi coexistence remain unverified. The default package is unchanged.
+
 ## Follow an upload on the FM1 screen
 
 `v0.88.0` · 2026-12-20 · Feature
