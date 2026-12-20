@@ -1,5 +1,12 @@
 # Changelog
 
+## Offline evidence for per-firmware Loader screening
+
+`v0.80.0` · 2026-12-20 · Feature
+
+- Keep all 530 Hub entries and known installation counts separate from nine source profiles.
+- Limit Top 20 estimates to reviewed windows. Source equivalence and installation remain unverified.
+
 ## Compare slim and full Loader placement budgets offline
 
 `v0.79.0` · 2026-12-20 · Feature
