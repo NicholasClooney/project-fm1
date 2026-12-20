@@ -42,18 +42,21 @@ static SERVER: Global<http::Server> = Global::new(http::Server::new());""")
             """)
     code = replace(code, "if !done && session.next", "hal_delay_us(500)", """
             if let Some(p)=display.sample(server,ms) {
-                screens::upload(self.canvas,Some(p),false);
+                screens::upload(self.canvas,ip,Some(p),false);
                 self.send_all();
             }
             """)
-    code = replace(code, 'log!("chunks ', "self.radio.leave();", """
+    code = replace(code, 'log!("chunks ', "\n    }\n}", """
+        let last=server.progress;
+        let ip=tcp.ip;
+        *server=http::Server::new();
+        tcp.forget_all();
+        self.radio.off();
         if !self.pressed(REC) {
-            screens::upload(self.canvas,server.progress,true);
+            screens::upload(self.canvas,ip,last,true);
             self.send_all();
             while !self.pressed(REC) { self.wait_press(); }
-        }
-        *server=http::Server::new();
-        """)
+        }""")
     main.write_text(code.replace("use kit::log::Hex;", "").replace("DIM, GREEN,", "DIM,"))
     net = wifi / "net.rs"
     code = replace(net.read_text(), ",\n        mdns: &mut dyn FnMut", ") {", "")

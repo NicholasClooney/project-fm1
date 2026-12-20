@@ -1,5 +1,12 @@
 # Changelog
 
+## Keep the FM1 address visible during uploads
+
+`v0.89.1` · 2026-12-20 · Fix
+
+- The upload footer keeps the IP beside the byte count. After Wi-Fi loss the probe clears session state and turns the radio off before waiting for REC with the last result visible.
+- Verified offline only. Hardware behavior remains unconfirmed.
+
 ## Inspect simulated upload timing offline
 
 `v0.89.0` · 2026-12-20 · Feature

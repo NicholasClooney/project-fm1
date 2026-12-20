@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Only dirty the 40 rows below the QR quiet zone.
-pub fn upload(c: &mut Canvas, p: Option<crate::http::Progress>, offline: bool) {
+pub fn upload(c: &mut Canvas, ip: u32, p: Option<crate::http::Progress>, offline: bool) {
     use crate::http::State::*;
-    let mut top = Line::<32>::new();
-    let mut bottom = Line::<32>::new();
+    let mut top = Line::<40>::new();
+    let mut bottom = Line::<40>::new();
+    if offline {
+        bottom.put(b"WiFi lost ");
+    }
     if let Some(p) = p {
         top.number(p.received as i32)
             .put(b"/")
@@ -33,11 +36,18 @@ pub fn upload(c: &mut Canvas, p: Option<crate::http::Progress>, offline: bool) {
             }
         }
     }
-    if offline {
-        top.put(b" WiFi lost");
-    }
+    let mut addr = Line::<16>::new();
+    addr.ip(ip);
     c.fill(0, BAR_Y, N, 40, INK);
     c.text(6, BAR_Y + 4, Face::Small, top.text(), WHITE, 8);
+    c.text(
+        N - 6 - text_w(Face::Small, addr.text(), 8),
+        BAR_Y + 4,
+        Face::Small,
+        addr.text(),
+        WHITE,
+        8,
+    );
     c.text(6, BAR_Y + 21, Face::Small, bottom.text(), WHITE, 8);
     let rec = b"REC exit";
     c.text(
