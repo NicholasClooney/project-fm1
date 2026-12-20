@@ -1,5 +1,9 @@
 # Changelog
 
+## format the Sleep 3 flasher note as a list
+
+`v0.96.1` · 2026-12-20 · Fix
+
 ## Wi-Fi flasher accepts the real Tidepool Sleep 3 package
 
 `v0.96.0` · 2026-12-20 · Feature
