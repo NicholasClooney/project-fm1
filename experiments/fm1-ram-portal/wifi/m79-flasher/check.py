@@ -1,0 +1,37 @@
+"""Offline checks, from the experiment root: python3 -B wifi/m79-flasher/check.py
+Host tests (range guard, plan, whole upload through the real receiver and phase3 engine on a
+raw flash model, interrupted writes), the generated pages, and the overlay type check.
+No device, no toolchain, no network."""
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = Path("wifi/m79-flasher")
+
+
+def run(*args):
+    subprocess.run([str(a) for a in args], check=True)
+
+
+def main():
+    Path("scratch").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir="scratch") as tmp:
+        exe = Path(tmp).resolve() / "tests"
+        run("rustc", "--edition=2024", "--test", HERE / "tests.rs", "-o", exe)
+        run(exe, "--test-threads=1")
+        for flag in ([], ["--write"]):
+            page = subprocess.check_output([sys.executable, "-B", HERE / "page.py", *flag], text=True)
+            if "dry===WRITE" not in page:
+                raise SystemExit("page lost its mode check")
+            if shutil.which("node"):
+                js = Path(tmp) / "page.js"
+                js.write_text(page[page.index("<script>") + 8:page.index("</script>")])
+                run("node", "--check", js)
+    run(sys.executable, "-B", "-m", "unittest", "discover", "-s", HERE, "-p", "test_*.py")
+    run(sys.executable, "-B", HERE / "build.py", "--check")
+
+
+if __name__ == "__main__":
+    main()

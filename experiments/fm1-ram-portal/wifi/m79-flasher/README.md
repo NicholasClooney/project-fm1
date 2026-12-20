@@ -1,0 +1,49 @@
+# M79 · Wi-Fi flasher app (v1)
+
+A standalone RAM app (not part of Tidepool): the phase35 Wi-Fi/QR/HTTP stack with the phase3 sector protocol, writing a Tidepool Sleep 3 `.fwsc` into the firmware range. **Never run on hardware yet.** Only host tests and a type check have passed; the PI32v2 build is unmeasured. Sleep 3 is the only target.
+
+## Layout and ranges
+
+| Range | Role |
+|---|---|
+| `[0x00000, 0x04000)` | M-Bootloader area. Always forbidden. |
+| `[0x04000, 0x93000)` | Sleep 3 firmware. The only writable range, in 143 sectors of 4096 B. |
+| `[0xB9000, 0xD9000)` | The flasher's own 128 KiB slot (where MB keeps it). Always forbidden. |
+
+`guard.rs` checks every erase, program and read before the chip. Forbidden ranges win over the allowed range, a refused call latches the guard until the next `/check`, and wrapped addresses are denied. The package cannot change the policy.
+
+## Build
+
+Toolchain as in [phase35](../phase35/README.md): `TOOLCHAIN` and `PI32V2_RUST`. Run from `experiments/fm1-ram-portal/`.
+
+```sh
+python3 -B wifi/m79-flasher/build.py            # dry run (default): reads flash, writes nothing
+python3 -B wifi/m79-flasher/build.py --write    # real writes to [0x4000, 0x93000)
+python3 -B wifi/m79-flasher/build.py --check    # offline overlay and type check, no toolchain
+```
+
+Outputs `scratch/m79-flasher/flasher-dry.app` or `flasher-write.app` (gitignored). The mode is compiled in, shown on the page banner, and named in every reply (`"dry":true`). A page and a device from different builds refuse each other.
+
+To run: copy the app to `wifi/phase2/recovery.app` (gitignored), then use the only launcher, `wifi/phase2/launch.py` (`--run` for `run-ram` at `0x01C30000`). It patches the Wi-Fi config and the session key. The app is linked for `0x01C30000`, the same slot MB loads into, so both ways start the same image.
+
+## Package
+
+Check a package on the host first: `python3 -B wifi/m79-flasher/inspect_pkg.py PACKAGE.fwsc` (SHA-256 against the analyzer's known Sleep 3 hash, `--allow-unknown` otherwise). Container as phase3: identity `FM-1_015`, one raw `flash.bin` at file offset `0x400`, length `0x93000`. The first written sector is at file offset `0x4414` (`0x400 + 20 + 0x4000`). The device repeats every check; it also refuses unknown chips (JEDEC `856014` or `B36014`, 1 MiB) and bodies over 2 MiB.
+
+## Protocol and recovery
+
+Page: `POST /check` (whole file) returns `{"id","first","count","dry"}`, then `POST /sector/{id}/{n}` for each sector in order, each answered `{"done","dry","erased","denied"}`. A sector already matching flash is not erased. An interrupted write (power cut, Wi-Fi drop, a failed read-back) leaves a partial image; uploading again repairs it, since `/check` restarts the plan and only differing sectors are rewritten. The flasher's slot and MB are never touched, so the flasher can always start again. Host tests cut power at several points and re-upload.
+
+## Checks
+
+```sh
+python3 -B wifi/m79-flasher/check.py
+```
+
+Runs `tests.rs` (guard edges, wrong or oversized packages, dry run vs write, interrupted writes), the generated pages and `build.py --check`. Not covered: PI32v2 link size, the platform flash driver under Wi-Fi DMA, real FM-1 timing, the real Sleep 3 package layout.
+
+## Known limits
+
+- The phase3 engine accepts chip `0x856014` only internally, so the chip check is the app's own (`device.rs`); the engine constants are unchanged.
+- `Session` and the dry-run shadow add about 10 KiB of BSS to the slot's 61 KiB free; measured only after a PI32v2 build.
+- The platform's flash unprotect may clear the status register's block-protect bits (see the block-protection notes).
