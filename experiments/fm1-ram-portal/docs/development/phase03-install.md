@@ -1,12 +1,12 @@
 # M37 · Phase 03 browser install rehearsal
 
-From `experiments/fm1-ram-portal/`, build a loopback phone-browser demo and deterministic recovery tests in `rust-poc/phase3/`. [Phase order and hardware evidence](../decisions/2026-12-20-recovery-order.md). Only a synthetic 1 MiB array can change. No device, real Flash backend, launch, payload execution, credentials, private files or network downloads. Leave `backup/`, `phase2/`, QR baseline and M36's analyzer, maps and catalog untouched. Keep fixtures and builds in temporary storage. Retain source notices.
+From `experiments/fm1-ram-portal/`, build a loopback phone-browser demo and deterministic recovery tests in `wifi/phase3/`. [Phase order and hardware evidence](../decisions/2026-12-20-recovery-order.md). Only a synthetic 1 MiB array can change. No device, real Flash backend, launch, payload execution, credentials, private files or network downloads. Leave `backup/`, `phase2/`, QR baseline and M36's analyzer, maps and catalog untouched. Keep fixtures and builds in temporary storage. Retain source notices.
 
-See [PI32v2 measurements and reproduction steps](../../rust-poc/phase3/SIZING.md) for the completed sizing comparison.
+See [PI32v2 measurements and reproduction steps](../../wifi/phase3/SIZING.md) for the completed sizing comparison.
 
 ## A · Stream and simulate
 
-Own `core.rs`, `sim.rs`, `tests.rs` and `fixture.py` under Phase 03. Supply a deterministic synthetic valid package via `fixture.package() -> bytes` and independent expected bytes. Use the wire format in [SPEC §5.6](../../rust-poc/backup/m-bootloader/docs/SPEC.md), [slots parser](../../rust-poc/backup/apps/slots/slotfile.rs) and [fixture](../../rust-poc/backup/tests/slots_test.py). Never run the upstream installer.
+Own `core.rs`, `sim.rs`, `tests.rs` and `fixture.py` under Phase 03. Supply a deterministic synthetic valid package via `fixture.package() -> bytes` and independent expected bytes. Use the wire format in [SPEC §5.6](../../wifi/m-apps/m-bootloader/docs/SPEC.md), [slots parser](../../wifi/m-apps/apps/slots/slotfile.rs) and [fixture](../../wifi/m-apps/tests/slots_test.py). Never run the upstream installer.
 
 - Support a deliberately narrow FM-1 profile with 20 woven blocks and one type-0 raw `flash.bin` at image offset 0x400. Check identity and terminators, target board, supported mock JEDEC and 1 MiB capacity, decoded header CRC16, stored list CRC16, checked lengths, exact file end, member name, bounds and full raw member CRC16. Reject truncated, extra, ambiguous, misaligned, wrong-model, OTA, resource and multi-member variants explicitly. CRC cannot authenticate the author or prove boot compatibility.
 - Use an explicit synthetic old and new app window starting at 0x4000 and ending at the same sector boundary, default 0x93000. Reject unknown, conflicting or different bounds and any overlap with protected data. Ignore the member's boot prefix for writes. Preserve boot, saves and every byte outside the window. No guessed tail wipe, relocation or universal free area. These fixture bounds carry no authority for real firmware.

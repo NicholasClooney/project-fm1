@@ -1,16 +1,16 @@
 # M53 independent FM-1 boot and BLE
 
-Measure a new, checked boot-only PI32v2 link first. Two parallel host studies can expose BLE blockers without adding a byte to that link. [Decision](../decisions/2026-12-20-independent-boot.md). See [first and second round results](../research/m53-results.md). All future checks here are offline with synthetic inputs. No hardware, secrets, firmware subtree, flash writes, installation or running received code.
+Measure a new, checked boot-only PI32v2 link first. Two parallel host studies can expose BLE blockers without adding a byte to that link. [Decision](../decisions/2026-12-20-independent-boot.md). See [first and second round results](../research/independent-boot-results.md). All future checks here are offline with synthetic inputs. No hardware, secrets, firmware subtree, flash writes, installation or running received code.
 
 ## Evidence and source boundary
 
-- **Hardware and compatibility contracts.** Use the [reference specification](../../rust-poc/backup/m-bootloader/docs/SPEC.md) §§2–4, 5.4, 6.5, 8.2 and 11 as interface evidence. Check differences against [v3.1 f71b87f](../../../../docs/development/tidepool-wifi-loader.md) as the bundled copy differs. The ROM loads a single BANKCB payload at 0x01C02000. FM-1 matrix wiring is measured. Exception sequencing has cross-board evidence. ROM-private RAM, interrupt state, exact settling, stack peaks and rescue on this new path remain unverified.
+- **Hardware and compatibility contracts.** Use the [reference specification](../../wifi/m-apps/m-bootloader/docs/SPEC.md) §§2–4, 5.4, 6.5, 8.2 and 11 as interface evidence. Check differences against [v3.1 f71b87f](../../../../docs/development/tidepool-wifi-loader.md) as the bundled copy differs. The ROM loads a single BANKCB payload at 0x01C02000. FM-1 matrix wiring is measured. Exception sequencing has cross-board evidence. ROM-private RAM, interrupt state, exact settling, stack peaks and rescue on this new path remain unverified.
 - **Reuse.** Allow the M50 PI32v2 LLVM 23.1.8-1 tools, host test runners and documented formats. Cite the source of each register sequence and table. Existing traces and fixtures can be comparison oracles. Keep all target assembly, linker scripts, C, tables, runtime helpers and any decoder original. No copied startup, generated MBL symbols, stage 0/1, fm1-base, BSP, SDK objects, CRT, library archives or guessed ROM routines. Audit dependencies, link inputs, map and disassembly including compiler helpers. A borrowed table or library makes a separate comparison row.
 - **Prior measurements.** Read these snapshots by commit under this experiment's `docs/research/`. They need no branch merges.
 
 | Snapshot | Consequence |
 |---|---|
-| M50 `046a30d` `m50-profile.md`, `m50-receiver.md` | 5,848 raw / 5,031 packed includes 2,516 B stage 0. M47 RF + 256 B C receiver took 19,788 packed, Rust 19,915. Skip language swaps, echo and repacking that stack. |
+| M50 `046a30d` `packed-function-profile.md`, `gatt-receiver-comparison.md` | 5,848 raw / 5,031 packed includes 2,516 B stage 0. M47 RF + 256 B C receiver took 19,788 packed, Rust 19,915. Skip language swaps, echo and repacking that stack. |
 | M51 `6199d0e` `jieli-rf.md` | PLL substitution left 19,701 B. No assumed SDK savings or calibration shortcuts. |
 | M52 `5c43cfb` `ram-layout.md` | Bare relocation took 19,707 B and borrowed updater RAM. Reject that layout and the vector writes below. |
 

@@ -5,10 +5,10 @@ A short hand script for the first hardware run of the M70 Phase 3.5 probe (exact
 ## Prepare (host)
 
 1. Back up the FM-1 data first. Keep the FM-1 off until step 4.
-2. Build the image (needs the PI32v2 LLVM and Rust kits, see [phase35 README](../../rust-poc/phase35/README.md#run-offline-from-the-experiment-root)). From the experiment root:
-   `python3 -B rust-poc/phase35/build.py --keep` (with `TOOLCHAIN` and `PI32V2_RUST` set) writes `scratch/m70/recovery.app` in your own checkout, not in a worker worktree (gitignored, never commit).
-3. Copy it to `rust-poc/phase2/recovery.app`, beside the one launcher `rust-poc/phase2/launch.py`. Do not overwrite an existing one by accident (gitignored). Copy `wifi.example.txt` to `wifi.txt` in the experiment root with an isolated WPA2 test network and a throwaway password.
-4. `python3 rust-poc/phase2/launch.py wifi.txt` must print `APP1 and config valid. Dry run only.`
+2. Build the image (needs the PI32v2 LLVM and Rust kits, see [phase35 README](../../wifi/phase35/README.md#run-offline-from-the-experiment-root)). From the experiment root:
+   `python3 -B wifi/phase35/build.py --keep` (with `TOOLCHAIN` and `PI32V2_RUST` set) writes `scratch/m70/recovery.app` in your own checkout, not in a worker worktree (gitignored, never commit).
+3. Copy it to `wifi/phase2/recovery.app`, beside the one launcher `wifi/phase2/launch.py`. Do not overwrite an existing one by accident (gitignored). Copy `wifi/portal/wifi.example.txt` to `wifi.txt` in the experiment root with an isolated WPA2 test network and a throwaway password.
+4. `python3 wifi/phase2/launch.py wifi.txt` must print `APP1 and config valid. Dry run only.`
    The launcher writes a fresh random session key into the image and refuses an all-zero one. It finds M-Flasher in `/Applications/M-Flasher.app`, else `m-flasher` on PATH. The device itself shows “No session key” instead of a QR if the key is still zero.
 5. Record the SHA-256 of `recovery.app` in the table below.
 
@@ -16,7 +16,7 @@ Network: a separate WPA2 SSID with no internet, client isolation off, only the p
 
 ## Run
 
-1. FM-1 into DOWNLOAD MODE, then `python3 rust-poc/phase2/launch.py wifi.txt --run`. The screen shows the QR and IP.
+1. FM-1 into DOWNLOAD MODE, then `python3 wifi/phase2/launch.py wifi.txt --run`. The screen shows the QR and IP.
 2. Phone on the same network. Scan the QR (the fragment holds the key; rescan after any 403).
 3. Upload the presets in this order, one at a time, with an explicit send each time. Same generated source (bytes 0 to 255 repeating). Run the last two back to back:
 
@@ -56,7 +56,7 @@ Compare the gap between bar-full and final state across rows. A long gap only on
 
 ## Recorded result (2026-12-20, user run)
 
-Image sha256 `0a27d44dafa0f6d1b8ffa2617874c8489f73bd92a014ae6926914027c0daffe2`, launched with `rust-poc/phase2/launch.py` over USB `run-ram`. RAM only, nothing flashed.
+Image sha256 `0a27d44dafa0f6d1b8ffa2617874c8489f73bd92a014ae6926914027c0daffe2`, launched with `wifi/phase2/launch.py` over USB `run-ram`. RAM only, nothing flashed.
 
 | Client | Sizes | Result |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ No per-row timings (bar full, final state) were recorded, so the table above sta
 
 Two bugs came up before the passing run, both fixed:
 
-- The root `launch.py` left the placeholder session key `00000000`, so the QR carried it and every `/probe` got 403. Fix: one launcher, `rust-poc/phase2/launch.py`, writes a random key and refuses an all-zero one. The device shows “No session key” instead of a QR if it is still zero.
+- The root `launch.py` left the placeholder session key `00000000`, so the QR carried it and every `/probe` got 403. Fix: one launcher, `wifi/phase2/launch.py`, writes a random key and refuses an all-zero one. The device shows “No session key” instead of a QR if it is still zero.
 - The root launcher also failed with FileNotFoundError on macOS without `m-flasher` on PATH. The surviving launcher finds `/Applications/M-Flasher.app` first.
 - The launcher now prints the session key (`Session key: XXXXXXXX`) so the page can be opened by hand.
 

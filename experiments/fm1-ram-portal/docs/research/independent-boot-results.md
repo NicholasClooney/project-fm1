@@ -1,6 +1,6 @@
 # M53 independent boot and BLE results
 
-The uncompressed PI32v2 boot image leaves 12,208 bytes of the 16,112-byte payload budget. A complete BLE receiver has no size result yet. The [plan](../development/m53-boot.md) keeps both host studies out of this link.
+The uncompressed PI32v2 boot image leaves 12,208 bytes of the 16,112-byte payload budget. A complete BLE receiver has no size result yet. The [plan](../development/independent-boot-plan.md) keeps both host studies out of this link.
 
 ## Target build
 

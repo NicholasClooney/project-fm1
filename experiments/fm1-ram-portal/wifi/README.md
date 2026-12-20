@@ -1,11 +1,11 @@
 # Wi-Fi upload path
 
-The RAM-only Wi-Fi path: a QR portal shown by the FM-1, phone upload tests and client probes. Safety notes and the USB steps are in the [experiment README](../README.md) until batch 2 of the layout move.
+The RAM-only Wi-Fi path: a QR portal shown by the FM-1, phone upload tests and client probes. Nothing here flashes the FM-1. Safety notes and the USB steps are in the [portal README](portal/README.md). The one launcher is `phase2/launch.py`.
 
+- [portal/](portal/README.md): the v1 QR portal (Rust HTTP and QR code, host tests, size results) with the USB/Wi-Fi steps 1-5 and safety notes.
+- [m-apps/](m-apps/): patched upstream m-apps source tree. After editing it, sync `phase2/`.
+- [phase2/](phase2/): Backup 02 release folder and the launcher `launch.py`. Put `recovery.app` here (gitignored).
+- [phase3/](phase3/README.md): loopback browser install demo and deterministic recovery tests (see [phase03-install](../docs/development/phase03-install.md)).
+- [phase35/](phase35/README.md): RAM-only phone upload with receipts up to 1 MiB (see [phase35-upload](../docs/development/phase35-upload.md) and the [M70 device test](../docs/development/m70-device-test.md)).
 - [cli-probe/](cli-probe/README.md): Rust UDP client and mock for the early probe.
-
-Arriving in batch 2 (not yet moved, still at their old paths):
-
-- `portal/`: the v1 QR portal files now at the experiment root, with its own README.
-- `m-apps/`, `phase2/`, `phase3/`, `phase35/`: today under `rust-poc/` (`backup/` becomes `m-apps/`).
-- `upstream-probe/`: upstream licence and probe copies.
+- [upstream-probe/](upstream-probe/): upstream licence and probe copies, with their own `LICENSE`, `LICENSES/` and `NOTICE.TXT`.
