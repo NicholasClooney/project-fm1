@@ -14,6 +14,19 @@ pub enum State {
     Error,
 }
 
+impl State {
+    /// Legacy spelling for local queue completion only.
+    #[allow(non_upper_case_globals, dead_code)]
+    pub const Done: Self = Self::Queued;
+}
+
+#[cfg(test)]
+#[test]
+fn legacy_done_means_queued() {
+    assert_eq!(State::Done, State::Queued);
+    assert!(matches!(State::Queued, State::Done));
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Progress {
     pub received: usize,
