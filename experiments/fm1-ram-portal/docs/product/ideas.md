@@ -2,6 +2,7 @@
 
 | Idea | Status | Outcome |
 |---|---|---|
+| Minimal BLE boot stage (variant E) proven on hardware: advertise, accept a Mac connection, receive a payload into RAM, verify SHA-256 | partially built, device test pending | [M78](../research/m78-minimal-boot.md) builds E at 16,112 B and a RAM test with screen result. No physical radio backend exists, so BLE stays blocked. |
 | Compare RF operation streams including interpreter and data costs | offline study | [M74 joint costs](../../ble-boot/m74-rf-stream/README.md) give the measurements for the complete comparison. |
 | Reuse WL82 hardware for channel hopping, ACK, retry and CRC | investigated offline | [Driver evidence](../research/wl82-rf-hardware.md) supports engine assistance. No equivalent backend has been measured, so no saving is credited. |
 | Hand-write large PI32v2 routines to shrink PLAY | measured offline | [M72](../../ble-boot/m72-asm/README.md) saves 55 B packed with a SHA-256 leaf. PLAY still exceeds the slot by 3,666 B. |

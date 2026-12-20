@@ -1,5 +1,14 @@
 # Changelog
 
+## M78 minimal boot stage, RAM test and Mac sender
+
+`v0.92.0` · 2026-12-20 · Feature
+
+- Variant E of the minimal BLE stage is now tracked code in `ble-boot/m78-minimal-boot/` and packs to 16,112 B, room 0. Adding the GATT discovery a Mac needs puts it 194 B over.
+- A RAM test image for `m-flasher run-ram` at 0x01C30000 runs the stage's own ATT and SHA-256 code against a stub payload and shows five colour bands on the screen. It never touches flash and never jumps into the installed app.
+- `host/send.py` is the Mac sender (bleak) with a tested chunking and SHA core; `audit.py` checks that no flash erase or write path is reachable.
+- Still missing: there is no physical BLE radio backend in the repo, so the image does not advertise yet. The device script covers the RAM self-test only.
+
 ## Read TCP counters after a failed upload
 
 `v0.91.0` · 2026-12-20 · Feature

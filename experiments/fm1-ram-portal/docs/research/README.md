@@ -18,3 +18,4 @@
 - [ram-layout.md](ram-layout.md) checks PI32v2 decoder reuse, BLE vector conflicts and APP1 staging.
 - [wl82-rf-hardware.md](wl82-rf-hardware.md) checks WL82 hopping, ACK, retry and CRC against the offline peripheral model.
 - [M73 fused PLAY](fused-play-image.md) compares calibrated Both LTO links, in-place expansion and static memory.
+- [m78-minimal-boot.md](m78-minimal-boot.md) records the variant E build, RAM test, audit and the missing physical radio backend.

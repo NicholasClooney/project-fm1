@@ -18,5 +18,6 @@ One folder per mission, in mission order. Later missions include and run earlier
 - [m74-rf-stream/](m74-rf-stream/README.md): RF operation stream study including replay code and data. Still over the slot by 3,345 B (see [hardware evidence](../docs/research/wl82-rf-hardware.md)).
 
 - [ble-study/](ble-study/): BLE study code moved from `rust-poc/ble-study`.
+- [m78-minimal-boot/](m78-minimal-boot/README.md): variant E as tracked code, a RAM test image, a Mac sender and a flash-path audit (see [results](../docs/research/m78-minimal-boot.md)). E packs to 16,112 B, room 0. No radio backend exists yet.
 
 The M60 transport comparison (BLE batching, compressed direct transfer, Wi-Fi second layer) is in [recovery/m60-transport/](../recovery/m60-transport/README.md).
