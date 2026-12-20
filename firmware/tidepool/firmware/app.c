@@ -366,6 +366,15 @@ static struct {
 
 /* ------------------------------------------------------------------ sound --- */
 static float fbuf[2 * APP_BLOCK];
+/* Sleep is deliberately session-only. No stale timers after a reboot. */
+static struct {
+    uint32_t down_at, started, duration;
+    int level, lights, timer, fade, focus, dirty;
+    uint32_t drawn;
+    int down, menu, changed, asleep, blank, swallow;
+} night;
+static const int mins[] = {0, 1, 2, 3, 5, 10, 15, 30, 45, 60, 90, 120};
+static volatile float sleep_gain;
 static float gain_now;                   /* glides to MASTER: no step at a block's edge */
 static volatile uint8_t muted;
 
@@ -376,6 +385,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     uint32_t i, t0 = plat_ticks24(), d;
     float gain = (float)master_q12 * (8300000.0f / 4096.0f);   /* the engine's +-1 to 24 bits, at MASTER */
+    gain *= sleep_gain;
     if (n > APP_BLOCK)
         n = APP_BLOCK;
     tp_render(fbuf, (int)n);             /* n is a whole number of the engine's 32-frame blocks */
@@ -446,6 +456,11 @@ void app_init(void)
     set_dirty = retry_pending = cv_dirty = 0;
     settings_load();
     config_load();
+    memset(&night, 0, sizeof night);
+    night.level = 4;
+    night.lights = 1;
+    night.fade = 5;
+    sleep_gain = 1.0f;
     canvas_load();
     tp_init(BANK, plat_ticks24() | 1u);
     tp_hold(1);                              /* nothing moves until PLAY or SEQ: loops picked first start together */
@@ -1221,6 +1236,160 @@ static void rec_knob(uint32_t k, int32_t e)
 }
 
 #include "tide_bt.h"
+
+/* Use elapsed time, safe across the 32-bit clock wrap. The fade is included in
+ * the selected duration. Keep the saved manual mix untouched, like PLAY stop. */
+static void night_tick(uint32_t now)
+{
+    if (!night.duration) return;
+    uint32_t elapsed = now - night.started;
+    uint32_t fade = (uint32_t)night.fade * 60000u;
+    if (fade > night.duration) fade = night.duration;
+    if (elapsed < night.duration) {
+        uint32_t left = night.duration - elapsed;
+        sleep_gain = left >= fade ? 1.0f : (float)left / (float)fade;
+        return;
+    }
+    sleep_gain = 0;
+    night.duration = 0;
+    night.timer = night.changed = night.menu = night.down = 0;
+    night.asleep = 1;
+    ui.home_t = ui.play_down = ui.edit_down = 0;
+    auto_on(0);
+    uint16_t mask = 0;
+    for (int l = 0; l < TP_NLOOP; ++l)
+        if (ui.want[l]) {
+            mask |= (uint16_t)(1u << l);
+            set_loop(l, 0);
+        }
+    if (mask) ui.last_set = mask;
+    tp_stop_fast();
+    tp_hold(1);
+}
+
+static void night_adjust(int row, int32_t delta)
+{
+    int32_t lo = row == 3 ? 1 : 0;
+    int32_t hi = row == 0 ? 4 : row == 1 ? 1 : row == 2 ?
+        (int32_t)(sizeof mins / sizeof mins[0])-1 :
+        (night.timer && mins[night.timer] < 10 ? mins[night.timer] : 10);
+    int32_t old = row == 0 ? night.level : row == 1 ? night.lights :
+        row == 2 ? night.timer : night.fade;
+    int32_t next = clamp(old + delta, lo, hi);
+    night.focus = row;
+    night.dirty = 1;
+    if (row == 0) night.level = next;
+    if (row == 1) night.lights = next;
+    if (row == 2) {
+        if (next != old) night.changed = 1;
+        night.timer = next;
+    }
+    if (row == 3) night.fade = next;
+}
+
+static int night_input(uint32_t btn, uint32_t keys)
+{
+    uint32_t now = plat_ms(), pressed = btn & ~ui.btn;
+    if (night.asleep || !night.level || night.swallow) {
+        if (!night.menu) {
+            for (int k = 0; k < NE; ++k) (void)plat_enc(k);
+            if (night.swallow) {
+                if (!btn && !keys) night.swallow = 0;
+            } else if (pressed || (keys & ~ui.keys)) {
+                if (!night.level) night.level = 4;
+                if (night.asleep) sleep_gain = 1.0f;
+                night.asleep = 0;
+                night.swallow = 1;
+                ui.redraw = 7;
+            }
+            return 1;
+        }
+    }
+    if (night.menu) {
+        for (int k = 0; k < NE; ++k) {
+            int32_t e = plat_enc((int)k);
+            if (!e) continue;
+            if (k >= EN_K1) night_adjust(k - EN_K1, e);
+            if (k == EN_SELECT) {
+                night.focus = clamp(night.focus + e, 0, 3);
+                night.dirty = 1;
+            }
+        }
+        if (pressed & (1u << B_OCTDN)) night_adjust(night.focus, -1);
+        if (pressed & (1u << B_OCTUP)) night_adjust(night.focus, 1);
+        if (pressed & ((1u << B_GLO) | (1u << B_HOME))) {
+            if (night.changed) {
+                night.started = now;
+                night.duration = (uint32_t)mins[night.timer] * 60000u;
+                sleep_gain = 1.0f;
+                night.changed = 0;
+            }
+            night.menu = 0;
+            ui.redraw = 7;
+        }
+        return 1;
+    }
+    if (night.down) {
+        if (bt_page || config_open || ui.switching || ui.home_t || ui.play_down || ui.edit_down)
+            night.down = 0;
+        else if (!(btn & (1u << B_GLO))) {
+            night.down = 0;
+            if (IS_CANVAS) {
+                /* Do not let a timer stop a recording in progress. */
+                night.duration = night.timer = 0;
+                sleep_gain = 1.0f;
+                rec_mode_set(1);
+                return 1;
+            }
+            app_say("SLEEP", "HOLD GLO 1 SEC");
+        } else if (now - night.down_at >= 1000u) {
+            night.down = 0;
+            night.menu = 1;
+            night.focus = 2;
+            night.dirty = 1;
+            night.drawn = now - 60u;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void night_draw(uint32_t now)
+{
+    uint16_t mint = RGB(110,236,204), bg = RGB(9,28,42);
+    char t[24];
+    cv_begin(240,80,bg);
+    cv_text(12,8,&FONT_B,"SLEEP",mint);
+    cv_text(130,12,&FONT_T,"GLO: APPLY",C_WHITE);
+    cv_rect(10,32,220,1,mint);
+    cv_text(12,48,&FONT_B,"K1  SCREEN",night.focus == 0 ? RGB(255,195,85) : C_WHITE);
+    int_text(25 * night.level,t);
+    text_cat(t,"%");
+    cv_text(163,48,&FONT_B,night.level ? t : "BLACK",mint);
+    cv_blit(0,0);
+    cv_begin(240,80,bg);
+    cv_text(12,6,&FONT_B,"K2  LIGHTS",night.focus == 1 ? RGB(255,195,85) : C_WHITE);
+    cv_text(163,6,&FONT_B,night.lights ? "ON" : "OFF",mint);
+    cv_text(12,43,&FONT_B,"K3  TIMER",night.focus == 2 ? RGB(255,195,85) : C_WHITE);
+    int_text(mins[night.timer],t);
+    text_cat(t," MIN");
+    cv_text(163,43,&FONT_B,night.timer ? t : "OFF",mint);
+    cv_blit(0,80);
+    cv_begin(240,80,bg);
+    cv_text(12,0,&FONT_B,"K4  FADE",night.focus == 3 ? RGB(255,195,85) : C_WHITE);
+    int_text(night.timer && mins[night.timer] < night.fade ? mins[night.timer] : night.fade,t);
+    text_cat(t," MIN");
+    cv_text(163,0,&FONT_B,t,mint);
+    cv_rect(10,28,220,1,mint);
+    if (night.duration && !night.changed) {
+        uint32_t elapsed = now - night.started;
+        int_text(elapsed < night.duration ? (int)((night.duration - elapsed + 59999u)/60000u) : 0,t);
+        text_cat(t," MIN LEFT");
+        cv_text(12,43,&FONT_T,t,mint);
+    } else cv_text(12,43,&FONT_T,night.timer ? "FADE INCLUDED IN TIMER" : "TIMER DISABLED",mint);
+    cv_text(12,60,&FONT_T,"SELECT: ROW   OCT +/-: EDIT",C_WHITE);
+    cv_blit(0,160);
+}
 static void input(void)
 {
     uint32_t keys, btn = plat_buttons(), k;
@@ -1233,6 +1402,11 @@ static void input(void)
         keys = plat_keys();
     if ((keys & ~ui.keys) || (btn & ~ui.btn))
         ui.touched = 1;
+    if (night_input(btn, keys)) {
+        ui.keys = keys;
+        ui.btn = btn;
+        return;
+    }
     if (config_open) {
         uint32_t pressed = btn & ~ui.btn;
         for (k=0; k<NE; k++) (void)plat_enc((int)k);
@@ -1301,8 +1475,11 @@ static void input(void)
             ui.home_t = stamp();
             ui.home_fired = 0;
             ui.home_left = 0;
+        } else if (k == B_GLO && !rec) {
+            night.down = 1;
+            night.down_at = plat_ms();
         } else if (k == B_GLO && IS_CANVAS)
-            rec_mode_set(!ui.rec_mode);
+            rec_mode_set(0);
         else if (k == B_REC && IS_CANVAS)
             rec_button();
         else if (k == B_EDIT && IS_CANVAS) { /* held: the loops, a key to delete one */
@@ -1771,6 +1948,7 @@ void app_frame(void)
 {
     static uint32_t last_grid, last_foot, last_step = 0xFFFFFFFFu, last_msg;
     uint32_t now = plat_ms(), keys = 0, btn = 0, l, playing = 0;
+    night_tick(now);
     input();
     rec_poll();
     uint32_t save_now = plat_ms();
@@ -1879,11 +2057,12 @@ void app_frame(void)
         btn |= 1u << B_HOME;
         ui.redraw |= 1;
     }
-    plat_glow(1);
-    plat_leds(btn, keys);
+    int lit = night.lights && !night.asleep;
+    plat_glow(lit);
+    plat_leds(lit ? btn : 0u, lit ? keys : 0u);
     /* each row's first white key (1, 5, 9, 13) a little lit while it is not, so the rows can be found on the keys;
      * not while the keys are deleting or playing a take */
-    plat_lights_mid(0, IS_CANVAS && (ui.edit_down || ui.rec_mode) ? 0u :
+    plat_lights_mid(0, !lit || (IS_CANVAS && (ui.edit_down || ui.rec_mode)) ? 0u :
                     1u << WK[0] | 1u << WK[4] | 1u << WK[8] | 1u << WK[12]);
     {
         static uint32_t last_banner;            /* the banner's scene moves: about 10 frames a second */
@@ -1911,6 +2090,30 @@ void app_frame(void)
     if (now - last_foot >= 500u) {           /* the CPU load: twice a second */
         last_foot = now;
         ui.redraw |= 4;
+    }
+    /* A physical backlight OFF latches the FM-1 dark until a power cycle.
+     * Draw black at the supported minimum instead. */
+    int black = night.asleep || (!night.menu && !night.level);
+    uint32_t level = black || !night.level ? PLAT_BACKLIGHT_MIN : 4u * (uint32_t)night.level;
+    if (plat_backlight_level() != level) plat_backlight(level);
+    if (black) {
+        if (!night.blank) lcd_fill(0,0,240,240,0);
+        night.blank = 1;
+        return;
+    }
+    if (night.blank || (!night.menu && (ui.redraw & 7) == 7)) {
+        if (night.blank) ui.redraw = 7;
+        night.blank = 0;
+        lcd_fill(0,46,240,2,THEMES[set.bank].bg);
+    }
+    if (night.menu) {
+        uint32_t age = now - night.drawn;
+        if ((night.dirty && age >= 50u) || age >= 1000u) {
+            night_draw(now);
+            night.drawn = now;
+            night.dirty = 0;
+        }
+        return;
     }
     if (config_open) { config_draw(); return; }
     if (bt_page) { bt_draw(); return; }
@@ -2107,6 +2310,12 @@ int app_expect(const char *what, int *got)
         *got = ui.row;
     else if (!strcmp(what, "bpm"))
         *got = set.bpm;
+    else if (!strcmp(what, "sleepmenu")) *got = night.menu;
+    else if (!strcmp(what, "sleeptimer")) *got = mins[night.timer];
+    else if (!strcmp(what, "sleepfade")) *got = night.fade;
+    else if (!strcmp(what, "sleepgain")) *got = (int)(100.0f * sleep_gain);
+    else if (!strcmp(what, "sleepblack")) *got = night.blank;
+    else if (!strcmp(what, "sleeplights")) *got = night.lights;
     else if (!strcmp(what, "config")) *got = config_open;
     else if (!strcmp(what, "autosave")) *got = !manual_only;
     else if (!strcmp(what, "dirty"))

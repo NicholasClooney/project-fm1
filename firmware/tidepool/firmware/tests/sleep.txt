@@ -1,0 +1,45 @@
+wait 800
+tapkey w4
+tap PLAY
+wait 100
+press GLO
+wait 1100
+release GLO
+wait 100
+expect sleepmenu 1
+spin K1 -2
+spin K2 -1
+spin K3 6
+spin K4 5
+wait 200
+expect backlight 8
+expect sleeplights 0
+expect sleeptimer 15
+expect sleepfade 10
+shot night.png
+spin K1 -2
+tap GLO
+wait 100
+expect sleepmenu 0
+expect sleepblack 1
+expect backlight 4
+tapkey w4
+wait 100
+expect sleepblack 0
+expect backlight 16
+expect want8 1
+expect held 0
+wait 600000
+expect sleepgain 49
+wait 300000
+expect sleepgain 0
+expect held 1
+expect sleepblack 1
+tap PLAY
+wait 100
+expect held 1
+expect sleepblack 0
+tap PLAY
+wait 100
+expect held 0
+expect want8 1

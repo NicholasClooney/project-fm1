@@ -1,0 +1,49 @@
+wait 3000
+tapkey w4
+tap PLAY
+press GLO
+wait 1100
+release GLO
+tap OCT+
+expect sleeptimer 1
+tap OCT+
+expect sleeptimer 2
+tap OCT+
+expect sleeptimer 3
+tap OCT+
+expect sleeptimer 5
+tap OCT+
+expect sleeptimer 10
+tap OCT+
+expect sleeptimer 15
+tap OCT+
+expect sleeptimer 30
+tap OCT+
+expect sleeptimer 45
+tap OCT+
+expect sleeptimer 60
+tap OCT+
+expect sleeptimer 90
+tap OCT+
+expect sleeptimer 120
+tap OCT-
+expect sleeptimer 90
+spin K3 -50
+tap OCT+
+expect sleeptimer 1
+spin SELECT -1
+tap OCT-
+expect sleeplights 0
+spin SELECT -1
+tap OCT-
+wait 100
+expect backlight 12
+spin SELECT 3
+tap OCT-
+expect sleepfade 1
+tap GLO
+wait 30000
+expect sleepgain 49
+wait 30000
+expect held 1
+expect sleepblack 1

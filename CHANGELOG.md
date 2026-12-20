@@ -1,5 +1,13 @@
 # Changelog
 
+## Tidepool sleep timer
+
+`v0.69.0` · 2026-12-20 · Feature
+
+- Hold GLO for one second during normal playback to open a Sleep menu: K1 sets the screen (black or 25/50/75/100%), K2 the key lights, K3 the timer (off or 1 to 120 minutes), K4 the fade-out (1 to 10 minutes, counted inside the timer). SELECT picks a row, OCT +/- edits it, GLO or HOME applies.
+- At the end the sound fades out and stops, the screen goes black and the lights go off; the unit stays on. The first key press only wakes it, then PLAY resumes. Sleep settings last until the next power-up.
+- A short GLO press in Blank Canvas still leaves recording mode; entering recording cancels the timer. Host simulator only: not tried on a real FM1.
+
 ## Tidepool fork stays in sync automatically
 
 `v0.68.0` · 2026-12-20 · Feature

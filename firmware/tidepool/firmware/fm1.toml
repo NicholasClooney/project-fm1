@@ -12,6 +12,7 @@ font_full = ["T"]             # the small font with lower case too: the loop nam
 ble = true
 ble_stack = "own"
 bt_audio = true
+backlight = true
 bt_audio_sim = true            # host simulator and browser emulator only (fm1-base build.py bta_sim): a stand-in for the radio so the
                                # app links and the tests run; the device build never sees it
 ram_layout = "packed"
