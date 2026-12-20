@@ -8,3 +8,4 @@
 - [note-cleanup.md](note-cleanup.md): scripted note clean-up (onset snap, harmonic dedupe, threshold), cleaned vs raw vs V7 on t0, round 3.
 - [layer-rounds.md](layer-rounds.md): rounds 5 to 7, anchor plus one FM layer, search against the Demucs other stem, phone review.
 - [level-and-space.md](level-and-space.md): high-band level fit, reverb/delay search, what the FM1 can reproduce, round 4.
+- [reverb-sweep.md](reverb-sweep.md): reverb sweep around r4-08 (289 cells), scoring, the reverb review round, which settings the FM1 CCs can reproduce.

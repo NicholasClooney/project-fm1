@@ -12,3 +12,4 @@
 | Drop near-duplicate candidates (correlation above about 0.98) and space parameters far apart | open | rule for round 2+ |
 | FM layer built from transcribed notes of the original stem (Demucs + basic-pitch), compared with the V7 MIDI version | open | rule for round 2+ |
 | Scripted note clean-up (snap onsets, drop octave/twelfth duplicates, velocity threshold) before synthesis, no hand editing | tried | [note-cleanup.md](../technical/note-cleanup.md): small gain on t0 (extras 18 to 15); round 3 compares it by ear |
+| More and better reverb, less mud (c11 voice is right): sweep rt60, wet, pre-delay, high-pass on send and layer, gain | tried | user: "两个还行 但是差混响"; [reverb-sweep.md](../technical/reverb-sweep.md), round 5 pending ratings |

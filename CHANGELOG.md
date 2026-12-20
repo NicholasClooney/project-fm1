@@ -1,5 +1,12 @@
 # Changelog
 
+## Reverb sweep and round 5 candidates
+
+`v0.60.0` · 2026-12-20 · Feature
+
+- `candidates/sweep_reverb.py` scores 289 reverb and gain cells around r4-08 (ear model plus high-band, tail and mud match) and `build_round5.py` builds a review round from the best, with the control and a synthetic-anchor variant; see docs/technical/reverb-sweep.md.
+- Each cell is labelled by whether the FM1 reverb and filter CCs could reproduce it, all unverified on hardware. Round 4 ratings are in docs/research/round4-ratings.md.
+
 ## FM drums and bass fitted to the t0 stems
 
 `v0.59.0` · 2026-12-20 · Feature
