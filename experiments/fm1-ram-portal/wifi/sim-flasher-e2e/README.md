@@ -11,7 +11,8 @@ E2E_FULL=1 python3 -B wifi/sim-flasher-e2e/run.py # power cut at every erase/pro
 
 Covered: happy path and idempotent re-upload; damaged MB never boots; 15 fixture cases, bit flips, wrong board (identity markers and JEDEC/capacity), truncated, extra byte, 3 MiB oversize all rejected with the array untouched and no stale plan; key, order, changed and short sector misuse; dropped connection and a stalled request dropped by the injected clock; readback mismatch; power loss at each operation (sampled sectors 0, 1, 70, 141, 142 by default) followed by reboot (RAM state gone) and a full re-upload that matches the oracle; lost final acknowledgement.
 
-## Stubs
+## Real and stubbed
 
-- `boot_mb` stands in for part 2's `boot_sim` (checks a synthetic MB magic and CRC only).
-- phase3's `upload::Session` and `install::Engine` stand in for part 1's flasher app. Swap them in `Device` once the real app exposes the same wire protocol.
+- Real (part 1): `../m79-flasher/guard.rs` and `receiver.rs` (guard, dry run, key and board checks, routes, replies with `dry`/`erased`/`denied`) over phase3's session and engine. `e2e.rs` supplies only the `mode` module and a shared handle to the NOR so faults can be injected.
+- Extra checks for part 1: dry run never writes, guard refuses MB, flasher slot `[0xB9000,0xD9000)`, wrapped addresses and the first sector past the window, wrong board (`chip_ok` false), default key `00000000` refused (403), a competing request gets 409 without resetting the owner's timeout.
+- Stub (part 2): `boot_mb` stands in for `boot_sim` (checks a synthetic MB magic and CRC only). Swap it when boot_sim lands.

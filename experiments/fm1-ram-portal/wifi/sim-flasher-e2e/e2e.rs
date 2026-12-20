@@ -1,18 +1,58 @@
 // SPDX-License-Identifier: MIT
 //! Host end-to-end rehearsal: MB load -> flasher -> upload -> write, over a synthetic
 //! 1 MiB NOR. Generated inputs only, injected clock, no sockets, no device.
-//! STUBS (replace when the parts land, see README): `boot_mb` stands in for part 2's
-//! boot_sim, and phase3's `upload::Session` stands in for part 1's flasher app.
+//! The flasher is the real m79-flasher receiver and guard (part 1) over the phase3 engine.
+//! STUB (replace when part 2 lands, see README): `boot_mb` stands in for boot_sim.
+#![allow(dead_code)]
 #[path = "../phase3/core.rs"]
 mod install;
 #[path = "../phase3/upload.rs"]
 mod upload;
+#[path = "../phase35/receiver.rs"]
+mod probe_receiver;
+#[path = "../phase2/wire.rs"]
+mod wire;
+#[path = "../m79-flasher/guard.rs"]
+mod guard;
+#[path = "../m79-flasher/receiver.rs"]
+mod receiver;
 mod nor;
 
+use guard::{Audited, Backend, DryRun, Guard, Policy};
 use install::{Engine, Media};
 use nor::{Nor, MB_END, SIZE, WIN_END, WIN_START};
+use receiver::Flasher;
+use std::cell::{Cell, RefCell, RefMut};
 use std::process::Command;
-use upload::Session;
+use std::rc::Rc;
+
+thread_local! {
+    /// The board check of the real app (`device::chip_ok`), per test thread.
+    static CHIP_OK: Cell<bool> = const { Cell::new(true) };
+}
+/// The `mode` module the real receiver expects: write build over the shared NOR.
+mod mode {
+    use super::*;
+    pub type Chosen = Guard<Shared>;
+    pub const fn media() -> Guard<Shared> {
+        panic!("the harness builds the receiver with Flasher::with")
+    }
+    pub fn chip_ok() -> bool {
+        CHIP_OK.with(Cell::get)
+    }
+}
+
+/// The NOR behind the guard, also reachable by the harness for faults and inspection.
+#[derive(Clone)]
+struct Shared(Rc<RefCell<Nor>>);
+impl Media for Shared {
+    fn erase(&mut self, at: u32) -> bool { self.0.borrow_mut().erase(at) }
+    fn program(&mut self, at: u32, d: &[u8]) -> bool { self.0.borrow_mut().program(at, d) }
+    fn read(&mut self, at: u32, o: &mut [u8]) -> bool { self.0.borrow_mut().read(at, o) }
+}
+impl Backend for Shared {
+    const DRY: bool = false;
+}
 
 const KEY: &[u8; 8] = b"TEST_123";
 const IDLE_TIMEOUT_MS: u64 = 5000;
@@ -82,64 +122,89 @@ fn boot_mb(nor: &Nor) -> Result<(), &'static str> {
     Ok(())
 }
 
-struct Device {
-    nor: Nor,
-    session: Box<Session>,
+struct Device<M: Audited = Guard<Shared>> {
+    shared: Shared,
+    flasher: Box<Flasher<M>>,
     now: u64,
     last: u64,
+    open: bool,
 }
 
 impl Device {
-    fn power_on(mut nor: Nor) -> Result<Self, &'static str> {
-        nor.power_cycle();
-        boot_mb(&nor)?;
-        // The flasher lives in RAM only: a fresh session on every boot.
-        Ok(Self { nor, session: Box::new(Session::new()), now: 0, last: 0 })
+    fn power_on(nor: Nor) -> Result<Self, &'static str> {
+        let shared = Shared(Rc::new(RefCell::new(nor)));
+        let media = Guard::new(shared.clone(), Policy::SLEEP3);
+        Device::boot(shared, media)
     }
     fn power_loss(self) -> Nor {
-        self.nor // RAM state dies with the Device; only the NOR survives
+        let nor = self.shared.0.borrow().clone();
+        nor // RAM state dies with the Device; only the NOR survives
+    }
+}
+
+impl<M: Audited> Device<M> {
+    fn boot(shared: Shared, media: M) -> Result<Self, &'static str> {
+        shared.0.borrow_mut().power_cycle();
+        boot_mb(&shared.0.borrow())?;
+        // The flasher lives in RAM only: a fresh receiver on every boot.
+        Ok(Self { shared, flasher: Box::new(Flasher::with(media)), now: 0, last: 0, open: false })
+    }
+    fn nor(&self) -> RefMut<'_, Nor> {
+        self.shared.0.borrow_mut()
     }
     /// Injected clock: drop a stalled request, as the transport timeout would.
     fn advance(&mut self, ms: u64) {
         self.now += ms;
-        if self.session.remaining() > 0 && self.now - self.last > IDLE_TIMEOUT_MS {
-            self.session.abort();
+        if self.open && self.now - self.last > IDLE_TIMEOUT_MS {
+            self.flasher.abort();
+            self.open = false;
         }
     }
-    /// Feed a request. `wire` is cut into small fragments; `cut` models a connection
-    /// lost after that many bytes of the whole stream. Returns the HTTP status.
+    fn headers(path: &str, len: usize, key: &[u8]) -> Vec<u8> {
+        let mut h = format!("POST {path} HTTP/1.1\r\nContent-Length: {len}\r\n").into_bytes();
+        h.extend_from_slice(key);
+        h.extend_from_slice(b"\r\n");
+        h
+    }
+    /// Open a request and send only `sent` body bytes, then go quiet.
+    fn start_partial(&mut self, path: &str, len: usize, sent: &[u8]) -> Result<(), u16> {
+        self.last = self.now;
+        self.flasher.start(&Self::headers(path, len, b"X-FM1: TEST_123\r\n"), KEY)?;
+        self.open = true;
+        self.flasher.feed(sent)
+    }
+    /// Feed a request in 1500-byte fragments. `cut` models a connection lost after that
+    /// many bytes of the whole stream. Returns the HTTP status and the JSON body.
     fn request(&mut self, path: &str, body: &[u8], key: &[u8], cut: Option<usize>) -> (u16, String) {
-        let head = format!("POST {path} HTTP/1.1\r\nContent-Length: {}\r\n", body.len());
-        let mut wire = head.into_bytes();
-        wire.extend_from_slice(key);
-        wire.extend_from_slice(b"\r\n");
-        let hlen = wire.len();
+        let head = Self::headers(path, body.len(), key);
+        let hlen = head.len();
+        let mut wire = head;
         wire.extend_from_slice(body);
         let wire = &wire[..cut.map_or(wire.len(), |c| c.min(wire.len()))];
-        self.last = self.now;
-        let mut out = [0u8; 512];
         if wire.len() < hlen {
-            self.session.abort();
             return (400, String::new());
         }
-        if self.session.start(&wire[..hlen], KEY).is_err() {
-            self.session.abort();
-            return (400, String::new());
+        if let Err(code) = self.flasher.start(&wire[..hlen], KEY) {
+            return (code, String::new()); // a refused competitor does not feed the owner's timer
         }
+        self.last = self.now;
+        self.open = true;
         for frag in wire[hlen..].chunks(1500) {
-            if self.session.feed(frag).is_err() {
-                self.session.abort();
-                return (400, String::new());
+            if let Err(code) = self.flasher.feed(frag) {
+                self.open = false;
+                return (code, String::new());
             }
         }
-        if cut.is_some() && self.session.remaining() > 0 {
-            self.session.abort(); // EOF before the body ended
+        self.open = false;
+        if cut.is_some() && wire.len() < hlen + body.len() {
+            self.flasher.abort(); // EOF before the body ended
             return (400, String::new());
         }
-        let n = self.session.finish(&mut self.nor, &mut out);
-        let text = String::from_utf8_lossy(&out[..n]).to_string();
-        let status = text.split(' ').nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
-        (status, text)
+        let mut out = [0u8; 64];
+        match self.flasher.finish(&mut out) {
+            Ok(n) => (200, String::from_utf8_lossy(&out[..n]).to_string()),
+            Err(code) => (code, String::new()),
+        }
     }
     fn post(&mut self, path: &str, body: &[u8]) -> (u16, String) {
         self.request(path, body, b"X-FM1: TEST_123\r\n", None)
@@ -162,6 +227,7 @@ impl Device {
             if s != 200 {
                 return Err(format!("sector {i} rejected: {s}"));
             }
+            assert!(t.contains("\"denied\":0"), "guard denied a call: {t}");
             done = t.contains("\"done\":true");
             assert_eq!(done, i + 1 == SECTORS, "done flag at sector {i}");
         }
@@ -185,12 +251,12 @@ fn happy_path_replaces_only_the_window() {
     let before = initial_nor();
     let mut dev = Device::power_on(before.clone()).unwrap();
     assert_eq!(dev.upload(&pkg), Ok(true));
-    assert_outside_untouched(&dev.nor, &before.bytes);
-    assert_eq!(dev.nor.bytes, expected_after(&before.bytes));
+    assert_outside_untouched(&dev.nor(), &before.bytes);
+    assert_eq!(dev.nor().bytes, expected_after(&before.bytes));
     // A second upload of the same package is a no-op: every sector already matches.
-    let ops = dev.nor.ops;
+    let ops = dev.nor().ops;
     assert_eq!(dev.upload(&pkg), Ok(true));
-    assert_eq!(dev.nor.ops, ops, "identical sectors must not be rewritten");
+    assert_eq!(dev.nor().ops, ops, "identical sectors must not be rewritten");
 }
 
 #[test]
@@ -234,8 +300,8 @@ fn bad_oversized_and_wrong_board_packages_are_rejected() {
         let sector = &good[FIRST..FIRST + 4096];
         // A rejected preflight must not leave a usable plan behind.
         assert_ne!(dev.post("/sector/1/0", sector).0, 200, "{name}: stale plan");
-        assert_eq!(dev.nor.bytes, before.bytes, "{name} changed the array");
-        assert!(dev.nor.touched.is_empty(), "{name} touched flash");
+        assert_eq!(dev.nor().bytes, before.bytes, "{name} changed the array");
+        assert!(dev.nor().touched.is_empty(), "{name} touched flash");
     }
     // Wrong board from the device side: the engine refuses another JEDEC id or capacity.
     for (chip, cap) in [(0, 1u32 << 20), (0x856014, 1 << 21), (0xef4015, 1 << 20)] {
@@ -244,7 +310,7 @@ fn bad_oversized_and_wrong_board_packages_are_rejected() {
     }
     // And after all that the good package still goes through.
     assert_eq!(dev.upload(&good), Ok(true));
-    assert_eq!(dev.nor.bytes, expected_after(&before.bytes));
+    assert_eq!(dev.nor().bytes, expected_after(&before.bytes));
 }
 
 #[test]
@@ -265,8 +331,8 @@ fn protocol_misuse_is_rejected() {
     assert_ne!(dev.post(&format!("/sector/{id}/0"), &changed).0, 200);
     let id = dev.check(&pkg).unwrap();
     assert_ne!(dev.post(&format!("/sector/{id}/0"), &pkg[FIRST..FIRST + 4095]).0, 200);
-    assert_outside_untouched(&dev.nor, &before.bytes);
-    assert!(dev.nor.touched.is_empty());
+    assert_outside_untouched(&dev.nor(), &before.bytes);
+    assert!(dev.nor().touched.is_empty());
 }
 
 #[test]
@@ -282,17 +348,15 @@ fn dropped_connection_and_stall_recover_by_reupload() {
     assert_eq!(dev.request(&format!("/sector/{id}/1"), s1, b"X-FM1: TEST_123\r\n", Some(150)).0, 400);
     assert_ne!(dev.post(&format!("/sector/{id}/1"), s1).0, 200, "plan must be gone");
     // A request that stalls mid-body is dropped by the injected clock, then re-upload works.
-    let head = format!("POST /check HTTP/1.1\r\nContent-Length: {}\r\nX-FM1: TEST_123\r\n\r\n", pkg.len());
-    dev.last = dev.now;
-    dev.session.start(head.as_bytes(), KEY).unwrap();
-    dev.session.feed(&pkg[..10]).unwrap();
+    dev.start_partial("/check", pkg.len(), &pkg[..10]).unwrap();
     dev.advance(IDLE_TIMEOUT_MS - 1);
-    assert!(dev.session.remaining() > 0, "must wait until the timeout");
+    // While it waits, a competing request is refused without disturbing the owner.
+    assert_eq!(dev.request("/check", &pkg, b"X-FM1: TEST_123\r\n", None).0, 409);
     dev.advance(2);
-    assert_eq!(dev.session.remaining(), 0, "stalled request not dropped");
+    assert!(!dev.open, "stalled request not dropped");
     assert_eq!(dev.upload(&pkg), Ok(true));
-    assert_outside_untouched(&dev.nor, &before.bytes);
-    assert_eq!(dev.nor.bytes, expected_after(&before.bytes));
+    assert_outside_untouched(&dev.nor(), &before.bytes);
+    assert_eq!(dev.nor().bytes, expected_after(&before.bytes));
 }
 
 #[test]
@@ -300,27 +364,27 @@ fn readback_mismatch_stops_and_reupload_completes() {
     let pkg = fixture("");
     let before = initial_nor();
     let mut dev = Device::power_on(before.clone()).unwrap();
-    dev.nor.flip_next_program = true;
+    dev.nor().flip_next_program = true;
     let err = dev.upload(&pkg).unwrap_err();
     assert!(err.contains("sector 0"), "{err}");
     assert_eq!(dev.upload(&pkg), Ok(true));
-    assert_outside_untouched(&dev.nor, &before.bytes);
-    assert_eq!(dev.nor.bytes, expected_after(&before.bytes));
+    assert_outside_untouched(&dev.nor(), &before.bytes);
+    assert_eq!(dev.nor().bytes, expected_after(&before.bytes));
 }
 
 /// Power loss at one mutating operation, then reboot (RAM state gone) and re-upload.
 fn power_cut_then_recover(pkg: &[u8], cut: u32, want: &[u8], before: &Nor) {
     let mut dev = Device::power_on(before.clone()).unwrap();
-    dev.nor.cut_at = Some(cut);
+    dev.nor().cut_at = Some(cut);
     let r = dev.upload(pkg);
     assert!(r.is_err(), "cut {cut}: reported success after power loss");
-    assert!(dev.nor.dead, "cut {cut}: fault not reached");
+    assert!(dev.nor().dead, "cut {cut}: fault not reached");
     let nor = dev.power_loss();
     assert_outside_untouched(&nor, &before.bytes); // torn flash stays inside the window
     let mut dev = Device::power_on(nor).expect("MB survives a torn window write");
     assert_eq!(dev.upload(pkg), Ok(true), "cut {cut}: re-upload did not complete");
-    assert_outside_untouched(&dev.nor, &before.bytes);
-    assert_eq!(dev.nor.bytes, want, "cut {cut}: final array differs from the oracle");
+    assert_outside_untouched(&dev.nor(), &before.bytes);
+    assert_eq!(dev.nor().bytes, want, "cut {cut}: final array differs from the oracle");
 }
 
 #[test]
@@ -359,7 +423,7 @@ fn power_loss_between_upload_and_ack_still_converges() {
     full.1.clear(); // ack lost
     let mut dev = Device::power_on(dev.power_loss()).unwrap();
     assert_eq!(dev.upload(&pkg), Ok(true));
-    assert_eq!(dev.nor.bytes, expected_after(&before.bytes));
+    assert_eq!(dev.nor().bytes, expected_after(&before.bytes));
 }
 
 #[test]
@@ -369,4 +433,62 @@ fn media_trait_object_is_full_array() {
     assert!(n.erase(0));
     assert!(n.bytes[..4096].iter().all(|&b| b == 0xff));
     assert!(n.erase((SIZE - 4096) as u32));
+}
+
+#[test]
+fn wrong_board_device_refuses_every_request() {
+    let pkg = fixture("");
+    let before = initial_nor();
+    let mut dev = Device::power_on(before.clone()).unwrap();
+    CHIP_OK.with(|c| c.set(false)); // unknown JEDEC or capacity
+    assert!(dev.upload(&pkg).is_err());
+    assert!(dev.nor().touched.is_empty());
+    CHIP_OK.with(|c| c.set(true));
+    assert_eq!(dev.upload(&pkg), Ok(true));
+}
+
+#[test]
+fn default_session_key_is_refused() {
+    let pkg = fixture("");
+    let mut dev = Device::power_on(initial_nor()).unwrap();
+    let head = Device::<Guard<Shared>>::headers("/check", pkg.len(), b"X-FM1: 00000000\r\n");
+    assert_eq!(dev.flasher.start(&head, b"00000000"), Err(403));
+}
+
+#[test]
+fn dry_run_reads_but_never_writes() {
+    let pkg = fixture("");
+    let before = initial_nor();
+    let shared = Shared(Rc::new(RefCell::new(before.clone())));
+    let media = Guard::new(DryRun::new(shared.clone()), Policy::SLEEP3);
+    let mut dev: Device<_> = Device::boot(shared, media).unwrap();
+    assert_eq!(dev.upload(&pkg), Ok(true));
+    assert_eq!(dev.nor().bytes, before.bytes);
+    assert!(dev.nor().touched.is_empty());
+    let id = dev.check(&pkg).unwrap();
+    let t = dev.post(&format!("/sector/{id}/0"), &pkg[FIRST..FIRST + 4096]).1;
+    assert!(t.contains("\"dry\":true"), "{t}");
+}
+
+#[test]
+fn guard_refuses_mb_flasher_slot_and_wrapped_addresses() {
+    let before = initial_nor();
+    let shared = Shared(Rc::new(RefCell::new(before.clone())));
+    let mut g = Guard::new(shared.clone(), Policy::SLEEP3);
+    assert!(!g.erase(0)); // MB; latches
+    assert!(!g.erase(0x4000)); // latched: even a legal call fails until the next upload
+    g.restart();
+    assert!(!g.program(0x3f00, &[0; 16]));
+    g.restart();
+    assert!(!g.erase(0xB9000));
+    g.restart();
+    assert!(!g.program(0xD8FF0, &[0; 16]));
+    g.restart();
+    assert!(!g.program(u32::MAX - 3, &[0; 8]));
+    g.restart();
+    assert!(!g.erase(0x93000)); // first sector past the window
+    g.restart();
+    assert!(g.erase(0x92000)); // last sector inside it
+    assert_eq!(&shared.0.borrow().bytes[..0x92000], &before.bytes[..0x92000]);
+    assert_eq!(&shared.0.borrow().bytes[0x93000..], &before.bytes[0x93000..]);
 }
