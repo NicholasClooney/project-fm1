@@ -2,7 +2,7 @@
 
 | Idea | Status | Outcome |
 |---|---|---|
-| Write the FM-1 bootloader and minimal BLE peripheral from scratch, including an optional unpacker | partially tested | [M53 results](../research/m53-results.md) show 3,904 B for uncompressed boot alone. RF ownership remains blocked. Trusted transfer fit is unknown. |
+| Write the FM-1 bootloader and minimal BLE peripheral from scratch, including an optional unpacker | partially tested | [M53 results](../research/m53-results.md) show independent PI32v2 links of 3,904 B for boot and 2,615 B for the protocol probe. RF ownership, timing, calibration and shutdown remain blocked. Trusted transfer fit is unknown. |
 | Boot the existing m-apps recovery.app from internal Flash without SD, USB or a working Tidepool | proposed | [Full Wi-Fi Loader v1](../../../../docs/development/tidepool-wifi-loader.md) models a 128 KiB Sleep3 slot and a PLAY menu entry. Erase protection and modified boot size remain open. |
 | RAM-only recovery/Wi-Fi portal for the FM-1, with the device URL shown as a QR code for a phone on the same LAN | tried | M34 import: host tests and QR matrix checks pass; not verified on a physical screen, camera or device |
 | Keep a 64 KiB recovery region in the 1 MiB flash at [0xB9000, 0xC9000) | open | [layout-review.md](../research/layout-review.md): test in RAM first, no writes until partition tables are checked |

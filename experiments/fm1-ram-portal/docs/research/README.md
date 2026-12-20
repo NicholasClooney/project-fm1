@@ -1,6 +1,6 @@
 # Research
 
-- [M53 independent boot](m53-results.md) measures boot alone and separates radio blockers from simulated transfers.
+- [M53 independent boot](m53-results.md) reports separate PI32v2 boot and protocol sizes, radio blockers and host tests.
 - [Recovery overview](recovery-overview.md) summarizes host results, version support and open hardware questions.
 - [layout-review.md](layout-review.md): 1 MiB flash layout and the 64 KiB recovery region candidate [0xB9000, 0xC9000); why to test in RAM first (Chinese).
 - [tp-diff.md](tp-diff.md): Sleep3 `tp/` against `firmware/tidepool` and the base pins; nothing to import.
