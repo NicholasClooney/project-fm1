@@ -51,3 +51,22 @@ M37 tools LLVM/LLD 23.1.8-1, PI32v2 Rust 1.100.1-1 and Cargo 1.90.0 produced the
 | Raw LZMA1 rounded to 4 KiB | 49,152 | 49,152 | 0 |
 
 These are offline measurements. QR scanning, Wi-Fi delivery, REC responsiveness and runtime stack usage remain unverified on hardware.
+
+## FIN regression at 7f7ad1a
+
+The default check passed Phase 02 (1), receiver (4), Rust 2021 transport (5), Rust 2024 transport with `--cfg device_tcp` (the same five plus `device::fin_with_unread_ring`), loopback and 390 px headless Chrome. The ordinary host still builds with Rust 2021. The real TCP module runs in memory. With unread bytes after FIN, the 10-byte incomplete header returned 400 on the next poll. With Content-Length 4096, bodies of 4095, 4096 and 4097 bytes returned 400, 200 with the expected receipt, and 400 respectively.
+
+The same M37 tools and paired Backup baseline above produced the following results. Page, dispatch and receipt survived LTO. Start and finish measured 184 and 152 bytes, SERVER 188 bytes. Stack peak and hardware behavior remain unknown.
+
+| Bytes | Backup 02 | FIN fix | Delta |
+|---|---:|---:|---:|
+| .text | 77,832 | 75,424 | −2,408 |
+| .bss | 165,304 | 164,776 | −528 |
+| .stacks | 17,408 | 17,408 | 0 |
+| .dma | 3,328 | 3,328 | 0 |
+| Slot free | 63,040 | 65,976 | +2,936 |
+| Low free | 35,584 | 35,584 | 0 |
+| APP1 | 77,840 | 75,432 | −2,408 |
+| APP1 rounded to 4 KiB | 81,920 | 77,824 | −4,096 |
+| Raw LZMA1 | 47,752 | 46,386 | −1,366 |
+| Raw LZMA1 rounded to 4 KiB | 49,152 | 49,152 | 0 |

@@ -23,6 +23,15 @@ def main():
                                 (PHASE / "tests.rs", 2021), (PHASE / "host.rs", 2021)]:
             run("rustc", f"--edition={edition}", "--test", source, "-o", exe)
             run(exe, "--test-threads=1")
+        run("rustc", "--edition=2024", "--test", "--cfg", "device_tcp",
+            PHASE / "host.rs", "-o", exe)
+        # A missing cfg-gated test must not silently pass as an empty suite.
+        result = subprocess.run([exe, "--test-threads=1", "--format=pretty"],
+                                stdout=subprocess.PIPE, text=True)
+        print(result.stdout, end="")
+        result.check_returncode()
+        if "test device::fin_with_unread_ring ... ok" not in result.stdout.splitlines():
+            raise RuntimeError("device TCP FIN regression did not run")
         host = exe.with_name("host")
         run("rustc", "--edition=2021", PHASE / "host.rs", "-o", host)
         run(sys.executable, "-B", PHASE / "browser.py", host)
