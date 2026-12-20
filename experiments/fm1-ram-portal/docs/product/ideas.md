@@ -46,3 +46,4 @@
 | Build a minimal checked XIP boot with REC rescue and PLAY reception, comparing no_std Rust with equivalent C | prototyped | [Paired links](../research/m50-receiver.md) measure 5,031 B boot-only. With M47 RF and 256 B staging, C uses 19,788 B flash and Rust 19,915 B. Both exceed all three budgets before trusted APP1 handling |
 | Reuse JieLi VCO and trim leaves in the BSP | measured | [Mixed links](../research/jieli-rf.md) save at most 2 packed bytes with unverified timing. Flash still exceeds the limit by 3,589 B |
 | Reuse decoder RAM for BLE and stage APP1 in place | measured | [RAM layout](../research/ram-layout.md) avoids stack overlap with an exclusive updater window. Retained vectors and flash still block both links |
+| Combine RF reductions, BLE link and in-place expansion in one PLAY image | measured offline, blocked | [M71](../../m71/README.md) exceeds storage by 3,721 B. Conditional RAM accounting leaves 4,104 B before unmeasured costs. |

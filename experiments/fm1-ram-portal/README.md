@@ -46,3 +46,7 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 ## M60 离线传输对照
 
 [BLE 批量确认、压缩直传与按需 Wi-Fi 第二层](m60/README.md)以 90,112 B 为统一模型，列出 PI32v2 独立链接尺寸、时间假设与切换阈值。未上机。
+
+## M71 offline BLE image
+
+[PLAY, RF and in-place expansion](m71/README.md) measures 12 PI32v2 links. The smallest needs 19,833 B in a 16,112 B slot. Keep the FM-1 off.
