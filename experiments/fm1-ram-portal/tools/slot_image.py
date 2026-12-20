@@ -5,10 +5,10 @@ Reads a built RAM app (flat binary with the 8-byte APP1 trailer, SPEC 11.8),
 checks size, trailer and CRC16/XMODEM, writes the image and prints SHA-256 and
 size. Output goes to scratch/m79/ (gitignored). Nothing is flashed.
 
-  python3 tools/slot_image.py [APP] [--out PATH] [--pad]
+  python3 tools/slot_image.py [APP] [--out PATH] [--no-pad]
 
-APP defaults to APP_DEFAULT below. TODO(part 1): point it at the real flasher
-build output once the flasher app lands under wifi/ (rebase on m79-wifi-flasher).
+APP defaults to the write build of the flasher (wifi/m79-flasher/build.py --write).
+The slot image is the app verbatim, padded with 0xFF to the full 128 KiB.
 """
 import argparse, hashlib, struct, sys
 from pathlib import Path
@@ -16,7 +16,7 @@ from pathlib import Path
 SLOT_START = 0xB9000          # Tidepool Sleep 3 slot, first supported target
 SLOT_SIZE = 128 * 1024        # [0xB9000, 0xD9000), 32 sectors of 4 KiB
 APP_MAX = 0x4FD80             # SPEC 11.8, counting the trailer
-APP_DEFAULT = "wifi/phase2/recovery.app"   # TODO(part 1): flasher app output path
+APP_DEFAULT = "scratch/m79-flasher/flasher-write.app"
 OUT_DEFAULT = "scratch/m79/slot.bin"
 
 
@@ -53,14 +53,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("app", nargs="?", default=APP_DEFAULT)
     ap.add_argument("--out", default=OUT_DEFAULT)
-    ap.add_argument("--pad", action="store_true", help="pad with 0xFF to the full 128 KiB slot")
+    ap.add_argument("--no-pad", action="store_true", help="write the app verbatim, without 0xFF padding to 128 KiB")
     a = ap.parse_args(argv)
     try:
         app = Path(a.app).read_bytes()
     except OSError as e:
         sys.exit(f"cannot read {a.app}: {e}")
     try:
-        image = build(app, a.pad)
+        image = build(app, not a.no_pad)
     except ValueError as e:
         sys.exit(f"{a.app}: {e}")
     out = Path(a.out)
