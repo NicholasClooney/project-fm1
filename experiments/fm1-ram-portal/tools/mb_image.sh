@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
-# Build the modded MB (m-bootloader) image and copy it to scratch/m79/mb/.
-# Prints SHA-256 and size of each product. Builds only; nothing is flashed.
+# Build the modded MB (m-bootloader v3.1 + WIFI menu item) pinned to the flasher write app.
+# Order matters: the MB trusts a compiled-in length and SHA-256 of the exact slot app, so
+# build flasher-write.app, pin it, then build the MB. Any flasher change means a new MB build.
+# Builds only; nothing is flashed. Run from the experiment root.
 #
-#   tools/mb_image.sh [MB_SRC]
+#   tools/mb_image.sh [APP]      APP defaults to scratch/m79-flasher/flasher-write.app
 #
-# MB_SRC defaults to wifi/m-apps/m-bootloader (the unmodified bundled copy).
-# TODO(part 2): set MB_SRC_DEFAULT to the modded MB tree once it lands, and pin
-# the product names below. Needs the pi32v2 toolchain, Rust and upkr as in the
-# m-bootloader README: export TOOLCHAIN, PI32V2_RUST and UPKR if not in its folder.
+# Needs TOOLCHAIN, PI32V2_RUST, UPKR (see wifi/m79-mb-wifi-menu/README.md). Output:
+# scratch/m79/mb/uboot.boot, with size and SHA-256 printed for the app, the pin and the MB.
 set -euo pipefail
-MB_SRC_DEFAULT="wifi/m-apps/m-bootloader"
-MB_SRC="${1:-$MB_SRC_DEFAULT}"
+APP="${1:-scratch/m79-flasher/flasher-write.app}"
 OUT="scratch/m79/mb"
-# FM-1 products: RAM stage for run-ram, boot image, and the M-UPGRADE package.
-PRODUCTS=(build/fm1/stage-ram.bin build/fm1/uboot.boot build/fm1/uboot.fwsc)
-
-[ -f "$MB_SRC/Makefile" ] || { echo "no Makefile in $MB_SRC" >&2; exit 2; }
+if [ ! -f "$APP" ]; then
+  echo "missing $APP: build it first with: python3 -B wifi/m79-flasher/build.py --write" >&2; exit 2
+fi
+python3 tools/slot_image.py "$APP" --out scratch/m79/slot.bin   # checks APP1 trailer and the 128 KiB fit
 mkdir -p "$OUT"
-make -C "$MB_SRC" all
-for p in "${PRODUCTS[@]}"; do
-  src="$MB_SRC/$p"
-  [ -f "$src" ] || { echo "missing product $src" >&2; exit 3; }
-  cp "$src" "$OUT/"
-  f="$OUT/$(basename "$p")"
-  printf '%s  %s bytes  sha256 %s\n' "$f" "$(wc -c < "$f" | tr -d ' ')" "$(shasum -a 256 "$f" | cut -d' ' -f1)"
-done
+APP_ABS="$(cd "$(dirname "$APP")" && pwd)/$(basename "$APP")"   # build.sh runs from another directory
+sh wifi/m79-mb-wifi-menu/build.sh pin "$APP_ABS"
+BOOT="scratch/m79-mb-wifi/mb/build/fm1/uboot.boot"
+[ -f "$BOOT" ] || { echo "missing $BOOT" >&2; exit 3; }
+cp "$BOOT" "$OUT/uboot.boot"
+size() { wc -c < "$1" | tr -d ' '; }
+sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
+printf 'pinned app  %s bytes  sha256 %s\n' "$(size "$APP")" "$(sha "$APP")"
+printf 'MB boot     %s: %s bytes  sha256 %s\n' "$OUT/uboot.boot" "$(size "$OUT/uboot.boot")" "$(sha "$OUT/uboot.boot")"

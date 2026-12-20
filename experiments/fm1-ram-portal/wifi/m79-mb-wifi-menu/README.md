@@ -1,6 +1,6 @@
 # M79 modded MB: the WIFI menu item
 
-The FM-1 bootloader (m-bootloader v3.1, [f71b87f](https://github.com/jvitkauskas/m-bootloader/tree/f71b87f2ff37ac857344f54b6c887e8ac5827985)) with one more menu item, **WIFI**. It copies the Wi-Fi flasher app (an APP1 file) from a fixed NOR slot to RAM `0x01C30000`, checks it, and runs it. Design: step 3 of [tidepool-wifi-loader](../../../../docs/development/tidepool-wifi-loader.md). Written and tested offline only: nothing here was run on a device, and nothing flashes.
+The FM-1 bootloader (m-bootloader v3.1, [f71b87f](https://github.com/jvitkauskas/m-bootloader/tree/f71b87f2ff37ac857344f54b6c887e8ac5827985)) with one more menu item, **WIFI**. It copies the Wi-Fi flasher app (an APP1 file) from a fixed NOR slot to RAM `0x01C30000`, checks it, and runs it. Design: step 3 of [tidepool-wifi-loader](../../docs/development/wifi-flasher-v1.md). Written and tested offline only: nothing here was run on a device, and nothing flashes.
 
 This is not a copy of m-bootloader. `wifi/m-apps/m-bootloader` is the older 3.0 tree and is left alone. Here are a patch and an overlay for upstream v3.1, which `build.sh` fetches into the gitignored `scratch/m79-mb-wifi`.
 
