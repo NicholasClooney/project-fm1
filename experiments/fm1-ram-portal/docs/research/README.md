@@ -1,5 +1,6 @@
 # Research
 
+- [Recovery overview](recovery-overview.md) summarizes host results, version support and open hardware questions.
 - [layout-review.md](layout-review.md): 1 MiB flash layout and the 64 KiB recovery region candidate [0xB9000, 0xC9000); why to test in RAM first (Chinese).
 - [tp-diff.md](tp-diff.md): Sleep3 `tp/` against `firmware/tidepool` and the base pins; nothing to import.
 - [slim-wireless-loader.md](slim-wireless-loader.md): sizing for a BLE MIDI RAM loader (D and E variants).
