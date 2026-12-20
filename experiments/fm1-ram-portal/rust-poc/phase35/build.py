@@ -31,6 +31,11 @@ def overlay(root):
     code = main.read_text().replace("mod raw;", """mod receiver;
 #[unsafe(no_mangle)]
 static SERVER: Global<http::Server> = Global::new(http::Server::new());""")
+    test = "let why=test(&mut self.radio,self.canvas,ssid,until_zero(&self.s.typed),&mut r);"
+    if code.count(test) != 1:
+        raise ValueError("unexpected Backup source at test call")
+    code = code.replace(test, test + """
+        let why=if why.is_none() && access()==*b"00000000" {Some("No session key")} else {why};""")
     code = replace(code, " || !self.radio.bind_probe()", " {", "")
     code = code.replace('why.or(Some("UDP failed"))', "why")
     code = replace(code, "let mut requests=", "let key=access();",
@@ -67,7 +72,7 @@ static SERVER: Global<http::Server> = Global::new(http::Server::new());""")
 def verify(root, llvm):
     build = root / "build/fm1"
     app = (build / "wifi.app").read_bytes()
-    for marker in (b'FM1-LINK-SESSION00000000', b'POST /probe HTTP/1.1\r',
+    for marker in (b'FM1-LINK-SESSION00000000', b'No session key', b'POST /probe HTTP/1.1\r',
                    b'{"bytes":', b',"crc32":"'):
         if marker not in app:
             raise ValueError(f"missing linked data {marker}")

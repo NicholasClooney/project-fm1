@@ -1,18 +1,26 @@
 # Changelog
 
+## One launcher, with a random session key
+
+`v0.89.4` · 2026-12-20 · Fix
+
+- The root `launch.py` left the placeholder session key `00000000` in the image, so the QR carried it and every upload got 403. It is removed. `rust-poc/phase2/launch.py` is the only launcher: it writes a random key, refuses an all-zero one and finds the macOS M-Flasher app.
+- The Phase 3.5 image shows “No session key” instead of a QR if its key is still zero. Run `python3 rust-poc/phase2/launch.py wifi.txt`, with `recovery.app` beside it.
+- Checked offline only. No device was involved.
+
+## Show when the FM1 has queued an upload receipt
+
+`v0.89.3` · 2026-12-20 · Fix
+
+- Phase 3.5 sends the exact HTTP response length so the browser can identify a complete receipt before connection close.
+- The display says “Reply queued” once local TCP accepts the response. Browser receipt still needs confirmation on the phone.
+
 ## Reject expired virtual BLE sessions before handoff
 
 `v0.89.2` · 2026-12-20 · Fix
 
 - The offline bridge checks the supervision deadline at shutdown and rejects repeated starts before any I/O.
 - The virtual central can receive one final termination reply after staging is invalidated. Physical packet transfer remains blocked.
-
-## Show when the FM1 has queued an upload receipt
-
-`v0.89.2` · 2026-12-20 · Fix
-
-- Phase 3.5 sends the exact HTTP response length so the browser can identify a complete receipt before connection close.
-- The display says “Reply queued” once local TCP accepts the response. Browser receipt still needs confirmation on the phone.
 
 ## Keep the FM1 address visible during uploads
 

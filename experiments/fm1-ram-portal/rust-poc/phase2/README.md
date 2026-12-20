@@ -22,3 +22,5 @@
     make build/fm1/wifi.app
 
 tcp.rs 来自 apps/share/tcp.rs，缩小了缓冲区。index.html 是嵌入页面。独立分析器是 FM1-Analyzer.html。
+
+唯一的启动器是本目录的 `launch.py`（根目录旧版已删除）。它写入随机会话密钥并拒绝全零密钥，测试见 `test_launch.py`。
