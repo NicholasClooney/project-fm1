@@ -381,7 +381,12 @@ mod device {
         include!("http.rs");
     }
 
+    mod receipt {
+        include!("receipt.rs");
+    }
     struct Wire {
+        fins: Vec<u32>,
+        sequences: Vec<u32>,
         buf: [u8; 1600],
         ack: u32,
         body: Vec<u8>,
@@ -395,11 +400,27 @@ mod device {
             if self.buf[13] & 2 != 0 {
                 self.ack = u32::from_be_bytes(self.buf[4..8].try_into().unwrap()).wrapping_add(1);
             }
+            let seq = u32::from_be_bytes(self.buf[4..8].try_into().unwrap());
+            if self.buf[13] & 1 != 0 {
+                self.fins.push(seq);
+            }
+            if n > (self.buf[12] >> 4) as usize * 4 {
+                self.sequences.push(seq);
+            }
             self.body
                 .extend_from_slice(&self.buf[(self.buf[12] >> 4) as usize * 4..n]);
         }
     }
     impl Wire {
+        fn new() -> Self {
+            Self {
+                buf: [0; 1600],
+                ack: 0,
+                body: vec![],
+                fins: vec![],
+                sequences: vec![],
+            }
+        }
         fn input(&mut self, t: &mut Tcp, seq: u32, flags: u8, data: &[u8]) {
             let mut seg = vec![0; 20];
             seg[..4].copy_from_slice(&[1, 0, 0, 80]);
@@ -424,11 +445,7 @@ mod device {
             let mut t = Tcp::new();
             t.ip = 2;
             t.listen(80, 1460, 1460);
-            let mut w = Wire {
-                buf: [0; 1600],
-                ack: 0,
-                body: vec![],
-            };
+            let mut w = Wire::new();
             let mut server = http::Server::new();
             let mut scratch = [0; 3072];
             w.input(&mut t, 0, 2, &[]);
@@ -478,11 +495,7 @@ mod device {
             let mut t = Tcp::new();
             t.ip = 2;
             t.listen(80, 1460, 1460);
-            let mut w = Wire {
-                buf: [0; 1600],
-                ack: 0,
-                body: vec![],
-            };
+            let mut w = Wire::new();
             let mut s = http::Server::new();
             let mut display = http::Display::default();
             let mut buf = [0; 3072];
