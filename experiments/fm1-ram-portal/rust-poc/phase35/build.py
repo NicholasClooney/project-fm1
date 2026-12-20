@@ -114,6 +114,11 @@ offline = true
         before = size.measure(base, llvm, rust, False)
         after = size.measure(full, llvm, rust, False)
         verify(full, llvm)
+        if "--keep" in sys.argv:
+            out = Path("scratch/m70/recovery.app")
+            out.parent.mkdir(exist_ok=True)
+            shutil.copyfile(full / "build/fm1/wifi.app", out)
+            print("kept", out, out.stat().st_size, "bytes (never commit)")
         print("probe minus backup", {k: after[k]-v for k, v in before.items()})
 
 

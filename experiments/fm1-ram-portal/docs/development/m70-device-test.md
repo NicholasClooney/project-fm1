@@ -1,0 +1,54 @@
+# M70 real-device RAM test script
+
+A short hand script for the first hardware run of the M70 Phase 3.5 probe (exact response length, receipt before FIN). RAM only: USB `run-ram` to `0x01C30000`. No flashing, no ROM writes, no recovery steps. Stop on any anomaly.
+
+## Prepare (host)
+
+1. Back up the FM-1 data first. Keep the FM-1 off until step 4.
+2. Build the image (needs the PI32v2 LLVM and Rust kits, see [phase35 README](../../rust-poc/phase35/README.md#run-offline-from-the-experiment-root)). From the experiment root:
+   `python3 -B rust-poc/phase35/build.py --keep` writes `scratch/m70/recovery.app` (gitignored, never commit).
+3. Copy it to `recovery.app` beside `launch.py`. Copy `wifi.example.txt` to `wifi.txt` with an isolated WPA2 test network and a throwaway password.
+4. `python3 launch.py` must print `APP1 and config valid. Dry run only.`
+5. Record the SHA-256 of `recovery.app` in the table below.
+
+Network: a separate WPA2 SSID with no internet, client isolation off, only the phone and the FM-1 on it.
+
+## Run
+
+1. FM-1 into DOWNLOAD MODE, then `python3 launch.py --run`. The screen shows the QR and IP.
+2. Phone on the same network. Scan the QR (the fragment holds the key; rescan after any 403).
+3. Upload the presets in this order, one at a time, with an explicit send each time. Same generated source (bytes 0 to 255 repeating). Run the last two back to back:
+
+| Order | Preset | Bytes | Expected CRC32 |
+| ---: | --- | ---: | --- |
+| 1 | 4 KiB | 4096 | `a2912082` |
+| 2 | 200 KiB | 204800 | `fa8191cc` |
+| 3 | 256 KiB | 262144 | `c790bff6` |
+| 4 | 1 MiB − 1 B | 1048575 | `04a8505f` |
+| 5 | 1 MiB | 1048576 | `04d0e435` |
+
+4. For each run record the CRC32 shown by the device and the browser receipt, the time the browser bar reaches full, and the time the final state appears (“设备回执校验成功”, or the device `Reply queued` plus whatever the browser shows). Use a phone stopwatch or the browser elapsed time.
+5. REC exits. Power the FM-1 off after the last run.
+
+## Stop on any anomaly
+
+Stop the whole test, power off, write down the screen text and browser message, and report. Anomalies: CRC or byte count mismatch, `Early FIN`, `TCP lost`, `Excess data`, `RX timeout`, `Reply lost`, `TX timeout`, browser wait over 120 s, a 403 or 409 that a single rescan does not clear, frozen or blank screen, Wi-Fi loss. Do not retry, do not recover, do not flash. A failure leaves the transfer unconfirmed.
+
+## Results
+
+| Field | Value |
+| --- | --- |
+| Date / operator | |
+| recovery.app SHA-256 | |
+| Source commit | |
+| Network | |
+
+| # | Bytes | Expected CRC32 | Device CRC32 | Browser receipt (bytes, CRC32) | Bar full (s) | Final state (s) | Device final text | Browser final text | Anomaly |
+| ---: | ---: | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| 1 | 4096 | `a2912082` | | | | | | | |
+| 2 | 204800 | `fa8191cc` | | | | | | | |
+| 3 | 262144 | `c790bff6` | | | | | | | |
+| 4 | 1048575 | `04a8505f` | | | | | | | |
+| 5 | 1048576 | `04d0e435` | | | | | | | |
+
+Compare the gap between bar-full and final state across rows. A long gap only on 1 MiB, as in the M64 report, points at reply framing and not at the upload.
