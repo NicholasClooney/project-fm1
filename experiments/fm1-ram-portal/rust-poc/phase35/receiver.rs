@@ -77,6 +77,10 @@ impl Receiver {
         }
     }
 
+    pub fn checksum(&self) -> u32 {
+        !self.crc
+    }
+
     pub fn abort(&mut self) {
         *self = Self::new();
     }
@@ -119,7 +123,7 @@ impl Receiver {
         }
         let prefix = br#"{"bytes":"#;
         let mut suffix = *br#","crc32":"00000000"}"#;
-        let mut crc = !receipt.crc;
+        let mut crc = receipt.checksum();
         for digit in suffix.iter_mut().rev().skip(2).take(8) {
             *digit = b"0123456789abcdef"[(crc & 15) as usize];
             crc >>= 4;

@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: MIT
+// Only dirty the 40 rows below the QR quiet zone.
+pub fn upload(c: &mut Canvas, p: Option<crate::http::Progress>, offline: bool) {
+    use crate::http::State::*;
+    let mut top = Line::<32>::new();
+    let mut bottom = Line::<32>::new();
+    if let Some(p) = p {
+        top.number(p.received as i32)
+            .put(b"/")
+            .number(p.total as i32)
+            .put(b" B");
+        bottom.put(match p.state {
+            Receiving if offline => b"Aborted",
+            Receiving => b"RX idle ",
+            Reply if offline => b"Reply lost",
+            Reply => b"Reply queue",
+            Done => b"Reply Done",
+            Excess => b"Excess data",
+            Short => b"Early FIN",
+            Timeout => b"RX timeout",
+            Disconnected => b"TCP lost",
+            ReplyLost => b"Reply lost",
+            ReplyTimeout => b"TX timeout",
+            Error => b"RX error",
+        });
+        if p.state == Receiving && !offline {
+            bottom.number(p.idle as i32).put(b"s");
+        }
+        if matches!(p.state, Reply | Done | ReplyLost | ReplyTimeout) {
+            bottom.put(b" CRC ");
+            for i in (0..8).rev() {
+                bottom.put(&[b"0123456789ABCDEF"[((p.crc >> (4 * i)) & 15) as usize]]);
+            }
+        }
+    }
+    if offline {
+        top.put(b" WiFi lost");
+    }
+    c.fill(0, BAR_Y, N, 40, INK);
+    c.text(6, BAR_Y + 4, Face::Small, top.text(), WHITE, 8);
+    c.text(6, BAR_Y + 21, Face::Small, bottom.text(), WHITE, 8);
+    let rec = b"REC exit";
+    c.text(
+        N - 6 - text_w(Face::Small, rec, 8),
+        BAR_Y + 21,
+        Face::Small,
+        rec,
+        GREEN,
+        8,
+    );
+    c.mark(0, BAR_Y, N, 40);
+}

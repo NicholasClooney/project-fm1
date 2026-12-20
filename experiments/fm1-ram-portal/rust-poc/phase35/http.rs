@@ -3,6 +3,7 @@ use super::{
     receiver::{valid_get, Receiver, LIMIT},
     tcp,
 };
+include!("progress.rs");
 const PAGE: &[u8] = include_bytes!("index.html");
 const COMMON: &[u8] = b"\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: ";
 const HTML: &[u8] = b"text/html; charset=utf-8\r\n\r\n";
@@ -35,6 +36,7 @@ pub struct Server {
     owner: Option<usize>,
     rx: Receiver,
     next: usize,
+    pub progress: Option<Progress>,
 }
 impl Server {
     pub const fn new() -> Self {
@@ -43,6 +45,7 @@ impl Server {
             owner: None,
             rx: Receiver::new(),
             next: 0,
+            progress: None,
         }
     }
     fn release(&mut self, i: usize) {
@@ -57,6 +60,7 @@ impl Server {
         data: &[u8],
         available: usize,
         last_slice: bool,
+        ms: u32,
         key: &[u8; 8],
     ) -> Result<Stage, u16> {
         let mut bytes = data;
@@ -86,24 +90,32 @@ impl Server {
                 }
                 let length = self.rx.start(head, key)?;
                 self.owner = Some(i);
+                self.progress = Some(Progress::start(i, length, ms));
                 bytes = body;
                 length
             }
             Stage::Body(left) => left,
             _ => unreachable!(),
         };
+        let p = self.progress.as_mut().unwrap();
         if available - data.len() + bytes.len() > left {
+            p.state = State::Excess;
             return Err(400);
         }
         if !bytes.is_empty() {
             self.rx.feed(bytes)?;
+            p.received += bytes.len();
+            p.last_byte = ms;
         }
         let remaining = left - bytes.len();
         if remaining == 0 {
             let slot = &mut self.slots[i];
+            p.crc = self.rx.checksum();
             slot.len = self.rx.finish(&mut slot.json)?;
+            p.state = State::Reply;
             Ok(Stage::Reply(200, 0))
         } else if last_slice {
+            p.state = State::Short;
             Err(400)
         } else {
             Ok(Stage::Body(remaining))
@@ -169,6 +181,9 @@ pub fn poll(
     for i in 0..tcp::CONNS {
         let id = t.conn(i);
         if s.slots[i].id != id {
+            if let Some(p) = &mut s.progress {
+                p.lost(i, false);
+            }
             s.release(i);
             s.slots[i] = Slot {
                 id,
@@ -180,6 +195,9 @@ pub fn poll(
             && ms.wrapping_sub(s.slots[i].last) >= 10000
         {
             s.release(i);
+            if let Some(p) = &mut s.progress {
+                p.lost(i, true);
+            }
             t.abort(w, i);
             s.slots[i].stage = Stage::Done;
         }
@@ -207,19 +225,31 @@ pub fn poll(
             read = true;
             s.next = (i + 1) % tcp::CONNS;
             let stage = s
-                .ingest(i, &buf[..n], available, fin && n == available, key)
+                .ingest(i, &buf[..n], available, fin && n == available, ms, key)
                 .unwrap_or_else(|e| Stage::Reply(e, 0));
             if !matches!(stage, Stage::Headers(_)) {
                 t.take(i, n);
             }
             if matches!(stage, Stage::Reply(..)) {
+                if s.owner == Some(i) {
+                    let p = s.progress.as_mut().unwrap();
+                    if p.state == State::Receiving {
+                        p.state = State::Error;
+                    }
+                }
                 s.release(i);
             }
             s.slots[i].stage = stage;
             s.slots[i].last = ms;
         }
         if let Stage::Reply(code, cursor) = s.slots[i].stage {
-            send(t, w, i, &mut s.slots[i], code, cursor, ms)
+            send(t, w, i, &mut s.slots[i], code, cursor, ms);
+            if let Some(p) = &mut s.progress {
+                if p.slot == i && p.state == State::Reply && matches!(s.slots[i].stage, Stage::Done)
+                {
+                    p.state = State::Done;
+                }
+            }
         }
     }
 }

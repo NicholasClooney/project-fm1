@@ -1,5 +1,12 @@
 # Changelog
 
+## Follow an upload on the FM1 screen
+
+`v0.88.0` · 2026-12-20 · Feature
+
+- The Phase 3.5 probe keeps the QR visible and shows consumed bytes, idle seconds, CRC32, reply status and abort reasons until the next accepted upload.
+- Reply Done means the device queued the receipt. Only the browser can confirm it arrived. Hardware performance remains unverified.
+
 ## Compare seven Wi-Fi upload sizes
 
 `v0.87.0` · 2026-12-20 · Feature

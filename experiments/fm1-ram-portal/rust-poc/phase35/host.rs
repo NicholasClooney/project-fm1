@@ -222,6 +222,25 @@ mod tests {
         }
     }
     #[test]
+    fn timeout_survives_unrelated_requests() {
+        let mut s = http::Server::new();
+        let mut t = tcp::Tcp([slot(1, HEAD), Default::default()], 512);
+        poll(&mut t, &mut s, 0);
+        poll(&mut t, &mut s, 10000);
+        let p = s.progress.unwrap();
+        assert_eq!(p.state, http::State::Timeout);
+        for data in [
+            b"GET / HTTP/1.1\r\n\r\n".as_slice(),
+            b"POST /probe HTTP/1.1\r\n\r\n",
+        ] {
+            t.0[0] = slot(2, data);
+            poll(&mut t, &mut s, 10001);
+            assert_eq!(s.progress, Some(p));
+            t.0[0] = Default::default();
+            poll(&mut t, &mut s, 10002);
+        }
+    }
+    #[test]
     fn busy_and_expiry() {
         let mut s = http::Server::new();
         let mut t = tcp::Tcp([slot(1, HEAD), slot(2, &request())], 17);
@@ -314,8 +333,24 @@ mod tests {
             let mut t = tcp::Tcp(Default::default(), 1);
             stream(&mut t, &mut s, 1, n, consumed);
             assert_eq!(t.0[0].tx.len(), usize::from(consumed == n));
+            assert_eq!(
+                s.progress.unwrap().state,
+                if consumed == n {
+                    http::State::Reply
+                } else {
+                    http::State::Receiving
+                }
+            );
             t.0[0] = Default::default();
             poll(&mut t, &mut s, 1);
+            assert_eq!(
+                s.progress.unwrap().state,
+                if consumed == n {
+                    http::State::ReplyLost
+                } else {
+                    http::State::Disconnected
+                }
+            );
             stream(&mut t, &mut s, 2, n, n);
             assert!(
                 reply(&mut t, &mut s, 0, 3).ends_with(r#"{"bytes":1048576,"crc32":"04d0e435"}"#)
@@ -419,12 +454,79 @@ mod device {
                 http::poll(&mut t, &mut w, &mut server, &mut scratch, KEY, ms);
                 t.poll(&mut w, ms);
             }
+            assert_eq!(
+                server.progress.map(|p| p.state),
+                size.map(|n| match n {
+                    4095 => http::State::Short,
+                    4096 => http::State::Done,
+                    _ => http::State::Excess,
+                })
+            );
             if size == Some(4096) {
                 assert!(w.body.starts_with(b"HTTP/1.1 200 "));
                 assert!(w.body.ends_with(br#"{"bytes":4096,"crc32":"a2912082"}"#));
             } else {
                 assert!(w.body.starts_with(b"HTTP/1.1 400 "));
             }
+        }
+    }
+
+    #[test]
+    fn progress_reset_retry_and_boundaries() {
+        use http::State::*;
+        for (n, crc) in [(1048575usize, 0x04a8505f), (1048576, 0x04d0e435)] {
+            let mut t = Tcp::new();
+            t.ip = 2;
+            t.listen(80, 1460, 1460);
+            let mut w = Wire {
+                buf: [0; 1600],
+                ack: 0,
+                body: vec![],
+            };
+            let mut s = http::Server::new();
+            let mut display = http::Display::default();
+            let mut buf = [0; 3072];
+            let head =
+                format!("POST /probe HTTP/1.1\r\nX-FM1: TEST_123\r\nContent-Length: {n}\r\n\r\n");
+            let mut data = head.as_bytes().to_vec();
+            data.extend((0..n).map(|i| i as u8));
+            w.input(&mut t, 0, 2, &[]);
+            let mut seq = 1;
+            for chunk in data[..4100].chunks(1400) {
+                w.input(&mut t, seq, 16, chunk);
+                seq += chunk.len() as u32;
+            }
+            http::poll(&mut t, &mut w, &mut s, &mut buf, KEY, u32::MAX);
+            assert_eq!(
+                display.sample(&s, u32::MAX).unwrap().received,
+                3072 - head.len()
+            );
+            http::poll(&mut t, &mut w, &mut s, &mut buf, KEY, 0);
+            assert!(display.sample(&s, 498).is_none());
+            assert_eq!(display.sample(&s, 499).unwrap().received, 4100 - head.len());
+            assert_eq!(display.sample(&s, 1500).unwrap().idle, 1);
+            w.input(&mut t, seq, 20, &[]);
+            http::poll(&mut t, &mut w, &mut s, &mut buf, KEY, 1501);
+            assert_eq!(s.progress.unwrap().state, Disconnected);
+            w.input(&mut t, 0, 2, &[]);
+            seq = 1;
+            for chunk in data.chunks(1400) {
+                w.input(&mut t, seq, 16, chunk);
+                seq += chunk.len() as u32;
+                http::poll(&mut t, &mut w, &mut s, &mut buf, KEY, 1600);
+                assert_eq!(s.progress.unwrap().received, seq as usize - 1 - head.len());
+            }
+            t.poll(&mut w, 1600);
+            let p = s.progress.unwrap();
+            assert_eq!((p.total, p.state, p.crc), (n, Done, crc));
+            assert!(w
+                .body
+                .ends_with(format!(r#"{{"bytes":{n},"crc32":"{crc:08x}"}}"#).as_bytes()));
+            t.forget_all();
+            http::poll(&mut t, &mut w, &mut s, &mut buf, KEY, 2000);
+            assert_eq!(s.progress, Some(p));
+            assert_eq!(display.sample(&s, 2000), Some(p));
+            assert_eq!(display.sample(&s, 5000), None);
         }
     }
 }

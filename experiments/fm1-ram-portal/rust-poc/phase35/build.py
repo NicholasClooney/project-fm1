@@ -21,10 +21,12 @@ def replace(text, start, end, new):
 
 def overlay(root):
     wifi = root / "apps/wifi"
-    for name in ("receiver.rs", "http.rs", "index.html", "peer_fin.rs"):
+    for name in ("receiver.rs", "http.rs", "index.html", "peer_fin.rs", "progress.rs", "status.rs"):
         shutil.copyfile(PHASE / name, wifi / name)
     with (wifi / "tcp.rs").open("a") as tcp:
         tcp.write('\ninclude!("peer_fin.rs");\n')
+    with (wifi / "screens.rs").open("a") as screens:
+        screens.write('\ninclude!("status.rs");\n')
     main = wifi / "main.rs"
     code = main.read_text().replace("mod raw;", """mod receiver;
 #[unsafe(no_mangle)]
@@ -33,13 +35,25 @@ static SERVER: Global<http::Server> = Global::new(http::Server::new());""")
     code = code.replace('why.or(Some("UDP failed"))', "why")
     code = replace(code, "let mut requests=", "let key=access();",
                    "let server=unsafe{SERVER.get()};\n        ")
-    code = code.replace("let mut done=false;", "")
+    code = code.replace("let mut done=false;", "let mut display=http::Display::default();")
     code = replace(code, ",&mut |seg,src,port,p|", "tcp.poll(",
                    """);
             http::poll(tcp,&mut self.radio.segments(),server,buf,&key,ms);
             """)
-    code = replace(code, "if !done && session.next", "hal_delay_us(500)", "")
-    code = replace(code, 'log!("chunks ', "self.radio.leave();", "*server=http::Server::new();\n        ")
+    code = replace(code, "if !done && session.next", "hal_delay_us(500)", """
+            if let Some(p)=display.sample(server,ms) {
+                screens::upload(self.canvas,Some(p),false);
+                self.send_all();
+            }
+            """)
+    code = replace(code, 'log!("chunks ', "self.radio.leave();", """
+        if !self.pressed(REC) {
+            screens::upload(self.canvas,server.progress,true);
+            self.send_all();
+            while !self.pressed(REC) { self.wait_press(); }
+        }
+        *server=http::Server::new();
+        """)
     main.write_text(code.replace("use kit::log::Hex;", "").replace("DIM, GREEN,", "DIM,"))
     net = wifi / "net.rs"
     code = replace(net.read_text(), ",\n        mdns: &mut dyn FnMut", ") {", "")
