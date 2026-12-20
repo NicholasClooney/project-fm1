@@ -5,7 +5,7 @@ Summary: a phone page for fast "which is closer to the original" judgements. Eac
 ## Run
 
 ```sh
-uv run python tools/build_pairwise_pool.py                  # scratch/pairwise: 21 clips, 5.6 MB (numpy, scipy)
+uv run python tools/build_pairwise_pool.py --cands-subdir axes/candidates2   # scratch/pairwise: 21 clips, 5.6 MB (numpy, scipy)
 uv run python -m review.pairwise --port 8040 --trials 50    # --new starts over, old results are renamed
 tailscale serve --bg --https=8040 8040                      # phone URL; "ts-serve 8040" in fish, "ts-serve 8040 off" stops it
 uv run python -m unittest review.test_pairwise review.test_server; node --check review/pairwise.js

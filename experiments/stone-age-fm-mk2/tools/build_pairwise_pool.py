@@ -70,6 +70,7 @@ def main(argv=None):
     ap.add_argument("--scratch-root", default="../../..", help="folder holding the m30-a, m30-c ... worktrees")
     ap.add_argument("--round-dir", action="append", default=[], metavar="N=NAME", help="worktree folder holding round N (repeatable); defaults 3=m28-1-c 4=m28-1-e 5=m29-sweep")
     ap.add_argument("--cands-dir", default="m30-c", help="worktree folder with the part C one-axis candidates")
+    ap.add_argument("--cands-subdir", default="axes/candidates", help="folder under the worktree scratch holding the candidates, e.g. axes/candidates2")
     ap.add_argument("--degraded-dir", default="m30-a", help="worktree folder with the part A degraded clips")
     ap.add_argument("--per-round", type=int, default=2)
     ap.add_argument("--level", type=int, default=3, help="degradation level 0-5 of the anchors")
@@ -77,7 +78,7 @@ def main(argv=None):
     root = Path(args.scratch_root)
     ROUND_DIRS.update({int(k): v for k, v in (r.split("=", 1) for r in args.round_dir)})
     mk2 = "experiments/stone-age-fm-mk2/scratch"
-    cands = root / args.cands_dir / mk2 / "axes/candidates"
+    cands = root / args.cands_dir / mk2 / args.cands_subdir
     degr = root / args.degraded_dir / mk2 / "degrade/audio"
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
