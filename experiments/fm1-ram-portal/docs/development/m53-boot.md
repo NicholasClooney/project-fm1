@@ -20,9 +20,9 @@ Paths relative to this experiment. Each owner supplies its own tests, command an
 
 | Owner | Files and deliverable | Only boundary |
 |---|---|---|
-| A | `m53/boot/` startup.S, boot.ld, boot, board, NOR/XIP, host fakes, build and size audit | Strong `void play_entry(void)` selects rescue in A. Any return also rescues. No radio inputs. |
-| B | `m53/radio/` host interval and event checks, evidence ledger for RF, IRQ, DMA and teardown | Use the reservations below. Test synthetic events and report BLOCK or evidence per constraint. No boot linker or ATT parser. |
-| C | `m53/protocol/` original bounded LL and fixed ATT/GATT state machine, transfer model and synthetic central tests | Model one link. Consume ordered RX bytes with length, tick, TX completion or disconnect. Emit bounded TX, staged offset or abort. No MMIO, IRQ code or boot calls. |
+| A | `ble-boot/m53-boot/boot/` startup.S, boot.ld, boot, board, NOR/XIP, host fakes, build and size audit | Strong `void play_entry(void)` selects rescue in A. Any return also rescues. No radio inputs. |
+| B | `ble-boot/m53-boot/radio/` host interval and event checks, evidence ledger for RF, IRQ, DMA and teardown | Use the reservations below. Test synthetic events and report BLOCK or evidence per constraint. No boot linker or ATT parser. |
+| C | `ble-boot/m53-boot/protocol/` original bounded LL and fixed ATT/GATT state machine, transfer model and synthetic central tests | Model one link. Consume ordered RX bytes with length, tick, TX completion or disconnect. Emit bounded TX, staged offset or abort. No MMIO, IRQ code or boot calls. |
 
 Future integration replaces A's PLAY object once, adapts B's radio events to C and links the complete path. Freeze the concrete radio ABI only after ownership and timing evidence. No aggregate byte claim from host code.
 

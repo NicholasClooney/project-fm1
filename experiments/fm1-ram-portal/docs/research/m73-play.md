@@ -3,9 +3,9 @@
 The fused link saves 95 B packed. It still exceeds the 16,112 B inner
 slot by 3,626 B. Even the compressed stream alone is 3,094 B too large.
 
-[Reproduction](../../m73/README.md) uses the same M66 Both calibrated
+[Reproduction](../../ble-boot/m73-fused/README.md) uses the same M66 Both calibrated
 RF object for two PI32v2 LTO links. M71 comes from 0b4b6e2. M73 replaces
-the mailbox entry and compiles the M53 protocol through m73/link.c so
+the mailbox entry and compiles the M53 protocol through ble-boot/m73-fused/link.c so
 the outer LL can call the shared dispatcher directly. Both retain the
 external bridge roots, synthetic PLAY path and shutdown checks. Host
 traces compare virtual transfers including 90,112 B and terminal refusal.

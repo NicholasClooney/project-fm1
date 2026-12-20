@@ -55,13 +55,13 @@ No byte estimates for failed links. Storage provenance, per-device validation, f
 Use [M47's environment](rf-minimization.md#reproduce-offline) with a private scratch/B copy including build outputs, Pillow, host rustc, TOOLCHAIN and UPKR. Use the pinned [M48](alternate-rf.md#reproduce-offline) SDK pair locally. From this experiment, with fresh scratch/m51-links, run sequentially:
 
 ```sh
-python3 radio-sizing/test_rf.py "$base"
-python3 radio-sizing/jieli.py "$base" "$sdk"
-python3 radio-sizing/jieli.py "$base" "$sdk" --logged
-python3 radio-sizing/test_jieli.py
+python3 ble-boot/sizing/radio/test_rf.py "$base"
+python3 ble-boot/sizing/radio/jieli.py "$base" "$sdk"
+python3 ble-boot/sizing/radio/jieli.py "$base" "$sdk" --logged
+python3 ble-boot/sizing/radio/test_jieli.py
 for n in control pll cca both; do
   scratch/B/build/upkr-test scratch/m51-links/$n.pack scratch/m51-links/$n.bin
 done
 ```
 
-The [probe](../../radio-sizing/jieli.py) pins inputs, verifies retained symbols and allocated sections, checks each pack against raw bytes with M45's Rust decoder and leaves logs and maps in scratch. Its output adds the exclusive RAM end before RAM excess. The [regression test](../../radio-sizing/test_jieli.py) checks both tables against those artifacts. M45's 69 fake-central checks run per compilation. M47's host traces mock calibration and cannot validate vendor code. Keep SDK inputs and linked artifacts private.
+The [probe](../../ble-boot/sizing/radio/jieli.py) pins inputs, verifies retained symbols and allocated sections, checks each pack against raw bytes with M45's Rust decoder and leaves logs and maps in scratch. Its output adds the exclusive RAM end before RAM excess. The [regression test](../../ble-boot/sizing/radio/test_jieli.py) checks both tables against those artifacts. M45's 69 fake-central checks run per compilation. M47's host traces mock calibration and cannot validate vendor code. Keep SDK inputs and linked artifacts private.

@@ -32,7 +32,7 @@ Charging only 164 for the decoder misses inline work. Charging the entire 524 to
 
 ## Attribution
 
-[cost.py](../../m50-profile/cost.py) replays the pinned stream's actual decisions and adaptive probabilities, checking complete stream consumption and exact filtered output. Each bit costs −log₂(probability)/8 bytes. Divide match cost equally among its output bytes, including across symbols. Charge literals to their output positions. Use non-overlapping initialized LLD map symbols plus the two 16 B ISR sections for zero-sized labels. Exclude BSS. Inlined callees stay with the caller.
+[cost.py](../../ble-boot/m50-profile/cost.py) replays the pinned stream's actual decisions and adaptive probabilities, checking complete stream consumption and exact filtered output. Each bit costs −log₂(probability)/8 bytes. Divide match cost equally among its output bytes, including across symbols. Charge literals to their output positions. Use non-overlapping initialized LLD map symbols plus the two 16 B ISR sections for zero-sized labels. Exclude BSS. Inlined callees stay with the caller.
 
 Of 26,388 output bytes, 26,339 map to symbols (17,132.15 estimated bytes), leaving 49 in pooled constants, strings and gaps (42.88). Output total 17,175.03 plus end marker 1.25 leaves 2.72 against the actual 17,179 stream for finite-state coding and termination. Header stays outside this ranking.
 
@@ -73,7 +73,7 @@ Zeroing one span at a time before filtering with all addresses fixed saves **207
 
 ## Real PI32v2 relinks
 
-[link.py](../../m50-profile/link.py) changes private copies only. Each row uses its own linked code, addresses, header and compressed stream. Raw and flash include stage 0. Overages use limits 16,112 flash, 16,172 pack and fixed private end 0x1c09300.
+[link.py](../../ble-boot/m50-profile/link.py) changes private copies only. Each row uses its own linked code, addresses, header and compressed stream. Raw and flash include stage 0. Overages use limits 16,112 flash, 16,172 pack and fixed private end 0x1c09300.
 
 | Case | Raw | Stage 0 | Pack | Flash | Flash over | Pack over | RAM over |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -99,10 +99,10 @@ These are partial echo links. They retain M47's explicit delays and calibration 
 Use [M47's inputs](rf-minimization.md#reproduce-offline) with a private scratch/B, including make dependencies for stage 0 and the host test. Run from this experiment. Keep the M47 radio-sizing scripts at ec67401. The reference pack SHA-256 is pinned in cost.py.
 
 ```sh
-python3 m50-profile/link.py "$base"
-python3 m50-profile/cost.py --zero
+python3 ble-boot/m50-profile/link.py "$base"
+python3 ble-boot/m50-profile/cost.py --zero
 scratch/B/build/upkr-test scratch/m45/gatt-log-small-bare.pack scratch/m45/gatt-log-small-bare.bin
-python3 slim/check.py
+python3 ble-boot/sizing/slim/check.py
 ```
 
 All links passed the 69 echo checks and Rust byte comparison. M47 trace harness matched repeat and outline against the original for three seeds in both calibration modes (3,454 operations, 157 µs explicit delays, mocked bus and calibration). Reference and rebuilt decoder passed sampled damage and truncation checks (51,553 / 51,580 refusals, eight harmless accepts each). The separate slim host test passed 768 packets and error cases. It adds no transfer or trust code to these links.

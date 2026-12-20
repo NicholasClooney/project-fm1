@@ -46,11 +46,11 @@ The [JieLi root license](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK/blob/5fa8
 Prepare M45's B build, check executable, bare linker script and both finalist ELF/bin pairs per [M45](ble-budget.md#reproduce). Set TOOLCHAIN and UPKR to the LLVM directory and official encoder executable respectively. With Pillow available, run from this experiment using read-only inputs and a fresh scratch/m48 output directory.
 
 ```sh
-python3 radio-sizing/rf-links.py /path/to/Sleep3/tp/base /path/to/B/build \
+python3 ble-boot/sizing/radio/rf-links.py /path/to/Sleep3/tp/base /path/to/B/build \
   /path/to/m45/gatt-log-small-bare.ld /path/to/cpu/wl82/liba /path/to/sdk/lib/libfm1_engine.a
 ```
 
-[The probe](../../radio-sizing/rf-links.py) runs M45's 69 fake-central checks on each temporary source copy, prints hashes and link status, and writes nm listings and full linker logs under scratch/m48. SHA-256 inputs in wl_rf_common, btctrler, engine order:
+[The probe](../../ble-boot/sizing/radio/rf-links.py) runs M45's 69 fake-central checks on each temporary source copy, prints hashes and link status, and writes nm listings and full linker logs under scratch/m48. SHA-256 inputs in wl_rf_common, btctrler, engine order:
 
 ```text
 09a0812bcbd36f3b8cc6c897db133bea9bdf8cea652ddbcfadacd94ec4240599

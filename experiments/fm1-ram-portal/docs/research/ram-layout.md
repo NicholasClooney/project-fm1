@@ -17,7 +17,7 @@ M47 ran 3,752 / 4,752 bytes beyond 9300. Strip initialized bytes alone crossed i
 
 ## Phase checks
 
-The [probe](../../radio-sizing/ram_layout.py) compares linker maps with the M44 B copy of v3.1 f71b87f (`tools/stage*.ld.S`, `src/startup.S`, `rust/src/{stage0,upkr,boot}.rs`, SPEC §§2,4,6,11). It guards 0000–2000, both loader slots 20000–28000 and 28000–30000, kit log 7F000–7FD80 and retained 7FD80–80000. The SDK envelope and ROM private use remain unverified.
+The [probe](../../ble-boot/sizing/radio/ram_layout.py) compares linker maps with the M44 B copy of v3.1 f71b87f (`tools/stage*.ld.S`, `src/startup.S`, `rust/src/{stage0,upkr,boot}.rs`, SPEC §§2,4,6,11). It guards 0000–2000, both loader slots 20000–28000 and 28000–30000, kit log 7F000–7FD80 and retained 7FD80–80000. The SDK envelope and ROM private use remain unverified.
 
 1. **Entry through exit.** After exception return keep 2000–29D0 resident including rescue and imported helpers, 9380–9400 reserved (80 B used through 93D0), SSP 9400–9800 and SP 9800–A800. These are allocations only. Call depth, interrupts nesting during RF or RX, ROM stacks and high water are unknown. Preserve early config and REC before unpack, retained usb_update_mode and reset to ROM on failure.
 2. **Copy then decode.** Packed source begins at 29D0. Copy completely to A800 before overwriting source with 26,388 / 26,988 bytes. Budget A800–ED00 plus ED00–EF81 (641 probability bytes, previously E72C–E9AD). Validate output room, decoded length, inverse call filter and CRC before entry. Decoder locals consume stack. Only after unpack returns may boot_main zero the relocated NOLOAD range, including .noinit.ble. No staged updater can coexist in A800–16800. Stock compatibility requires a separate solution.
@@ -32,11 +32,11 @@ The [probe](../../radio-sizing/ram_layout.py) compares linker maps with the M44 
 Use [M47's environment](rf-minimization.md#reproduce-offline) with its final ramp+slim+span+burst object and a private B copy. The measured gatt-log-small-bare.o SHA-256 is 183643d2b5b8126eaf76cf9a873a28f6769e5d6cb26d2cef937d5e1ca01e6758. From the experiment run
 
 ```sh
-python3 radio-sizing/test_ram_layout.py
-python3 radio-sizing/ram_layout.py scratch/m45/gatt-log-small-bare.o
+python3 ble-boot/sizing/radio/test_ram_layout.py
+python3 ble-boot/sizing/radio/ram_layout.py scratch/m45/gatt-log-small-bare.o
 for f in scratch/m45/gatt-m52-*.pack; do
   scratch/B/build/upkr-test "$f" "${f%.pack}.bin"
 done
 ```
 
-Temporary boot copies are discarded. Inspect scratch/m45/gatt-m52-* maps and linker scripts. Expect two BLOCK results. Host Rust decoding matched exactly, rejecting 51,578 / 52,796 damaged cases with seven harmless changes each. Tests include early zeroing, old probability offset, stack and loader collisions, oversized staging, vector writes, active updater and missing shutdown. RF trace variants, slim/check.py and recovery-lab analyzer and adapter Python suites also passed.
+Temporary boot copies are discarded. Inspect scratch/m45/gatt-m52-* maps and linker scripts. Expect two BLOCK results. Host Rust decoding matched exactly, rejecting 51,578 / 52,796 damaged cases with seven harmless changes each. Tests include early zeroing, old probability offset, stack and loader collisions, oversized staging, vector writes, active updater and missing shutdown. RF trace variants, ble-boot/sizing/slim/check.py and recovery-lab analyzer and adapter Python suites also passed.

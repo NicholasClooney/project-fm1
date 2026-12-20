@@ -56,16 +56,16 @@ fm1_ble_rf.h identifies window D 04–09, 61–62 and D′ 09–0C (hex) as Wi-F
 Use the [M45 environment](ble-budget.md#reproduce) in a fresh experiment scratch directory with its own B copy and stat adapter. Point base at the original unmodified Sleep3 snapshot and UPKR at an absolute path to M46's official binary (exoticorn/upkr a9e56d9d50d1f64cab7590f2c584a12b173e7715). The script pins both RF headers. Run from this experiment.
 
 ```sh
-python3 radio-sizing/rf_trace.py "$base"
-python3 radio-sizing/test_rf.py "$base"
-python3 radio-sizing/rf_size.py "$base" base ramp slim delta ramp+slim ramp+slim+delta ramp+slim+span ramp+slim+burst ramp+slim+span+burst
+python3 ble-boot/sizing/radio/rf_trace.py "$base"
+python3 ble-boot/sizing/radio/test_rf.py "$base"
+python3 ble-boot/sizing/radio/rf_size.py "$base" base ramp slim delta ramp+slim ramp+slim+delta ramp+slim+span ramp+slim+burst ramp+slim+span+burst
 for name in gatt-log-small-bare with-strip; do
   scratch/B/build/upkr-test scratch/m45/$name.pack scratch/m45/$name.bin
 done
 ```
 
-Each link reuses M45's output names and verifies byte equality with the Rust decoder. The last pair also passed the full damage and truncation tests. M46 boot-compression.py uses a fixed MIDI B digest and symbol set, so rf_size.py uses its byte accounting on these GATT maps instead.
+Each link reuses M45's output names and verifies byte equality with the Rust decoder. The last pair also passed the full damage and truncation tests. M46 recovery/boot-compression.py uses a fixed MIDI B digest and symbol set, so rf_size.py uses its byte accounting on these GATT maps instead.
 
 The host harness extracts the real interpreter and burst writer from each temporary variant. It compares ordered traces including ticks at helper calls, fields, IRQ boundaries, reads, writes, LUT arguments, delays and calibration hooks for three synthetic input seeds in both stored and live modes. All nine builds matched (3,454 operations, 3,760 live trace lines). Calibration and bus helpers are mocked. No timing, analog behavior or hardware equivalence established.
 
-M45 echo (69 checks), BLE stack, fake WL82 driver, remote parser, bootguard and slim/check.py passed. Sleep3 tests/bt/ble_vm_test.c references a missing ../firmware/src/system/bootguard.h and obsolete bootguard_begin API. Only the VM portion passed in a scratch copy omitting that include and the final boot decision block. The current standalone bootguard test does not cover that integration.
+M45 echo (69 checks), BLE stack, fake WL82 driver, remote parser, bootguard and ble-boot/sizing/slim/check.py passed. Sleep3 tests/bt/ble_vm_test.c references a missing ../firmware/src/system/bootguard.h and obsolete bootguard_begin API. Only the VM portion passed in a scratch copy omitting that include and the final boot decision block. The current standalone bootguard test does not cover that integration.

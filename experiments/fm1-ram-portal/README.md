@@ -3,8 +3,8 @@
 
 1. 将 wifi.example.txt 复制为 wifi.txt，修改成同一测试网络的 SSID 和 WPA2 密码。只支持一个网络、可打印 ASCII。不要提交、分享或同步 wifi.txt。
 2. python3 launch.py 仅验证。确认设备型号和备份后，FM-1 进入 DOWNLOAD MODE，运行 python3 launch.py --run。只调用 USB run-ram，使用上游 tools/run.py 地址。REC 退出。失败可关机重启。若不配置直接用上游 run-ram 加载 recovery.app 可手输。
-3. 手机连接同一局域网，关闭客户端隔离，扫描屏幕上的网址二维码或用浏览器打开 http://设备屏幕显示的IP/ 。无需手机 CLI。测试页最多 204800 B，边接收边校验，立即丢弃。CLI 用法见 cli-probe。当前没有设备热点、扫码、BLE 接收、配网持久化或刷写。
-4. 回归测试用 rustc --edition=2024 host.rs -o host 后运行 ./host，另一终端 node test.mjs 。主机模拟 TCP 接口，复用网页脚本与 Rust HTTP 处理器。test.py 是可选 Chromium 测试，未跑通环境。size.txt 为镜像字节数、LZMA 压缩估算、64KiB 算术余量，未包括加载器。radio-sizing 仅针对旧 UDP 版离线链接，不能上机。
+3. 手机连接同一局域网，关闭客户端隔离，扫描屏幕上的网址二维码或用浏览器打开 http://设备屏幕显示的IP/ 。无需手机 CLI。测试页最多 204800 B，边接收边校验，立即丢弃。CLI 用法见 wifi/cli-probe。当前没有设备热点、扫码、BLE 接收、配网持久化或刷写。
+4. 回归测试用 rustc --edition=2024 host.rs -o host 后运行 ./host，另一终端 node test.mjs 。主机模拟 TCP 接口，复用网页脚本与 Rust HTTP 处理器。test.py 是可选 Chromium 测试，未跑通环境。size.txt 为镜像字节数、LZMA 压缩估算、64KiB 算术余量，未包括加载器。ble-boot/sizing/radio 仅针对旧 UDP 版离线链接，不能上机。
 5. 复现基于 https://github.com/jvitkauskas/m-apps commit aaa11fda4943d6578fa642f27bb64a3cce76073c 及其子模块，按上游准备工具链。D 指向解压目录，在干净源码根目录运行
 
     patch -p1 < "$D/portal.patch"
@@ -21,41 +21,14 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 
 ## M35 导入
 
-2026-12-20 总包已导入：`rust-poc/`（`backup/` 已打补丁的 m-apps 源树，`phase2/` Backup 02 发布目录）、`slim/`、`bench/`、`recovery-lab/`、`hub/`、`checks/`、`historical-scripts/`、`FM1-Analyzer.html`、`BT-README.md`。说明见 [docs/development/handoff-2026-12-20.md](docs/development/handoff-2026-12-20.md)，研究结论见 [docs/research/](docs/research/README.md)。13 份原始 ZIP（含石器时代音乐，未获再分发许可）只在本机 gitignored 的 `scratch/archives/`，不入库。`tp/`（Sleep3 源码）未入库，与 `firmware/tidepool` 的差异见 [tp-diff](docs/research/tp-diff.md)。`recovery.app`、`.bin`、`.fwsc`、图片不入库。
+2026-12-20 总包已导入：`rust-poc/`（`backup/` 已打补丁的 m-apps 源树，`phase2/` Backup 02 发布目录）、`ble-boot/sizing/slim/`、`ble-boot/sizing/bench/`、`recovery/lab/`、`recovery/hub/`、`tidepool-bt/checks/`、`recovery/historical-scripts/`、`recovery/FM1-Analyzer.html`、`tidepool-bt/README.md`。说明见 [docs/development/handoff-2026-12-20.md](docs/development/handoff-2026-12-20.md)，研究结论见 [docs/research/](docs/research/README.md)。13 份原始 ZIP（含石器时代音乐，未获再分发许可）只在本机 gitignored 的 `scratch/archives/`，不入库。`tp/`（Sleep3 源码）未入库，与 `firmware/tidepool` 的差异见 [tp-diff](docs/research/tp-diff.md)。`recovery.app`、`.bin`、`.fwsc`、图片不入库。
 
-## M60 离线传输对照
+## Topic folders
 
-[BLE 批量确认、压缩直传与按需 Wi-Fi 第二层](m60/README.md)以 90,112 B 为统一模型，列出 PI32v2 独立链接尺寸、时间假设与切换阈值。未上机。
+Start here, then open the folder's README. New mission folders go in the matching topic folder as `mNN-topic/`.
 
-## M61 offline BLE study
-
-[Joint sizing and evidence](m61/README.md) shows the smallest full model exceeds the slot by 1,729 B. Keep the FM-1 off. The USB instructions above do not apply to M61.
-
-## M74 offline RF comparison
-
-[The RF operation stream study](m74/README.md) compares complete costs including replay code and data.
-[WL82 hardware evidence](docs/research/m74-hardware.md) explains why hopping, ACK and CRC earn no size credit.
-
-## M72 offline PI32v2 assembly comparison
-
-[SHA-256 leaf relinks](m72/README.md) compare complete packed PLAY images against M71 Both LTO.
-
-## M68 offline BLE peripheral
-
-[Virtual central and joint measurements](m68/README.md) cover a 90,112 B mock transfer. The packed model exceeds the slot by 3,655 B. No hardware access.
-
-## M67 offline in-place expansion
-
-[Two decoder layouts and phase limits](m67/README.md) show how overlapping input and output can fit private RAM. Both exceed the slot and block DMA while pinned.
-
-## M66 offline joint image comparison
-
-[Joint size and RAM comparison](m66/README.md) compares 12 complete links. The smallest exceeds storage by 1,596 B and private RAM by at least 9,636 B. Keep the FM-1 off.
-
-## M60 离线传输对照
-
-[BLE 批量确认、压缩直传与按需 Wi-Fi 第二层](m60/README.md)以 90,112 B 为统一模型，列出 PI32v2 独立链接尺寸、时间假设与切换阈值。未上机。
-
-## M71 offline BLE image
-
-[PLAY, RF and in-place expansion](m71/README.md) measures 12 PI32v2 links. The smallest needs 19,833 B in a 16,112 B slot. Keep the FM-1 off.
+- [ble-boot/](ble-boot/README.md): offline study of a RAM-only BLE boot image, one folder per mission (M50 to M74) with the headline number, plus shared size probes in `ble-boot/sizing/`. Start with M71 and M73 for the current PLAY image result. Keep the FM-1 off; the USB steps above do not apply.
+- [wifi/](wifi/README.md): the Wi-Fi upload path. The v1 QR portal files and steps 1-5 above are still at the root until batch 2 of the layout move.
+- [recovery/](recovery/README.md): recovery-region analysis, the Hub catalogue screen and the M60 transport comparison.
+- [tidepool-bt/](tidepool-bt/README.md): Tidepool BT notes and checks.
+- [docs/](docs/README.md): research, decisions, development notes and ideas.

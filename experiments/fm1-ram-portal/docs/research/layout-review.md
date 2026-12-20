@@ -15,6 +15,6 @@
 
 ## 证据
 
-- `tp/firmware/app.h:13–16`、`tp/firmware/fm1.toml:1–23`、`tp/base/tools/build.py:888–907`、`tp/base/bsp/chip/ota.c:15–18`、`tp/base/bsp/loader/ldr_core.c:220–245`。已核对五个文件的 SHA-256 与 `recovery-lab/analyzer/profiles.json` 的 Sleep 3 记录一致。
+- `tp/firmware/app.h:13–16`、`tp/firmware/fm1.toml:1–23`、`tp/base/tools/build.py:888–907`、`tp/base/bsp/chip/ota.c:15–18`、`tp/base/bsp/loader/ldr_core.c:220–245`。已核对五个文件的 SHA-256 与 `recovery/lab/analyzer/profiles.json` 的 Sleep 3 记录一致。
 - `rust-poc/ma/m-bootloader/docs/SPEC.md:430–443,468–472,783–785`。本地源码为 3.0，其文档回顾了 2.3 及更早的擦除行为。未读取用户设备的分区表。
-- `recovery-lab/analyzer/REPORT.md:1–15`、`rust-poc/deliver/sizes.txt`。所有结论限于源码及离线构建。
+- `recovery/lab/analyzer/REPORT.md:1–15`、`rust-poc/deliver/sizes.txt`。所有结论限于源码及离线构建。

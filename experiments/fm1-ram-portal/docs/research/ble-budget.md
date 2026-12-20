@@ -54,10 +54,10 @@ Both stock-limit links fail. Stage 1 starts at 0x01C029D4. Stage 0 reserves 256 
 From this experiment use the offline toolchain, host Rust and Python environment of [M44](boot-budget.md#reproduction-and-limits). Put a private copy of its B m-bootloader tree in `scratch/B` including stage 0 outputs, stage 1 mboot.o, core.o and host libmboot.rlib (make build/upkr-test). Keep the macOS stat adapter on PATH. Set TOOLCHAIN, PI32V2_RUST, CARGO_HOME and CARGO_NET_OFFLINE=true. Supply a trusted Sleep3 fm1-base snapshot with BSP and its Python build dependencies.
 
 ```sh
-python3 radio-sizing/measure.py /path/to/fm1-base
-python3 radio-sizing/measure.py /path/to/fm1-base base gatt-log-small-bare
+python3 ble-boot/sizing/radio/measure.py /path/to/fm1-base
+python3 ble-boot/sizing/radio/measure.py /path/to/fm1-base base gatt-log-small-bare
 ```
 
-[measure.py](../../radio-sizing/measure.py) edits temporary copies, stops after unity compilation, relinks and checks map boundaries. It regenerates strip stage 0, checks the stock limit for both finalists and uses M44's raised ceiling for measurement. [greedy.py](../../radio-sizing/greedy.py) implements M44's local encoder. Every stream decoded byte-for-byte with the original Rust decoder. Release compression remains unknown. [echo_test.c](../../radio-sizing/echo_test.c) extends the snapshot's fake central with adjusted UUID and MTU expectations. All 69 host checks passed including connection, discovery, subscription gating and 1–20 byte echoes.
+[measure.py](../../ble-boot/sizing/radio/measure.py) edits temporary copies, stops after unity compilation, relinks and checks map boundaries. It regenerates strip stage 0, checks the stock limit for both finalists and uses M44's raised ceiling for measurement. [greedy.py](../../ble-boot/sizing/radio/greedy.py) implements M44's local encoder. Every stream decoded byte-for-byte with the original Rust decoder. Release compression remains unknown. [echo_test.c](../../ble-boot/sizing/radio/echo_test.c) extends the snapshot's fake central with adjusted UUID and MTU expectations. All 69 host checks passed including connection, discovery, subscription gating and 1–20 byte echoes.
 
 No hardware tests. Cold-start clocks, vector routing, DMA, calibration, watchdog and peak stacks remain unverified. A loader still needs bounded staging outside live memory, flow control and retries, authenticated authorization, board/format/length and integrity checks, teardown of radio, DMA and interrupts, and a trusted APP1 handoff. CRC alone cannot establish trust. No received bytes are executed.

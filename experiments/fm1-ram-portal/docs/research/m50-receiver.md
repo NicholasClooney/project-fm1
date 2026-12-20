@@ -27,7 +27,7 @@ M47 echo deltas in the same order are +112 / +70 / +376 / +70 for C and +272 / +
 
 ## Boot and transfer contract
 
-[policy.rs](../../m50-receiver/policy.rs) replaces the stage 1 decision path after BSS clear. Reuse MBL stage 0 for power, clocks, REC held 1 s before unpack, and retained usb_update_mode plus reset into ROM USB on REC/config/unpack failure. PLAY held 1 s selects the receiver before flash access. Otherwise identify 1 MiB, negotiate width, mount, map XIP, check every mapped file CRC, populate retained header and context including trim and MAC, release SPI1, restore board, mask IRQ and synchronize before the **local** entry. Failed checks and returning entries go to ROM. No menu, update, SD, USB MIDI, display, bypass or forced boot. The measured PLAY loop polls forever. A wedged start or lost connection still needs physical reset and REC. A production path needs a watchdog and bounded timeout to rescue.
+[policy.rs](../../ble-boot/m50-receiver/policy.rs) replaces the stage 1 decision path after BSS clear. Reuse MBL stage 0 for power, clocks, REC held 1 s before unpack, and retained usb_update_mode plus reset into ROM USB on REC/config/unpack failure. PLAY held 1 s selects the receiver before flash access. Otherwise identify 1 MiB, negotiate width, mount, map XIP, check every mapped file CRC, populate retained header and context including trim and MAC, release SPI1, restore board, mask IRQ and synchronize before the **local** entry. Failed checks and returning entries go to ROM. No menu, update, SD, USB MIDI, display, bypass or forced boot. The measured PLAY loop polls forever. A wedged start or lost connection still needs physical reset and REC. A production path needs a watchdog and bounded timeout to rescue.
 
 Use one custom service, one outstanding ATT Write Request, MTU 23. Each value is total u16 LE, offset u16 LE, 1–14 data bytes, then CRC-16/CCITT-FALSE big endian over prefix and data. Limit total to 256. Success 0x13 allows the next chunk. Lost response permits only exact last-chunk replay. Error 0x80 leaves state unchanged. No queue, allocation, Write Command delivery or execution. The IRQ callback assumes serialized, non-reentrant access. ACK means staged only. Clients must stop on permanent errors and bound retries. One session lasts until reset, including disconnects. There is no peer binding, whole-image check, reconnect negotiation or protection against another writer. The C and no_std Rust implementations share the same C ABI.
 
@@ -49,9 +49,9 @@ Use an isolated experiment scratch directory, [M44 B](boot-budget.md) as preserv
 ```sh
 export RUSTC_BOOTSTRAP=1 FM1B_TOOLCHAIN=open FM1B_OPEN_TC="$TOOLCHAIN/bin" JIELI_TOOLCHAIN=open
 export UPKR="$M46/official/bin/upkr"
-bash m50-receiver/test.sh
-python3 m50-receiver/measure_links.py "$FM1_BASE"
-python3 m50-receiver/measure_links.py "$FM1_BASE" --m47
+bash ble-boot/m50-receiver/test.sh
+python3 ble-boot/m50-receiver/measure_links.py "$FM1_BASE"
+python3 ble-boot/m50-receiver/measure_links.py "$FM1_BASE" --m47
 ```
 
 Each invocation replaces scratch/m45 outputs. Rows print name, stage 0, raw, flash, pack, end, RAM span including stage 0, flash room, pack room and private room. Both receiver objects use PI32v2 size optimization (Clang -Oz, Rust opt-level=z), separate native objects without cross-language inlining, same unity object, MBL LTO and linker. M45 applies call filtering and official -9 -p 2 via UPKR, then compares decoded bytes. All ten links passed decode. Four host tests passed including shared maximum-length session, every single-bit corruption per chunk, duplicate and invalid bounds. Fake central passed advertising, LL, discovery, write, retry and CRC rejection for both implementations. Recovery analyzer and adapter passed 11 tests. No hardware, real client, cold boot, execution of received bytes or flashing.

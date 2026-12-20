@@ -39,7 +39,7 @@ for f in B Os fold; do
   if [ "$f" = B ]; then out=nine; fi
   python3 scratch/B/tools/pack_stage1.py scratch/$f.bin scratch/$out.pack
 done
-python3.13 boot-compression.py
+python3.13 recovery/boot-compression.py
 ```
 
 The script checks the -Oz digest, maps and stock host upkr-test (byte equality, damage and truncation). Its 32 KiB output buffer is larger than actual boot room.
