@@ -7,8 +7,7 @@ import subprocess
 import sys
 import tempfile
 
-sys.path.insert(0, 'm53/rf-study')
-from pack import pack
+from decode import STARTUP, image, pack
 
 if not __debug__:
     sys.exit('Assertions required')
@@ -29,15 +28,7 @@ def sections(elf):
 
 
 source = joint/'full-lto/study.elf'
-blob = source.read_bytes()
-body = bytearray(20128)
-for key, kind, addr, off, size in sections(source):
-    if key == '.bss':
-        assert (addr, size) == (0x1c06f40, 1656)
-    if kind == 'PROGBITS' and addr >= 0x1c020a0:
-        start = addr - 0x1c020a0
-        assert start + size <= len(body)
-        body[start:start+size] = blob[off:off+size]
+body = image(source.read_bytes())[STARTUP:]
 assert hashlib.sha256(body).hexdigest() == 'd75d1ba92f7c9510e37a0eccfd72b3dc3c49a749301490952537dfc8b8215326'
 stream = pack(bytes(body))
 assert len(stream) == 17417

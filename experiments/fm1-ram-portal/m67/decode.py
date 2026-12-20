@@ -22,21 +22,31 @@ def image(elf):
     if elf[:6] != b'\x7fELF\x01\x01':
         raise ValueError('expected little-endian ELF32')
     table, = struct.unpack_from('<I', elf, 32)
-    stride, count = struct.unpack_from('<HH', elf, 46)
+    stride, count, names = struct.unpack_from('<HHH', elf, 46)
+    if stride != 40 or not 0 < names < count or table+stride*count > len(elf):
+        raise ValueError('invalid section table')
+    _, kind, _, _, offset, size = struct.unpack_from('<6I', elf, table+names*stride)
+    if kind != 3 or offset+size > len(elf):
+        raise ValueError('invalid section names')
+    strings = bytes(elf[offset:offset+size])
+    required = {b'.bss': (0x1c02000+RAW, BSS), b'.payload': (0x1c30000, 90112)}
     raw = bytearray(RAW)
-    bss = False
     for i in range(count):
-        _, kind, flags, addr, offset, size = struct.unpack_from('<6I', elf, table+i*stride)
+        name, kind, flags, addr, offset, size = struct.unpack_from('<6I', elf, table+i*stride)
         start = addr - 0x1c02000
-        if not flags & 2:
-            continue
         if kind == 8:
-            bss |= (start, size) == (RAW, BSS)
+            end = strings.find(b'\0', name)
+            if end < 0 or flags != 3 or required.pop(strings[name:end], None) != (addr, size):
+                raise ValueError('unexpected NOBITS section')
+        elif not flags & 2:
+            continue
         elif kind == 1 and 0 <= start <= RAW-size and offset+size <= len(elf):
             raw[start:start+size] = elf[offset:offset+size]
         else:
             raise ValueError('unexpected allocated section')
-    if not bss or sha256(raw).hexdigest() != IMAGE_SHA:
+    if required:
+        raise ValueError('missing NOBITS section')
+    if sha256(raw).hexdigest() != IMAGE_SHA:
         raise ValueError('expected M61 full-lto image and BSS')
     return raw
 

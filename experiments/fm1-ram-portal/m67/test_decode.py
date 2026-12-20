@@ -41,3 +41,42 @@ class DecodeTests(unittest.TestCase):
                 decode(data, size)
         with self.assertRaises(ValueError):
             decode(stream, 3, STARTUP+9)
+
+
+class ImageTests(unittest.TestCase):
+    bss = (1, 8, 3, 0x1c06f40, 0, 1656)
+    payload = (6, 8, 3, 0x1c30000, 0, 90112)
+
+    @staticmethod
+    def fixture(*sections):
+        names = b'\0.bss\0.payload\0.extra\0'
+        count = 2 + len(sections)
+        data = bytearray(52 + 40*count)
+        data[:6] = b'\x7fELF\x01\x01'
+        struct.pack_into('<I', data, 32, 52)
+        struct.pack_into('<HHH', data, 46, 40, count, 1)
+        struct.pack_into('<6I', data, 92, 0, 3, 0, 0, len(data), len(names))
+        for i, section in enumerate(sections, 2):
+            struct.pack_into('<6I', data, 52+40*i, *section)
+        return data + names
+
+    def test_exact_nobits_pair(self):
+        from hashlib import sha256
+        from unittest.mock import patch
+        from decode import RAW, image
+
+        # Isolate section checks from the independent full-lto digest.
+        with patch('decode.IMAGE_SHA', sha256(bytes(RAW)).hexdigest()):
+            self.assertEqual(image(self.fixture(self.bss, self.payload)), bytes(RAW))
+            for sections in [
+                (self.bss,), (self.payload,),
+                (self.bss, (6, 8, 3, 0x1c075b8, 0, 90112)),
+                ((1, 8, 3, 0x1c075b8, 0, 1656), self.payload),
+                (self.bss, self.payload, (15, 8, 3, 0x1c075b8, 0, 4)),
+                (self.bss, self.payload, self.payload),
+                (self.bss, (6, 8, 3, 0x1c30000, 0, 90111)),
+                (self.bss, (15, 8, 3, 0x1c30000, 0, 90112)),
+                (self.bss, (6, 8, 0, 0x1c30000, 0, 90112)),
+            ]:
+                with self.subTest(sections=sections), self.assertRaisesRegex(ValueError, 'NOBITS'):
+                    image(self.fixture(*sections))
