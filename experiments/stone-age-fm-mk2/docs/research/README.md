@@ -8,3 +8,4 @@
 - [round4-ratings.md](round4-ratings.md): round 4 ratings (r4-08 got 4, bright voices 1), the user's reverb comment, what round 5 changes.
 - [round5-ratings.md](round5-ratings.md): round 5 ratings (eight reverb cells all 3, synthetic anchor 1), "all very similar", the saturated scale.
 - [overnight-summary.md](overnight-summary.md): what ran overnight on 19 to 20 Dec (searches, drum and bass fit, reverb sweep), wall times and the numbers.
+- [embedding-benchmark.md](embedding-benchmark.md): CLAP, MERT and spectral distances to the original against the ratings of rounds 0 to 5; MERT layer 8 is the lead, the STFT baseline flips sign in rounds 3 and 4.

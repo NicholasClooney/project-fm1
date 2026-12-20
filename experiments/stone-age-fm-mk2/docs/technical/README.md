@@ -3,7 +3,7 @@
 - [review-page.md](review-page.md): blind review page, manifest contract, results format.
 - [candidates.md](candidates.md): the 13 calibration candidates for the t0 window, how each is made, how to regenerate.
 - [next-steps.md](next-steps.md): work after round 0 (model downloads to vet, CMA-ES fitting, the ear model).
-- [toolchain.md](toolchain.md): demucs and basic-pitch venvs, pins, weights and `tools/run_stems.py`.
+- [toolchain.md](toolchain.md): demucs and basic-pitch venvs, pins, weights and `tools/run_stems.py`; the CLAP and MERT embedding venv, revisions and sha256.
 - [transcription-crosscheck.md](transcription-crosscheck.md): demucs + basic-pitch over the 11 oggs vs the V7 MIDI, `tools/transcribe_all.py`, `tools/crosscheck.py`, note files.
 - [note-cleanup.md](note-cleanup.md): scripted note clean-up (onset snap, harmonic dedupe, threshold), cleaned vs raw vs V7 on t0, round 3.
 - [layer-rounds.md](layer-rounds.md): rounds 5 to 7, anchor plus one FM layer, search against the Demucs other stem, phone review.
