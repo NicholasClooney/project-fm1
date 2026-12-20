@@ -1,5 +1,12 @@
 # Changelog
 
+## Compare slim and full Loader placement budgets offline
+
+`v0.79.0` · 2026-12-20 · Feature
+
+- Inspect candidate runs and transition warnings in gaps.py, with separate strict and provisional Hub counts and install weights.
+- Package compatibility and boot discovery remain unverified. No installation is authorized.
+
 ## Retry a simulated FM-1 install in the browser
 
 `v0.78.0` · 2026-12-20 · Feature

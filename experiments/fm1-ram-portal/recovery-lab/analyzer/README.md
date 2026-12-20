@@ -22,3 +22,21 @@ Each public row in REPORT.md links to pinned source files with line numbers. Dow
 - The outgoing app matters. Sleep 3 build.py line 972 enables slot-switch cleanup. If a previous valid app ends at 0xCE000, ldr_core.c lines 230–241 can erase [0x93000,0xCE000) when installing Sleep 3. This intersects 84 KiB of the proposed reserve. For other loaders this is a conservative scenario, not an assertion of identical behavior.
 - Check writes from both running apps, both loaders, first boot, migrations, restore, wipe and settings changes. The matrix omits unverified areas rather than inventing a free-space map. It cannot check unknown app_steps, additional resources, APP_STORE_HOME migrations, full-chip restores, alternate installer paths, driver effects or power loss. Stock V15/V16 are unverified. Never infer safety from erased bytes.
 - Before authorizing a specific transition, pin old/new images and loader hashes, verify real sector traces in a simulator, reject every out-of-policy erase/program request, validate a RAM-only recovery test and independent USB rescue, and make a verified off-device backup. A warning alone cannot prevent the next firmware from writing over recovery.
+
+## Per-target Loader gaps
+
+From the experiment root with Python 3.11+, run the [offline scan](../../docs/development/loader-gap-scan.md).
+
+```sh
+python3 -B recovery-lab/analyzer/gaps.py --slim-kib 32 --full-kib 64
+python3 -B recovery-lab/analyzer/gaps.py --json --previous-id melodee --previous-loader 0xB9000:65536
+python3 -B -m unittest discover -s recovery-lab/analyzer
+```
+
+Slim BLE and full BLE + Wi-Fi are independent total budgets including boot and verification. Each rounds up to 4 KiB. The Top 20 text report lists every continuous run by address. First and last starts are inclusive with a 4 KiB stride. JSON adds the whole catalog and separate local profiles. Addresses are physical bytes. Search windows round inward, exclusions outward. Claims outside a window remain visible for transition analysis. Never infer free space outside the reviewed windows.
+
+Read coverage separately for strict package evidence and provisional source estimates. Each bucket gives rows, summed known installs and rows lacking install counts. Add the three buckets to get each denominator. Unknown layouts stay in the totals. Zero means no fit inside screened windows only. IDs sharing a hash count separately. Install counts measure snapshot activity, not unique devices.
+
+At 32 and 64 KiB the initial snapshot gives the same provisional candidates for both budgets. Seven of the Top 20 (34,343 of 126,101 installs) have a candidate. Thirteen have no fit in the reviewed windows. Across 530 IDs, 510 remain unscreened (73,784 known installs and 71 missing counts). All 530 strict results are unknown. This evidence supports no majority claim or Wi-Fi recommendation.
+
+Transition warnings give affected starts within each gap. Old data, erase ranges, possible slot shrink and new-copy overlap remain separate. The previous Loader argument uses byte start and size, expanded to touched sectors. Incoming write and erase hits can indicate loss before handoff. A null tail means missing ends and an empty tail means no shrink. Empty hit lists cannot rule out undocumented operations. No transition changes the target's candidate count. Boot discovery remains unverified and installation is never authorized.
