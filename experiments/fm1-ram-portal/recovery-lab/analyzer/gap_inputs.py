@@ -1,6 +1,7 @@
 """Offline physical layout evidence. Source screens never attest Hub packages."""
 import csv
 import json
+from functools import cache
 from pathlib import Path
 
 from flashmap import PROFILES
@@ -99,6 +100,7 @@ PINS = {
     ),
 }
 
+# Historical exclusions retained by the expanded reviews. AUDIT is not a search window.
 AUDIT = (0xC2000, 0xD2000)
 SAMPLES = (0xA0000, 0xDC000, "User samples 1–3")
 PRESETS = (0xDC000, 0xE0000, "Presets")
@@ -158,6 +160,29 @@ EXTRA_REFS = {
 }
 
 
+def combine_reviews(*groups):
+    reviews = {}
+    for group in groups:
+        for key, review in group.items():
+            if key in reviews or key in RELEASE_CLAIMS or key not in PINS:
+                raise ValueError(f"Unexpected or duplicate review: {key}")
+            if not review["refs"]:
+                raise ValueError(f"Missing source references: {key}")
+            reviews[key] = review
+    if reviews.keys() != PINS.keys() - RELEASE_CLAIMS.keys():
+        raise ValueError("Incomplete Top 10 review")
+    return reviews
+
+
+@cache
+def top10():
+    # Two review modules reuse the pins and historical claims above.
+    import top10_a
+    import top10_b
+    import top10_c
+    return combine_reviews(top10_a.EVIDENCE, top10_b.EVIDENCE, top10_c.EVIDENCE)
+
+
 def partitions(row, table):
     spans = {}
     for key in ("VM", "PRCT", "BTIF", "USR", "KOPOOL2", "KOPOOL3"):
@@ -197,26 +222,31 @@ def hub_target(row, rank, cache):
     if (version, digest) != (row["版本"], sha):
         target["unknowns"].append("Source review identity mismatch.")
         return target
-    if key in AUDIT_CLAIMS:
-        window, claims = AUDIT, AUDIT_CLAIMS[key]
+    blockers = []
+    if key in top10():
         if row["证据链接"] != refs[0] or not row["源码依据"]:
             target["unknowns"].append("Missing or changed audit reference.")
             return target
-        refs.append(row["源码依据"])
+        review = top10()[key]
+        windows, claims = review["windows"], review["claims"]
+        blockers = review["unknowns"]
+        refs = list(dict.fromkeys([*refs, *review["refs"]]))
     else:
-        window = (0x93000 if key in ("melodee", "choralroot") else 0x97000, 0xE0000)
+        windows = [(0x93000 if key in ("melodee", "choralroot") else 0x97000, 0xE0000)]
         claims = RELEASE_CLAIMS[key]
         base = "/".join(refs[0].split("/")[:7])  # through the commit
         refs.extend(f"{base}/{path}" for path in EXTRA_REFS.get(key, []))
     low, high = spans.get("VM", (0, 0))
-    if not low <= window[0] < window[1] <= high:
+    if any(type(a) is not int or type(b) is not int or not low <= a < b <= high
+           for a, b in windows):
         target["unknowns"].append("Reviewed window outside VM.")
         return target
     target["provisional"] = {
         **{k: v for k, v in target.items() if k != "provisional"},
-        "windows": [window], "claims": target["claims"] + claims,
+        "windows": windows,
+        "claims": list(dict.fromkeys(target["claims"] + claims)),
         "refs": target["refs"] + refs, "evidence": "Provisional partial source review",
-        "unknowns": target["unknowns"] + [
+        "unknowns": target["unknowns"] + blockers + [
             "Source pins not independently verified offline or matched to package contents.",
             "Outside screened window unknown. Platform erases unverified.",
         ],

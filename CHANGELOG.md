@@ -1,5 +1,12 @@
 # Changelog
 
+## Compare Loader placement by Hub version
+
+`v0.81.0` · 2026-12-20 · Feature
+
+- Compare the largest continuous candidate and 32, 64 and 80 KiB start counts for the Hub Top 10, including install totals and blockers.
+- Source estimates remain provisional. Unscreened layouts stay unknown and no install is authorized.
+
 ## Offline evidence for per-firmware Loader screening
 
 `v0.80.0` · 2026-12-20 · Feature

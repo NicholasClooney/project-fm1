@@ -180,7 +180,8 @@ def report(targets, budgets, previous_id=None, loader=None):
     rows = [scan(r, sizes, old, loader) for r in hub]
     return dict(requested_kib=budgets, rounded_kib={k: v//1024 for k, v in sizes.items()},
                 warnings=WARNINGS, install_authorized=False, hub=rows,
-                coverage=dict(top20=coverage(rows[:20], sizes), catalog=coverage(rows, sizes)),
+                coverage=dict(top10=coverage(rows[:10], sizes),
+                              top20=coverage(rows[:20], sizes), catalog=coverage(rows, sizes)),
                 local=[scan(r, sizes, old, loader) for r in local])
 
 
@@ -213,6 +214,16 @@ def describe(row, mode):
 def display(data):
     print("Top 20 | requested KiB", data["requested_kib"], "rounded", data["rounded_kib"])
     print(*data["warnings"], "install_authorized: false", sep="\n")
+    print("Top 10 | provisional | largest contiguous gap | aligned starts across all gaps")
+    for row in data["hub"][:10]:
+        source = row.get("provisional") or row
+        largest = source["largest"]
+        label = "largest unknown" if source["fits"] is None else "no remaining sectors"
+        if largest:
+            label = f"{bounds(largest['start'], largest['end'])} {largest['kib']} KiB"
+        print(f"#{row['rank']} {row['id']} {row['version']} installs={row['installs']}",
+              label, "starts", source["fits"] if source["fits"] is not None else "UNKNOWN")
+        print("   blockers", *source["unknowns"])
     for row in data["hub"][:20]:
         print(f"#{row['rank']} {row['id']} {row['version']} {row['sha256']} installs={row['installs']}")
         describe(row, "strict")
@@ -242,7 +253,7 @@ def main():
     if min(args.slim_kib, args.full_kib) <= 0:
         parser.error("budgets must be positive")
     try:
-        data = report(targets(), dict(slim=args.slim_kib, full=args.full_kib),
+        data = report(targets(), dict(slim=args.slim_kib, full=args.full_kib, extended=80),
                       args.previous_id, args.previous_loader)
     except ValueError as exc:
         parser.error(str(exc))
