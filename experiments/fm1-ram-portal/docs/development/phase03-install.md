@@ -2,6 +2,8 @@
 
 From `experiments/fm1-ram-portal/`, build a loopback phone-browser demo and deterministic recovery tests in `rust-poc/phase3/`. [Phase order and hardware evidence](../decisions/2026-12-20-recovery-order.md). Only a synthetic 1 MiB array can change. No device, real Flash backend, launch, payload execution, credentials, private files or network downloads. Leave `backup/`, `phase2/`, QR baseline and M36's analyzer, maps and catalog untouched. Keep fixtures and builds in temporary storage. Retain source notices.
 
+See [PI32v2 measurements and reproduction steps](../../rust-poc/phase3/SIZING.md) for the completed sizing comparison.
+
 ## A · Stream and simulate
 
 Own `core.rs`, `sim.rs`, `tests.rs` and `fixture.py` under Phase 03. Supply a deterministic synthetic valid package via `fixture.package() -> bytes` and independent expected bytes. Use the wire format in [SPEC §5.6](../../rust-poc/backup/m-bootloader/docs/SPEC.md), [slots parser](../../rust-poc/backup/apps/slots/slotfile.rs) and [fixture](../../rust-poc/backup/tests/slots_test.py). Never run the upstream installer.

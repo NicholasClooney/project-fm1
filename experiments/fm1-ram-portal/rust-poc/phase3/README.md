@@ -2,6 +2,8 @@
 
 A loopback proof of concept for one synthetic FM-1 package. The phone-sized page starts at the URL a QR scan would open. No QR scan, Wi-Fi radio, resident loader, device access or firmware execution is tested here.
 
+See [PI32v2 sizing](SIZING.md) for the separate build-only probe and its limits.
+
 ## Offline checks
 
 Run from `experiments/fm1-ram-portal/` with Rust 2024 and Python 3. The second command also needs locally installed Python Playwright and Chrome. Set `CHROME` to override the default macOS Google Chrome executable. Both commands build in temporary storage, start their own loopback host and generate inputs in memory.
