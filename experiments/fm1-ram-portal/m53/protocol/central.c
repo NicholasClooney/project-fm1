@@ -175,6 +175,19 @@ static void transfer(uint32_t size) {
         at+=n;
         assert(link.offset==at);
     }
+    if (size == 65537) {
+        // Last byte at 0x10000. Its low half alone aliases byte zero.
+        request(4,p,8);
+        RESPONSE(19);
+        p[7]^=1;
+        request(4,p,8);
+        RESPONSE(1,18,3,0,128);
+        ATT(18,3,0,0,0,0,0,0);
+        RESPONSE(1,18,3,0,128);
+        ATT(18,3,0,0,0,1,0,0,1);
+        RESPONSE(1,18,3,0,128);
+        assert(link.offset==size);
+    }
     for (uint32_t i=0;i<size;i++) assert(memory[i+1]==i%251);
     for (unsigned i=0;i<4;i++) p[3+i]=size>>(8*i);
     request(4,p,8);
@@ -191,5 +204,6 @@ int main(void) {
     transfer(65537);
     transfer(88*1024);
     transfer(MAX_IMAGE);
+    transfer(17); // shrink after maximum, partial tail
     printf("PASS sizeof(Link)=%zu\n",sizeof(Link));
 }

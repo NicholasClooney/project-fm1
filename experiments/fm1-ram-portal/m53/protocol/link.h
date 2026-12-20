@@ -1,6 +1,6 @@
 #ifndef M53_LINK_H
 #define M53_LINK_H
-// Host model. Time in 1.25 ms units from a monotonic synthetic clock.
+// Protocol model. Time in 1.25 ms units from a monotonic synthetic clock.
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

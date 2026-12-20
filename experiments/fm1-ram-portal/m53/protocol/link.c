@@ -1,5 +1,5 @@
 #include "link.h"
-#include <string.h>
+#include "runtime.h"
 
 static unsigned le16(const uint8_t *p) {
     return p[0] | (p[1] << 8);
