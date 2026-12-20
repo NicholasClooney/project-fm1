@@ -31,7 +31,7 @@ uv run python -m unittest axes.test_scores axes.test_pareto axes.test_search axe
 
 ## Stage 1: dry voice fit from partial tracks (`axes/partials.py`, `axes/dryfit.py`)
 
-Before any space, the dry voice is fitted to worker-2's averaged single-note targets (`scratch/targets/v1`, grade good: pitches 58, 62, 69, 76, 77, 82, 84, 88; provenance recorded in the output). For each note the level of partials 1, 2, 3, 4, 6, 8 at six times after the onset (attack and decay) and each partial's detune in cents are compared (mean abs dB over the target's valid cells, plus 0.2 dB per cent of detune error). Train pitches 58, 69, 77, 84 drive the search; 62, 76, 82, 88 are held out and stored beside every point. Seeds: c11, the repo voices, the 128 FM1 factory voices, earlier search points, 600 random. 50,090 points in 10 min, 8 workers.
+Before any space, the dry voice is fitted to the averaged single-note targets ([timbre-targets.md](timbre-targets.md); `scratch/targets/v1`, grade good: pitches 58, 62, 69, 76, 77, 82, 84, 88; provenance recorded in the output). For each note the level of partials 1, 2, 3, 4, 6, 8 at six times after the onset (attack and decay) and each partial's detune in cents are compared (mean abs dB over the target's valid cells, plus 0.2 dB per cent of detune error). Train pitches 58, 69, 77, 84 drive the search; 62, 76, 82, 88 are held out and stored beside every point. Seeds: c11, the repo voices, the 128 FM1 factory voices, earlier search points, 600 random. 50,090 points in 10 min, 8 workers.
 
 | voice | train dB | held-out pitches dB |
 |---|---|---|
@@ -39,6 +39,8 @@ Before any space, the dry voice is fitted to worker-2's averaged single-note tar
 | best raw FM1 factory voice (BASS 3) | 11.2 | 10.3 |
 | factory PIANO 7 / PIANO 4 (raw) | 13.3 / 14.5 | 12.2 / 13.5 |
 | fitted (`dryfit2`) | 7.2 | 6.9 |
+
+The c11, factory and fitted rows are reproducible: `uv run python -m axes.dryfit --targets TARGETS_DIR --rank-bank scratch/axes/seed_voices` writes every raw factory voice's distances to `scratch/axes/rank_bank.json` (c11 and the fitted voices come from `dryfit.mean_distance`).
 
 The held-out pitches fit nearly as well as the train pitches, so the fit generalises across pitch. It does not say the targets are t0's instrument ([timbre-targets.md](timbre-targets.md): held-out t0 notes correlate only 0.2 to 0.3 with them).
 
@@ -78,7 +80,7 @@ Readings (numbers only, no ears):
 - The one-axis steps are not clean: the notes-step moves timbre by 0.95 dB and the timbre-step moves notes by 0.03, level by 0.26; they stay within one step, not a quarter. Rate them as "differs mostly on X".
 - The in-search notes score does not track the basic-pitch F1 (notes-step: worse notes, F1 0.50; base: 0.60); treat both as weak.
 - Space is now close to the stem in all five (rt60 0.9 to 1.1 s against 0.92, side -5 dB against -7.2, correlation 0.5 to 0.6 against 0.53) (the stereo terms are in the space score). The space-step differs by 0.6 on the combined score, mainly rt60 1.1 s and a worse held-out space (1.66).
-- Held-out windows 1 to 3 (voice not refitted): timbre holds (4.3 to 7.2 dB against 4.4 to 7.6 on the fit window); notes worsen by about 0.15; level drifts 2 to 3 dB because the gain is set against window 0's anchor RMS.
+- Held-out windows 1 to 3 (stem-driven candidates, voice not refitted; the dry-fit voice is validated on held-out pitches only): timbre holds (4.3 to 7.2 dB against 4.4 to 7.6 on the fit window); notes worsen by about 0.15; level drifts 1.7 to 3.0 dB because the gain is set against window 0's anchor RMS.
 - Distance to the single-note targets stays 11 to 15 dB for every stem-driven candidate against 7.2 for the dry-fit voice.
 
 ## Notes on the extra scope (M30 brief additions)

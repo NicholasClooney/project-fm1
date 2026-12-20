@@ -46,10 +46,12 @@ def expand(packed):
     return bytes(out)
 
 
-def decode(text):
-    """(VMEM bytes, pinned sha256 or None). Raises if the pinned hash does not match."""
+def decode(text, allow_unpinned=False):
+    """(VMEM bytes, pinned sha256). Raises if the pinned hash does not match, or is missing unless allow_unpinned."""
     vmem = expand(packed_bytes(text))
     m = PINNED.search(text)
+    if not m and not allow_unpinned:
+        raise ValueError("no pinned 'VMEM SHA-256' in the file; pass allow_unpinned to read it anyway")
     if m and hashlib.sha256(vmem).hexdigest() != m.group(1):
         raise ValueError(f"expanded bank sha256 {hashlib.sha256(vmem).hexdigest()} != pinned {m.group(1)}")
     return vmem, (m.group(1) if m else None)
@@ -88,9 +90,10 @@ def main():
     ap.add_argument("inc", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--commit", default="unknown")
+    ap.add_argument("--allow-unpinned", action="store_true", help="read a file that pins no hash")
     a = ap.parse_args()
     text = a.inc.read_text()
-    vmem, pinned = decode(text)
+    vmem, pinned = decode(text, a.allow_unpinned)
     a.out.mkdir(parents=True, exist_ok=True)
     rows = []
     for i in range(len(vmem) // 128):

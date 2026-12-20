@@ -60,7 +60,7 @@ def main():
     ap.add_argument("--out", type=Path, default=ax.OUT / "candidates")
     ap.add_argument("--no-transcribe", action="store_true")
     ap.add_argument("--no-heldout", action="store_true")
-    ap.add_argument("--targets", type=Path, default=None, help="folder of averaged single-note targets (worker-2)")
+    ap.add_argument("--targets", type=Path, default=None, help="folder of averaged single-note targets (docs/technical/timbre-targets.md)")
     a = ap.parse_args()
     cache = ax.load_cache(ax.OUT / f"{a.tag}.jsonl")
     base, picks, fr = choose(list(cache.values()))

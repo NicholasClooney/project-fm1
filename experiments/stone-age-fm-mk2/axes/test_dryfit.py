@@ -50,6 +50,21 @@ class DryfitTest(unittest.TestCase):
     def test_split_alternates(self):
         self.assertEqual(df.split([88, 58, 62, 69]), ([58, 69], [62, 88]))
 
+    def test_write_rank_bank_saves_c11_and_sorted_voices(self):
+        import json
+        targets = {58: pt.tracks(note(58, (1, .5, .3, .2, .1, .05), 3), 58, 0.01), 62: pt.tracks(note(62, (1, .5, .3, .2, .1, .05), 3), 62, 0.01)}
+        orig = df.rank_bank
+        df.rank_bank = lambda d, t: [(2.0, 3.0, "a"), (5.0, 6.0, "b")]
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                doc = df.write_rank_bank(d, targets, "T", ("good",), out=Path(d) / "r.json")
+                self.assertEqual(json.loads((Path(d) / "r.json").read_text()), doc)
+        finally:
+            df.rank_bank = orig
+        self.assertEqual([v["name"] for v in doc["voices"]], ["a", "b"])
+        self.assertEqual(doc["train_pitches"], [58])
+        self.assertIn("train", doc["c11"])
+
     def test_clip_keeps_only_voice_keys_in_range(self):
         q = df.clip(s.base_params())
         self.assertEqual(set(q), set(df.VOICE_KEYS))

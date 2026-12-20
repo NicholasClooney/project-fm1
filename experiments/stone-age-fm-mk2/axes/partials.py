@@ -1,6 +1,6 @@
 """Dry voice fit from partial tracks: the level of partials 1, 2, 3, 4, 6, 8 over time and their detune.
 
-For a single dry note (a target from worker-2, or a rendered note) the track is, per partial, the level in dB
+For a single dry note (one of the averaged single-note targets, see docs/technical/timbre-targets.md, or a rendered note) the track is, per partial, the level in dB
 at fixed times after the onset (attack and decay show as the shape over time) relative to the loudest
 partial-time cell, plus the partial's frequency offset in cents from h x f0 relative to the fundamental's
 (detune and inharmonicity). The distance is the mean abs dB difference over cells the target actually has

@@ -1,5 +1,13 @@
 # Changelog
 
+## Dry fit review fixes
+
+`v0.67.1` · 2026-12-20 · Fix
+
+- `axes.dryfit --rank-bank` writes `scratch/axes/rank_bank.json` so the stage 1 table is reproducible.
+- `factory_bank.decode` fails when the file pins no sha256 unless `--allow-unpinned` is given.
+- Docs: drop agent names, link timbre-targets.md, and clarify that held-out windows check the stem-driven candidates.
+
 ## Dry voice fit and FM1 factory bank seeds
 
 `v0.67.0` · 2026-12-20 · Feature

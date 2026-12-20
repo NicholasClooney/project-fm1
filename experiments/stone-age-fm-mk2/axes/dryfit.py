@@ -101,6 +101,18 @@ def rank_bank(vced_dir, targets):
     return sorted(rows, key=lambda r: (np.isnan(r[0]), r[0]))
 
 
+def write_rank_bank(vced_dir, targets, folder, grades, out=OUT / "rank_bank.json"):
+    """Save rank_bank() with the c11 reference and provenance, so the numbers in the docs can be reproduced."""
+    tr, va = split(targets)
+    c11 = full(clip(s.base_params()))
+    doc = dict(targets=str(folder), grades=list(grades), train_pitches=tr, valid_pitches=va,
+               c11=dict(train=mean_distance(c11, targets, tr), valid=mean_distance(c11, targets, va)),
+               voices=[dict(name=n, train=a, valid=v) for a, v, n in rank_bank(vced_dir, targets)])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, indent=1))
+    return doc
+
+
 def mutate(parent, rng, sigma):
     return clip(s.mutate(full(parent), rng, sigma))
 
@@ -152,8 +164,13 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--max-minutes", type=float, default=15.0)
+    ap.add_argument("--rank-bank", type=Path, default=None, help="rank the raw .vced voices of a folder and write rank_bank.json")
     a = ap.parse_args()
     grades = tuple(a.grades.split(","))
+    if a.rank_bank:
+        targets = load_targets(a.targets, grades)
+        write_rank_bank(a.rank_bank, targets, a.targets, grades)
+        return
     with ProcessPoolExecutor(a.workers) as ex:
         many = lambda pts: list(ex.map(evaluate, [(a.targets, grades, p) for p in pts], chunksize=4))
         run(many, OUT, a.tag, seed_points(b.MK2 / "scratch" / "search_other"), a.workers, a.seed, max_min=a.max_minutes)

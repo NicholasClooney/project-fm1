@@ -1,11 +1,11 @@
-"""Timbre against averaged single notes (worker-2's targets) instead of the Demucs stem.
+"""Timbre against averaged single notes (see docs/technical/timbre-targets.md) instead of the Demucs stem.
 
 Targets: a folder of note<MIDI>.wav (stereo, 22050 Hz, 0.6 s, starting 10 ms before the onset, level not
 meaningful) plus index.json with a grade per pitch (good, weak, none, low-support). The score is the same
 shape distance as axes.scores.score_timbre (48 band log spectrum, each note's own mean level removed, mean abs
 dB), computed on a single dry note of the candidate voice per pitch. Provenance is returned with the result:
 the folder, the grade used and the pitches. Targets are averages across tracks, so they may not be t0's own
-instrument (worker-2: held-out t0 notes correlate only 0.2 to 0.3 with them).
+instrument (held-out t0 notes correlate only 0.2 to 0.3 with them).
 """
 import json
 from pathlib import Path

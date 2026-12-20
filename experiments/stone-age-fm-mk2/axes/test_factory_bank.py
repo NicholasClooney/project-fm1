@@ -21,6 +21,12 @@ class FactoryBankTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             fb.decode(text % ("0" * 64))
 
+    def test_a_missing_pinned_hash_fails_unless_allowed(self):
+        text = "static const uint8_t factory_packed[] = {\n 1,2,3,128,3 };"
+        with self.assertRaises(ValueError):
+            fb.decode(text)
+        self.assertEqual(fb.decode(text, allow_unpinned=True), (bytes([1, 2, 3, 1, 2, 3]), None))
+
     def test_unpack_voice_places_fields(self):
         v = bytearray(128)
         v[0:11] = bytes(range(1, 12))
