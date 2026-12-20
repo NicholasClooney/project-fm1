@@ -42,3 +42,7 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 ## M66 offline joint image comparison
 
 [Joint size and RAM comparison](m66/README.md) compares 12 complete links. The smallest exceeds storage by 1,596 B and private RAM by at least 9,636 B. Keep the FM-1 off.
+
+## M60 离线传输对照
+
+[BLE 批量确认、压缩直传与按需 Wi-Fi 第二层](m60/README.md)以 90,112 B 为统一模型，列出 PI32v2 独立链接尺寸、时间假设与切换阈值。未上机。
