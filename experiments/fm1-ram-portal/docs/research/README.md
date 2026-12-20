@@ -13,3 +13,4 @@
 - [alternate-rf.md](alternate-rf.md) tests WL82 SDK link dependencies and the stored-trim budget with custom GATT.
 - [m50-profile.md](m50-profile.md) ranks packed functions and tables and checks RF and decoder savings by relinking.
 - [m50-receiver.md](m50-receiver.md) compares checked boot, radio, echo and equivalent C and Rust GATT receivers on PI32v2.
+- [jieli-rf.md](jieli-rf.md) measures JieLi VCO and trim dependencies and mixed BSP links against M47.
