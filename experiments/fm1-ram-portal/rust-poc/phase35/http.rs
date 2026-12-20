@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 use super::{
-    receiver::{valid_get, Receiver, LIMIT, SIZE},
+    receiver::{valid_get, Receiver, LIMIT},
     tcp,
 };
 const PAGE: &[u8] = include_bytes!("index.html");
@@ -84,10 +84,10 @@ impl Server {
                 if self.owner.is_some() {
                     return Err(409);
                 }
-                self.rx.start(head, key)?;
+                let length = self.rx.start(head, key)?;
                 self.owner = Some(i);
                 bytes = body;
-                SIZE
+                length
             }
             Stage::Body(left) => left,
             _ => unreachable!(),

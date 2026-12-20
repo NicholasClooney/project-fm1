@@ -26,7 +26,7 @@ mod tcp {
     #[derive(Default)]
     pub struct Slot {
         pub id: u32,
-        pub rx: Vec<u8>,
+        pub rx: std::collections::VecDeque<u8>,
         pub tx: Vec<u8>,
         pub fin: bool,
         pub closed: bool,
@@ -38,9 +38,11 @@ mod tcp {
             self.0[i].id
         }
         pub fn peek(&self, i: usize, off: usize, b: &mut [u8]) -> usize {
-            let src = &self.0[i].rx[off..];
-            let n = b.len().min(src.len());
-            b[..n].copy_from_slice(&src[..n]);
+            let src = &self.0[i].rx;
+            let n = b.len().min(src.len() - off);
+            for (dst, byte) in b.iter_mut().zip(src.range(off..off + n)) {
+                *dst = *byte;
+            }
             n
         }
         pub fn take(&mut self, i: usize, n: usize) {
@@ -80,13 +82,14 @@ fn main() -> std::io::Result<()> {
     listener.set_nonblocking(true)?;
     println!("http://{}/#TEST_123", listener.local_addr()?);
     let mut sockets: [Option<TcpStream>; 2] = [None, None];
+    let mut draining = [None; 2];
     let mut t = tcp::Tcp(Default::default(), 113);
     let mut server = http::Server::new();
     let start = std::time::Instant::now();
     let mut id = 0u32;
     let mut buf = [0; 3072];
     loop {
-        for (sock, slot) in sockets.iter_mut().zip(&mut t.0) {
+        for ((sock, slot), drain) in sockets.iter_mut().zip(&mut t.0).zip(&mut draining) {
             if sock.is_none() {
                 if let Ok((stream, _)) = listener.accept() {
                     stream.set_nonblocking(true)?;
@@ -103,7 +106,7 @@ fn main() -> std::io::Result<()> {
                 let cap = buf.len().min(8192 - slot.rx.len());
                 match stream.read(&mut buf[..cap]) {
                     Ok(0) => slot.fin = true,
-                    Ok(n) => slot.rx.extend_from_slice(&buf[..n]),
+                    Ok(n) => slot.rx.extend(&buf[..n]),
                     Err(e) if e.kind() == ErrorKind::WouldBlock => (),
                     Err(_) => slot.id = 0,
                 }
@@ -117,7 +120,25 @@ fn main() -> std::io::Result<()> {
                     Err(_) => slot.id = 0,
                 }
             }
-            if slot.id == 0 || (slot.closed && slot.tx.is_empty()) {
+            // Early rejections may race bytes already in flight. Send FIN first,
+            // then discard unread data so closing the socket does not reset the reply.
+            if slot.closed && slot.tx.is_empty() && !slot.fin {
+                let since = drain.get_or_insert_with(|| {
+                    let _ = stream.shutdown(std::net::Shutdown::Write);
+                    std::time::Instant::now()
+                });
+                match stream.read(&mut buf) {
+                    Ok(0) => slot.fin = true,
+                    Ok(_) => (),
+                    Err(e) if e.kind() == ErrorKind::WouldBlock => (),
+                    Err(_) => slot.id = 0,
+                }
+                if since.elapsed().as_secs() >= 2 {
+                    slot.id = 0;
+                }
+            }
+            if slot.id == 0 || (slot.closed && slot.tx.is_empty() && slot.fin) {
+                *drain = None;
                 *sock = None;
                 slot.id = 0;
             }
@@ -149,7 +170,7 @@ mod tests {
     fn slot(id: u32, data: &[u8]) -> tcp::Slot {
         tcp::Slot {
             id,
-            rx: data.to_vec(),
+            rx: data.iter().copied().collect(),
             ..Default::default()
         }
     }
@@ -184,7 +205,7 @@ mod tests {
             let mut t = tcp::Tcp([slot(1, &data[..split]), slot(2, GET)], 0);
             poll(&mut t, &mut s, 0);
             assert!(t.0[0].rx.len() <= HEAD.len() || t.0[0].rx.len() == split - 3072);
-            t.0[0].rx.extend_from_slice(&data[split..]);
+            t.0[0].rx.extend(&data[split..]);
             poll(&mut t, &mut s, 1);
             assert!(!t.0[1].closed);
             t.1 = 3;
@@ -240,6 +261,65 @@ mod tests {
             assert!(reply(&mut t, &mut s, 0, 0).starts_with("HTTP/1.1 400 "));
             t.0[0] = slot(2, &request());
             assert!(reply(&mut t, &mut s, 0, 1).ends_with(RECEIPT));
+        }
+    }
+    fn stream(t: &mut tcp::Tcp, s: &mut http::Server, id: u32, length: usize, consumed: usize) {
+        let head =
+            format!("POST /probe HTTP/1.1\r\nX-FM1: TEST_123\r\nContent-Length: {length}\r\n\r\n");
+        t.0[0] = slot(id, &[]);
+        let rx = &mut t.0[0].rx;
+        rx.reserve_exact(8192);
+        rx.extend(head.bytes());
+        let mut sent = 0;
+        let mut wrapped = false;
+        while sent < consumed || t.avail(0) > 0 {
+            let rx = &mut t.0[0].rx;
+            let end = consumed.min(sent + 8192 - rx.len());
+            rx.extend((sent..end).map(|i| i as u8));
+            wrapped |= !rx.as_slices().1.is_empty();
+            sent = end;
+            let before = t.avail(0);
+            poll(t, s, 1);
+            assert!((1..=3072).contains(&(before - t.avail(0))));
+        }
+        if consumed > 16384 {
+            assert!(wrapped);
+        }
+    }
+
+    #[test]
+    fn ring_wrap_and_lengths() {
+        for (n, crc) in [
+            (1, "d202ef8d"),
+            (204800, "fa8191cc"),
+            (1048575, "04a8505f"),
+            (1048576, "04d0e435"),
+        ] {
+            let mut s = http::Server::new();
+            let mut t = tcp::Tcp(Default::default(), 1);
+            stream(&mut t, &mut s, 1, n, n);
+            let msg = reply(&mut t, &mut s, 0, 2);
+            assert_eq!(
+                msg.split_once("\r\n\r\n").unwrap().1,
+                format!(r#"{{"bytes":{n},"crc32":"{crc}"}}"#)
+            );
+        }
+    }
+
+    #[test]
+    fn disconnect_and_lost_reply_restart_at_zero() {
+        let n = receiver::MAX_SIZE;
+        for consumed in [1, n / 2, n - 1, n] {
+            let mut s = http::Server::new();
+            let mut t = tcp::Tcp(Default::default(), 1);
+            stream(&mut t, &mut s, 1, n, consumed);
+            assert_eq!(t.0[0].tx.len(), usize::from(consumed == n));
+            t.0[0] = Default::default();
+            poll(&mut t, &mut s, 1);
+            stream(&mut t, &mut s, 2, n, n);
+            assert!(
+                reply(&mut t, &mut s, 0, 3).ends_with(r#"{"bytes":1048576,"crc32":"04d0e435"}"#)
+            );
         }
     }
 }

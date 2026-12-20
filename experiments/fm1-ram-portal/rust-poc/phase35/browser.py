@@ -28,12 +28,17 @@ def check_http(url, data, receipt):
     good = f"{post}\r\n{key}\r\n{length}"
     assert request(good, data) == (200, receipt)
     assert request(good, data[:-1])[0] == 400
+    pattern = bytes(range(256)) * 4096
+    for n in (1, 4095, 4097, 204800, 1048575, 1048576):
+        body = pattern[:n]
+        expected = b'{"bytes":%d,"crc32":"%08x"}' % (n, zlib.crc32(body))
+        assert request(good.replace("4096", str(n)), body) == (200, expected)
     for path in ("backup", "info", "check", "sector/0/0", "apply", "probe?x"):
         for verb in ("GET", "POST"):
             assert request(good.replace("POST /probe", f"{verb} /{path}"))[0] == 404
     for auth in ("", "\r\nX-FM1: 00000000", "\r\nX-FM1: STALEKEY"):
         assert request(f"{post}\r\n{length}{auth}")[0] == 403
-    for value in ("4095", "4097", "4294967296", "+4096", "-1", ""):
+    for value in ("0", "1048577", "4294967296", "+4096", "-1", ""):
         assert request(good.replace("4096", value))[0] in (400, 413)
     assert request(f"{post}\r\n{key}")[0] == 400
     for head in (good, "GET / HTTP/1.1"):
@@ -50,9 +55,11 @@ def check_page(url, data, receipt):
         page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True)
         page.goto(url)
         assert page.evaluate("document.documentElement.scrollWidth <= 390")
-        assert not page.locator("input").count()
+        expect(page.get_by_text("局域网内明文传输", exact=False)).to_be_visible()
         expect(page.get_by_text("仅测试传输，不写入设备")).to_be_visible()
-        button = page.get_by_role("button", name="发送 4 KiB 测试数据")
+        button = page.locator("#send")
+        mode = page.locator("select")
+        expect(button).to_have_text("发送 4 KiB 测试数据")
         status = page.get_by_role("status")
         sent = []
         page.on("request", lambda r: sent.append(r) if r.method == "POST" else None)
@@ -69,6 +76,87 @@ def check_page(url, data, receipt):
         page.route("**/probe", lambda route: route.fulfill(status=409), times=1)
         button.click()
         expect(status).to_contain_text("HTTP 409")
+        def verify(body):
+            before = len(sent)
+            button.click()
+            expect(status).to_have_text(
+                f"校验成功 · {len(body)} 字节 · CRC32 {zlib.crc32(body):08x}", timeout=15000)
+            assert len(sent) == before + 1 and sent[-1].post_data_buffer == body
+            assert sent[-1].headers["x-fm1"] == urlsplit(url).fragment
+            assert sent[-1].url == url.split("#")[0] + "probe"
+            expect(page.locator("#stats")).to_contain_text(f"{len(body)} / {len(body)} 字节")
+            expect(page.locator("#stats")).to_contain_text("KiB/s")
+            expect(page.locator("#stats")).to_contain_text("秒")
+
+        for n in (204800, 1048576):
+            mode.select_option(str(n))
+            verify(bytes(range(256)) * (n // 256))
+
+        mode.select_option("file")
+        before = len(sent)
+
+        def select(body):
+            page.set_input_files("input", dict(name="sample", mimeType="application/octet-stream",
+                                                buffer=body))
+
+        for size in (0, 1048577):
+            select(bytes(size))
+            expect(button).to_be_disabled()
+        assert len(sent) == before
+        for size in (1, 1048576):
+            edge = bytes(size)
+            select(edge)
+            expect(status).to_contain_text("等待发送")
+            assert len(sent) == before
+            verify(edge)
+            before = len(sent)
+        sample = b"\xff\x00\x13" * 1763
+        select(sample)
+        expect(status).to_contain_text("等待发送")
+        assert len(sent) == before
+        verify(sample)
+
+        def drop(route):
+            assert route.fetch().status == 200
+            route.abort()
+
+        page.route("**/probe", drop, times=1)
+        button.click()
+        expect(status).to_contain_text("无法确认")
+        expect(button).to_have_text("从头重试")
+        verify(sample)
+
+        # Hold a real success callback, cancel, then release it during a new upload.
+        page.evaluate("""() => {
+            const proto=XMLHttpRequest.prototype, send=proto.send
+            proto.send=function(body){
+                proto.send=send
+                const done=this.onload
+                this.onload=()=>{window.late=done}
+                send.call(this,body)
+            }
+        }""")
+        button.click()
+        page.wait_for_function("typeof window.late==='function'")
+        expect(status).to_contain_text("等待设备回执")
+        page.locator("#cancel").click()
+        expect(status).to_contain_text("已取消")
+        expect(button).to_have_text("从头重试")
+        button.evaluate("b=>{b.click();window.late();if(!b.disabled)throw Error()}")
+        expect(status).to_contain_text("校验成功")
+        assert sent[-1].post_data_buffer == sample
+
+        # Cancel while the network request is outstanding, then re-send every byte.
+        held = []
+        page.route("**/probe", lambda route: held.append(route), times=1)
+        with page.expect_request("**/probe"):
+            button.click()
+        page.locator("#cancel").click()
+        expect(status).to_contain_text("已取消")
+        assert held
+        held[0].abort()
+        verify(sample)
+        assert page.evaluate("document.documentElement.scrollWidth <= 390")
         page.goto(url.split("#")[0] + "#STALEKEY")
         button.click()
         expect(status).to_contain_text("重新扫描")
