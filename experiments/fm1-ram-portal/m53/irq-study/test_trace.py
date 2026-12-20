@@ -39,6 +39,34 @@ class Capture(unittest.TestCase):
         self.assertEqual(result["irq29_45"]["cold"], ["changed"]*2)
         self.assertEqual(result["irq29_45"]["software"], ["same"]*2)
 
+    def test_pending_requires_live_edge(self):
+        trace = fixture()
+        trace["poll"] = [
+            [1, 0, 45, 1, 0], [2, 1, 45, 1, 257], [3, 2, 45, 1, 1], [4, 3, 45, 1, 0],
+            [5, 0, 29, 2, 0], [6, 1, 29, 2, 256], [7, 2, 29, 2, 256], [8, 3, 29, 2, 0],
+        ]
+        with self.assertRaisesRegex(Block, "unwitnessed"):
+            check(trace)
+        trace["poll"][1][4] = 1
+        self.assertEqual(check(trace)["peak_us"], 3)
+        trace["poll"][5][4] = 257  # event already serviced
+        with self.assertRaisesRegex(Block, "unwitnessed"):
+            check(trace)
+
+    def test_pending_after_ack_before_service(self):
+        trace = fixture()
+        trace["poll"].pop(5)
+        trace["poll"].insert(4, [3, 1, 45, 1, 257])
+        with self.assertRaisesRegex(Block, "unwitnessed"):
+            check(trace)
+
+    def test_simultaneous_pending(self):
+        trace = fixture()
+        # Both sources visible before either ACK. Finish RX first.
+        trace["poll"].pop(5)
+        trace["poll"].insert(3, [2, 1, 45, 1, 257])
+        self.assertEqual(check(trace)["peak_us"], 6)
+
     def test_discrepancies(self):
         for path, value in [
             ("resets.software.rti.0", 0), ("resets.watchdog.entry.6", 1),

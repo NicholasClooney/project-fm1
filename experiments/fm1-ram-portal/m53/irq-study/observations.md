@@ -63,7 +63,10 @@ zero with CPU delivery masked throughout. Merge poll rows
 [time, op, IRQ, sequence, bits]. Number edges from 1 in witness order.
 For each edge (0, bits zero) require visibility (1, enabled AND pending),
 ACK (2, exact observed W1C mask) and effective service (3, bits zero)
-in order. RX uses 256 and event uses 1. Finish RX before event accounting.
+in order. RX uses 256 and event uses 1. Each visible bit requires its own
+preceding independent edge in witness order. Both may appear together.
+Conservatively reject a bit still visible after its ACK, even before service.
+Finish RX before event accounting.
 Repeat with simultaneous edges, a second edge around ACK, watchdog work
 and bus contention. Same-source overlap is conservatively unresolved even
 if later serviced. Require peak strictly below budget, predeclared as the

@@ -11,10 +11,10 @@ python3 -B -m unittest discover -s m53/radio
 ```
 
 The native UBSan/bounds harness checks 512 synthetic keys, 28 individual
-access failures, timeouts, budget edges and four DMA slots. The base has
-six ownership and 14 radio tests. Run the same IRQ command at fbeee5d
-(M58) for ten tests including the original observation checker. See
-m53/irq-study/observations.md there for capture and rejection rules.
+access failures, timeouts, budget edges and four DMA slots. The IRQ command
+runs ownership and M58 observation tests in this tree. See the
+[observation protocol](../../m53/irq-study/observations.md) for capture
+and rejection rules.
 
 ## RF die port
 

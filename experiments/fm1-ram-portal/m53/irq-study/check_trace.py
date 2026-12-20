@@ -34,14 +34,15 @@ def reset_trace(rows):
 
 def polling(events, budget, total):
     # Reference edges come from an independent witness, never the pending bit.
+    masks = {29: 256, 45: 1}
     pending = {}
     edges = 0
     last = peak = 0
     for row in events:
         tick, op, irq, seq, bits = numbers(row, 5)
-        require(last <= tick and irq in (29, 45), "clock or IRQ")
+        require(last <= tick and irq in masks, "clock or IRQ")
         last = tick
-        mask = 256 if irq == 29 else 1
+        mask = masks[irq]
         if op == 0:
             require(not bits and irq not in pending and seq == edges + 1, "coalesced or duplicate")
             edges += 1
@@ -51,7 +52,10 @@ def polling(events, budget, total):
         expected, start, step = pending[irq]
         require(seq == expected and op == step, "loss or order")
         if op == 1:
-            require(bits & mask and not bits & ~257, "invisible")
+            require(bits & mask, "invisible")
+            # ACK consumes the edge even while effective service is outstanding.
+            live = sum(masks[src] for src, (_, _, phase) in pending.items() if phase < 3)
+            require(not bits & ~live, "unwitnessed pending bit")
         elif op == 2:
             require(bits == mask, "ACK")
         else:
