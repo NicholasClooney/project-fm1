@@ -1,0 +1,38 @@
+--- link.c
++++ link.c
+@@ -90,2 +90,2 @@
+-static bool stage_chunk(Link *l, const uint8_t *p, unsigned n) {
+-    if (n < 5 || n > 20) return false;
++static bool stage_chunk(Link *l, const uint8_t *p, unsigned n, bool command) {
++    if (n != 20) return false;
+@@ -96,3 +96,11 @@
+-    if (at != l->offset)
+-        return n == l->last && at == l->offset - n &&
+-               memcmp(l->stage + at, p, n) == 0;
++    // Seven silent slots and one mandatory checkpoint per 128 bytes.
++    if ((at & 15) || command != ((at & 127) != 112)) return false;
++    if (at != l->offset) {
++        if (at > l->offset) return false;
++        // Replay the incomplete window or repeat just its final request.
++        if (command ? at / 128 != l->offset / 128 : at + n != l->offset)
++            return false;
++        if (!memcmp(l->stage + at, p, n)) return true;
++        if (command) abort_link(l); // no ATT error channel
++        return false;
++    }
+@@ -111,0 +120,4 @@
++    if (op == 0x52) {
++        if (h == 3) stage_chunk(l, p+3, n-3, true);
++        return 0;
++    }
+@@ -122 +134 @@
+-        else if (!stage_chunk(l, p+3, n-3)) error = 0x80;
++        else if (!stage_chunk(l, p+3, n-3, false)) error = 0x80;
+@@ -136 +148 @@
+-            memcpy(out, (uint8_t[]){9,21,2,0,8,3,0,UUID(2)}, 23);
++            memcpy(out, (uint8_t[]){9,21,2,0,12,3,0,UUID(2)}, 23);
+@@ -151 +163 @@
+-            if (h == 2) memcpy(out+1, (uint8_t[]){8,3,0}, 3);
++            if (h == 2) memcpy(out+1, (uint8_t[]){12,3,0}, 3);
+@@ -222,0 +235 @@
++                if (l->aborted) return false;
