@@ -1,5 +1,6 @@
 # Decisions
 
+- [Independent FM-1 boot](2026-12-20-independent-boot.md) defines the M53 source boundary and proof required for BLE.
 - [2026-12-20-recovery-order.md](2026-12-20-recovery-order.md) sets the Phase 03 simulation boundary and the preferred wireless path.
 - [Full Wi-Fi v1 firmware support](2026-12-20-wifi-v1-support.md) defines the validation rule and lists supported versions.
 - [Per-target Loader placement](2026-12-20-loader-placement.md) keeps residence, transition and boot discovery separate.
