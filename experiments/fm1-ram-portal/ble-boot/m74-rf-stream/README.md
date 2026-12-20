@@ -3,7 +3,7 @@
 **Still over the slot by 3,345 bytes.** Mask saves 376 packed bytes
 against the reproduced M71 Both link. Even the stream alone is 2,813
 bytes over 16,112. Offline sizing only. Keep the FM-1 off and never load
-these ELFs. See [hardware reuse](../../docs/research/m74-hardware.md).
+these ELFs. See [hardware reuse](../../docs/research/wl82-rf-hardware.md).
 
 ## Reproduce
 

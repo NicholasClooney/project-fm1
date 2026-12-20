@@ -5,7 +5,7 @@ import sys
 import tempfile
 import zlib
 
-PHASE = Path("rust-poc/phase35")
+PHASE = Path("wifi/phase35")
 
 
 def run(*args):
@@ -21,7 +21,7 @@ def main():
     Path("scratch").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir="scratch") as tmp:
         exe = Path(tmp).resolve() / "test"
-        for source, edition in [(Path("rust-poc/phase2/tests.rs"), 2024),
+        for source, edition in [(Path("wifi/phase2/tests.rs"), 2024),
                                 (PHASE / "tests.rs", 2021), (PHASE / "host.rs", 2021)]:
             run("rustc", f"--edition={edition}", "--test", source, "-o", exe)
             run(exe, "--test-threads=1")

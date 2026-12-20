@@ -48,10 +48,10 @@ An earlier M64 hardware run reportedly waited nearly 120 s at 1 MiB. The observa
 Use Rust with edition 2024 support and Python with Playwright installed (tested with Python 3.13 and Playwright 1.66.1). The headless test defaults to Google Chrome under macOS /Applications. Set `CHROME` to the browser executable elsewhere.
 
 ```sh
-python3 -B rust-poc/phase35/check.py
+python3 -B wifi/phase35/check.py
 export TOOLCHAIN=/absolute/path/to/pi32v2-llvm
 export PI32V2_RUST=/absolute/path/to/pi32v2-rust
-python3 -B rust-poc/phase35/build.py
+python3 -B wifi/phase35/build.py
 ```
 
 The host check compares five zlib vectors, runs unchanged Phase 02 tests, receiver and transport tests including the real TCP FIN regression, then passes a loopback executable to the headless browser. Only the host uses a dummy key.

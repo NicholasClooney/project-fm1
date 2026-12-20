@@ -15,7 +15,7 @@ import fixture
 def server(test=False):
     with tempfile.TemporaryDirectory() as tmp:
         binary = Path(tmp) / "host"
-        build = ["rustc", "--edition=2024", "-O", "rust-poc/phase3/host.rs", "-o", binary]
+        build = ["rustc", "--edition=2024", "-O", "wifi/phase3/host.rs", "-o", binary]
         if test:
             subprocess.run(build + ["--test"], check=True)
             subprocess.run([binary], check=True)

@@ -16,4 +16,4 @@ From fm1-ram-portal run `sh ble-boot/m73-fused/test.sh` for the host comparison 
 and the [M61 local inputs](../m61-joint/rf/README.md). Override TOOLCHAIN
 (PI32v2 LLVM 23.1.8 bin), SLEEP3_BASE and M48_ARCHIVE as needed.
 Logs, maps and binaries stay in scratch. See the
-[measurement report](../../docs/research/m73-play.md) for limits.
+[measurement report](../../docs/research/fused-play-image.md) for limits.

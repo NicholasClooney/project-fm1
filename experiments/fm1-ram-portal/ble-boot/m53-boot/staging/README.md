@@ -68,4 +68,4 @@ No approved pin or provisioning, version binding, rollback protection,
 signature verifier, real runtime map validation, reset/rescue implementation,
 immutable storage, hardware teardown, timing or concurrency proof is priced.
 The [Python model](../rf-study/stage.py) retains the synthetic runtime span
-tests. See the [integration gates](../../../docs/development/m53-boot.md).
+tests. See the [integration gates](../../../docs/development/independent-boot-plan.md).

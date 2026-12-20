@@ -9,8 +9,8 @@ See [PI32v2 sizing](SIZING.md) for the separate build-only probe and its limits.
 Run from `experiments/fm1-ram-portal/` with Rust 2024 and Python 3. The second command also needs locally installed Python Playwright and Chrome. Set `CHROME` to override the default macOS Google Chrome executable. Both commands build in temporary storage, start their own loopback host and generate inputs in memory.
 
 ```sh
-python3 -B rust-poc/phase3/http_tests.py
-python3 -B rust-poc/phase3/browser.py
+python3 -B wifi/phase3/http_tests.py
+python3 -B wifi/phase3/browser.py
 ```
 
 The HTTP suite exercises fragmented reads, short writes, busy rejection, bad framing, timeout, changed and out-of-order sectors, interrupted transfers and whole-array comparison after replay. Headless Chrome at 390 × 844 drops an acknowledgement after a verified write, checks the error and retries all 143 sectors.
@@ -19,8 +19,8 @@ For a manual rehearsal, generate only the synthetic fixture and open the printed
 
 ```sh
 mkdir -p scratch
-python3 rust-poc/phase3/fixture.py > scratch/mock.fwsc
-rustc --edition 2024 -O rust-poc/phase3/host.rs -o scratch/phase3-host
+python3 wifi/phase3/fixture.py > scratch/mock.fwsc
+rustc --edition 2024 -O wifi/phase3/host.rs -o scratch/phase3-host
 scratch/phase3-host
 ```
 

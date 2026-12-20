@@ -8,8 +8,8 @@ import shutil
 import subprocess
 import tempfile
 
-BASE = Path("rust-poc/backup")
-PHASE = Path("rust-poc/phase3")
+BASE = Path("wifi/m-apps")
+PHASE = Path("wifi/phase3")
 FILTER = dict(id=lzma.FILTER_LZMA1, preset=9 | lzma.PRESET_EXTREME,
               dict_size=1 << 20, lc=1, lp=1, pb=1)
 

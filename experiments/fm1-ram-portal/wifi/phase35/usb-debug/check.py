@@ -7,7 +7,7 @@ import tempfile
 
 from monitor import monitor
 
-phase = Path("rust-poc/phase35")
+phase = Path("wifi/phase35")
 debug = phase / "usb-debug"
 
 
@@ -38,7 +38,7 @@ host = (phase / "host.rs").read_text()
 adapter = host[host.index("mod tcp {"):host.index("fn main()")]
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
-    for name in ("receiver.rs", "progress.rs", "index.html", "../backup/apps/wifi/wire.rs"):
+    for name in ("receiver.rs", "progress.rs", "index.html", "../m-apps/apps/wifi/wire.rs"):
         shutil.copy(phase / name, root)
     (root / "http.rs").write_text("use crate::Reason;\n" + http)
     (root / "main.rs").write_text(adapter + (debug / "probe.rs").read_text())

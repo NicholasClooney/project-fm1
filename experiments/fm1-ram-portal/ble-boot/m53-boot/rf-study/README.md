@@ -2,7 +2,7 @@
 
 **Partial RF probe measured offline at 2,678 B raw on PI32v2.**
 Independent sizing uses injected bus replies. IRQ ownership and worst-case
-timing gate [integration](../../../docs/development/m53-boot.md) only.
+timing gate [integration](../../../docs/development/independent-boot-plan.md) only.
 No actual MMIO, vector operations, boot or LL objects. Do not load these ELFs.
 
 Run from this experiment with M50 PI32v2 LLVM 23.1.8-1 (580601ce),
@@ -130,7 +130,7 @@ stage 0. Its 4,491-byte program cannot be credited to this reducer.
 
 ## Host-only APP1 and shutdown
 
-Five unittest cases pass. stage.py uses the [§11.8 trailer](../../../rust-poc/backup/m-bootloader/docs/SPEC.md)
+Five unittest cases pass. stage.py uses the [§11.8 trailer](../../../wifi/m-apps/m-bootloader/docs/SPEC.md)
 and [v3.1 policy comparison](../../../../../docs/development/tidepool-wifi-loader.md).
 A trusted caller supplies a fresh epoch, one version label bound externally
 to exact length and SHA-256, and three synthetic runtime spans. APP1 carries

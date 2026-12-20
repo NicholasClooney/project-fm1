@@ -24,7 +24,7 @@ cover capacity and RAM edges, collision, omitted section, orphan, missing
 byte, truncation and both CRCs. No custom pack trial or decoder credit.
 
 Register fields, constants and formats follow the bundled
-[SPEC](../../../rust-poc/backup/m-bootloader/docs/SPEC.md) §§2–4, 5.1–5.4,
+[SPEC](../../../wifi/m-apps/m-bootloader/docs/SPEC.md) §§2–4, 5.1–5.4,
 6.1–6.2, 6.5, 7, 8.1–8.2 and 11.2. Compared with M50 profile scratch/B
 (v3.1 reference per M44), the SPEC changes concern SD/panel startup only.
 See the [plan](../../../docs/development/m53-boot.md) for M50–52 comparisons.

@@ -5,8 +5,8 @@ M65 explores where a 1 MiB receipt stalls. Only a host build exists. The near-12
 From the experiment root on macOS with Python 3 and Rust 2024, run the checks alone first, then preview their synthetic records.
 
 ```sh
-python3 -B rust-poc/phase35/usb-debug/check.py
-python3 -B rust-poc/phase35/usb-debug/check.py | python3 -B rust-poc/phase35/usb-debug/monitor.py
+python3 -B wifi/phase35/usb-debug/check.py
+python3 -B wifi/phase35/usb-debug/check.py | python3 -B wifi/phase35/usb-debug/monitor.py
 ```
 
 - **check.py** stages a temporary copy of phase35 HTTP with observation points, the receiver, CRC and only the in-memory host TCP adapter. Source drift at a hook fails the build. No socket or device opens.
@@ -17,7 +17,7 @@ Reply includes errors. Done means local writes and close requested. Neither prov
 
 ## Why USB stays disconnected
 
-Paths below are under rust-poc/backup. No reusable CDC ACM implementation or simultaneous WiFi and USB validation was found there.
+Paths below are under wifi/m-apps. No reusable CDC ACM implementation or simultaneous WiFi and USB validation was found there.
 
 - m-bootloader/rust/src/usb_midi.rs polls USB0, routes input to midi_update::mu_rx, delays 25 ms at startup and can poll about 200 ms for output. Its aligned EP0 and EP1 buffers include receive padding for DMA overrun. Reusing this path would expose update handling and stall polling.
 - apps/wifi/bsp/fm1_irq.rs omits vector attachment and radio startup masks interrupts. apps/wifi/main.rs changes system and timer clocks around WiFi. USB selects PLL 48 MHz through CLOCK_CON1. Independent clock stability and polling latency remain unverified.

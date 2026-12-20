@@ -28,7 +28,7 @@ independent patch. Disabling store and allowing unused BSP RAM functions
 to be collected removes the flash routines (and unused clock routines).
 Startup, clocks, provisioning and real vector installation remain unproven.
 
-M54 at fa868a0 (rust-poc/phase35/README.md, separate history) links
+M54 at fa868a0 (wifi/phase35/README.md, separate history) links
 79,400 B APP1 or 47,886 B LZMA1 with TCP, HTTP, QR and a CRC receipt.
 It discards payloads. Those services can wait. Its 61,816 B slot slack
 cannot hold a second 90,112 B image there. Neither its image nor these

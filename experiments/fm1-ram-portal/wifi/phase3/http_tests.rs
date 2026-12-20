@@ -91,7 +91,7 @@ fn framing_and_disconnect() {
 fn replay_and_compare(media: &Mutex<sim::Flash>) {
     let generate = |case: &str| {
         let out = std::process::Command::new("python3")
-            .args(["rust-poc/phase3/fixture.py", case])
+            .args(["wifi/phase3/fixture.py", case])
             .output()
             .unwrap();
         assert!(out.status.success());

@@ -7,8 +7,8 @@ import subprocess
 import sys
 import tempfile
 
-PHASE = Path("rust-poc/phase35")
-sys.path.insert(0, str(Path("rust-poc/phase3").resolve()))
+PHASE = Path("wifi/phase35")
+sys.path.insert(0, str(Path("wifi/phase3").resolve()))
 import size
 
 

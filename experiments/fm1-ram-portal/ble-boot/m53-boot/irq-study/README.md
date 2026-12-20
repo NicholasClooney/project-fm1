@@ -15,7 +15,7 @@ with exclusive ends.
 same-unit restore path are proven for this FM1.** This is separate from IRQ
 ownership. No destructive test or device access is part of this study.
 
-- [SPEC §§4.2–4.3](../../../rust-poc/backup/m-bootloader/docs/SPEC.md) and the
+- [SPEC §§4.2–4.3](../../../wifi/m-apps/m-bootloader/docs/SPEC.md) and the
   M45 reference copy agree. REC needs working boot code to scan the key,
   set the retained marker and reset. Menu or MIDI requests need running
   software. None covers failure before the first instruction.
@@ -37,7 +37,7 @@ ownership. No destructive test or device access is part of this study.
 1. **ROM to boot.** SPEC §§2.1, 3, 6.1 and 11 require preservation from
    7FD80 through initialization, warn against assuming gaps are available
    and leave ROM-private memory and entry IRQ state unresolved. The
-   [M53 policy](../../../docs/development/m53-boot.md) fences that range except
+   [M53 policy](../../../docs/development/independent-boot-plan.md) fences that range except
    named ABI operations. [Boot entry](../boot/startup.S) masks at the
    continuation after rti. That leaves a pre-mask question. The
    [radio model](../radio/model.py) enforces a narrower allocation window

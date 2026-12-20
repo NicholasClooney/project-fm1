@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 mod http;
 #[cfg(test)]
-#[path = "../backup/apps/wifi/http.rs"]
+#[path = "../m-apps/apps/wifi/http.rs"]
 mod legacy;
 mod receiver;
 #[allow(dead_code)]
-#[path = "../backup/apps/wifi/wire.rs"]
+#[path = "../m-apps/apps/wifi/wire.rs"]
 mod wire;
 #[cfg(test)]
 mod raw {
@@ -370,7 +370,7 @@ pub mod mem {
 }
 #[cfg(all(test, device_tcp))]
 #[allow(dead_code)]
-#[path = "../backup/apps/wifi/tcp.rs"]
+#[path = "../m-apps/apps/wifi/tcp.rs"]
 mod device_tcp;
 #[cfg(all(test, device_tcp))]
 mod device {
@@ -550,7 +550,7 @@ mod counters {
 
     // The device small face's advance per glyph, read from the font data (tests run from the experiment root).
     fn advances() -> Vec<i32> {
-        let text = std::fs::read_to_string("rust-poc/backup/kit/font_data.rs").unwrap();
+        let text = std::fs::read_to_string("wifi/m-apps/kit/font_data.rs").unwrap();
         let start = text.find("FONT_XS_ADV").unwrap();
         let tail = &text[start..];
         let body = &tail[tail.find('=').unwrap() + 1..];

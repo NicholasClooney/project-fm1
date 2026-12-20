@@ -19,10 +19,10 @@ The [M35 handoff](../../docs/development/handoff-2026-12-20.md) recorded 47,525 
 
 ## Reproduce offline
 
-Run from the experiment root. The verified run used the SHA256-checked [upstream releases](../backup/README.md) LLVM `pi32v2-23.1.8-1` (including llvm-readelf) and Rust `pi32v2-1.100.1-1`, plus system Cargo 1.90. The Rust kit supplies rustc, sources and vendored dependencies. Cargo comes from the host. The Makefile sets `RUSTC_BOOTSTRAP=1` and defaults to `CARGO ?= cargo`. Cargo building `kit/sysroot` misses the compiler source tree’s vendor configuration and can fail offline on `cfg-if`. Point a fresh, isolated Cargo home at the absolute vendor directory. Leave global settings, sources, lockfiles and build scripts unchanged.
+Run from the experiment root. The verified run used the SHA256-checked [upstream releases](../m-apps/README.md) LLVM `pi32v2-23.1.8-1` (including llvm-readelf) and Rust `pi32v2-1.100.1-1`, plus system Cargo 1.90. The Rust kit supplies rustc, sources and vendored dependencies. Cargo comes from the host. The Makefile sets `RUSTC_BOOTSTRAP=1` and defaults to `CARGO ?= cargo`. Cargo building `kit/sysroot` misses the compiler source tree’s vendor configuration and can fail offline on `cfg-if`. Point a fresh, isolated Cargo home at the absolute vendor directory. Leave global settings, sources, lockfiles and build scripts unchanged.
 
 ```sh
-python3 rust-poc/phase3/size.py --check
+python3 wifi/phase3/size.py --check
 (
   set -eu
   export TOOLCHAIN=/absolute/path/to/pi32v2-llvm
@@ -38,7 +38,7 @@ directory = "$PI32V2_RUST/lib/rustlib/src/rust/library/vendor"
 [net]
 offline = true
 EOF
-  python3 rust-poc/phase3/size.py
+  python3 wifi/phase3/size.py
 )
 ```
 
@@ -48,7 +48,7 @@ Both builds use the existing Wi-Fi/TCP loop, QR and read-only Backup page. The o
 
 ## RAM accounting
 
-The [linker script](../backup/kit/app.ld.S) defines two separate regions.
+The [linker script](../m-apps/kit/app.ld.S) defines two separate regions.
 
 - Slot [0x01C30000, 0x01C7F000) has 323,584 B. Subtract the highest allocated end relative to origin, including alignment, .text (also initialized data), .bss and .stacks (16,384 main + 1,024 exception). Actual stack high water is unknown.
 - Low [0x01C16800, 0x01C20000) has 38,912 B separately for NOLOAD radio DMA. Its slack cannot extend the slot.
