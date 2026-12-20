@@ -6,3 +6,5 @@
 - [hub-catalog-screen.md](hub-catalog-screen.md): 530-entry Hub screen and the 0xC2000 candidate.
 - [boot-budget.md](boot-budget.md) measures FM-1 boot features, minimal XIP and a linked BLE MIDI receiver.
 - [ble-budget.md](ble-budget.md) breaks down the linked BLE cost and measures a bidirectional GATT echo with and without status.
+- [rom-wireless.md](rom-wireless.md) checks WL82 mask ROM evidence for reusable BLE and Wi-Fi services.
+- [boot-compression.md](boot-compression.md) compares linked receiver sizes, host codecs and unpack memory limits.

@@ -20,3 +20,5 @@
 | Make room for BLE MIDI by cutting SD and SFX while keeping PLAY and USB RUN | measured | [Linked matrix](../research/boot-budget.md) saves 1,125 B from SD, zero from installer SFX. The combined receiver overflows |
 | Minimal FM-1 XIP boot with REC rescue and PLAY wireless reception, measuring each UI and updater cost separately | measured | [A/B results](../research/boot-budget.md) leave 11,060 B before radio. Even frame counting exceeds the slot by 9,395 B. Display choice remains open |
 | Replace BLE MIDI with minimal bidirectional GATT in PLAY boot | measured | [Component probes](../research/ble-budget.md) save 3,458 B combined. Still 5,937 B over flash and 5,192 B over RAM before trusted transfer |
+| Reuse wireless services in FM-1 mask ROM | investigated | [WL82 evidence](../research/rom-wireless.md) gives no verified savings. The mask revision and radio ABI remain unknown |
+| Fit B with stronger compression and compiler or linker tuning | measured | [Upkr -9 and safe folding](../research/boot-compression.md) save 1,547 B. Flash still exceeds the limit by 7,848 B and private RAM by 15,616 B |
