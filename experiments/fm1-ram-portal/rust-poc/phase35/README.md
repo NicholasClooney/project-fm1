@@ -20,6 +20,12 @@ Start at 4 KiB and step up one row at a time. Each preset repeats bytes 0 throug
 
 Record the size, browser count, device screen count or state, elapsed time and final message. Omit keys and file details. “浏览器已发送” measures local XHR progress. The device screen tracks receiver progress. Even a full bar or count leaves the transfer unconfirmed until “设备回执校验成功” appears.
 
+Read the FM1 footer beside the IP address. It refreshes at most twice a second.
+
+- The count shows body bytes consumed by the receiver over the declared total. `RX idle` counts seconds since the last consumed byte or request acceptance. If it rises below the total, record the stopping count and any `Early FIN`, `TCP lost`, `Excess data` or `RX timeout` before retrying.
+- At full count, compare the device CRC32 with the table. `Reply queue` means the device is queuing the receipt. `Reply Done` means it queued the whole reply locally. A quick reply can skip the visible queue stage. Neither proves browser delivery. If the browser still waits, record the reply state, including `Reply lost` or `TX timeout`.
+- The last result stays until the next accepted upload. On Wi-Fi loss the probe clears HTTP and TCP state and turns off the radio before showing the snapshot with the last IP. Press REC to exit and start a new session. See the [offline USB diagnostics prototype](usb-debug/README.md) for separate host-side checks.
+
 The 120 s limit covers the whole request. “浏览器发送超时” means the browser had yet to report all bytes. “等待设备回执超时” means it had reported all bytes. “回执异常” flags an unusable response and “校验失败” flags a count or CRC mismatch. Use “从头重试” to repeat the same size.
 
 M64 passed both final sizes offline. On hardware the 1 MiB run reportedly waited nearly 120 s for a receipt. The cause remains unknown. M65 diagnostics have only been tested offline.
