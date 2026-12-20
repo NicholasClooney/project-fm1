@@ -36,12 +36,12 @@ The package engine is `engine.rs`, derived from `phase3/core.rs` (which stays th
 
 | | Dry run | `--write` |
 |---|---|---|
-| App file | 98,976 B | 93,896 B |
-| Fits the slot's 126,976 B (0x1F000) | yes, 27,999 B spare | yes, 33,079 B spare |
-| `.text` / `.bss` / `.stacks` | 98,968 / 164,784 / 17,408 B | 93,888 / 164,784 / 17,408 B |
-| App slot free (of 0x4F000) | 42,424 B | 47,504 B |
-| `SERVER` (receiver, session, shadow) | 9,688 B | 5,580 B |
-| SHA-256 | `86e3791f...fdba2c` (full in scratch) | `637630d3...771776` |
+| App file | 98,464 B | 94,312 B |
+| Fits the slot's 126,976 B (0x1F000) | yes, 28,512 B spare | yes, 32,664 B spare |
+| `.text` / `.bss` / `.stacks` | 98,456 / 164,784 / 17,408 B | 94,304 / 164,784 / 17,408 B |
+| App slot free (of 0x4F000) | 42,936 B | 47,088 B |
+| `SERVER` (receiver, session, shadow) | 9,780 B | 5,672 B |
+| SHA-256 | `183eb92c...e1afde` | `008b5c4b...05fd48f` |
 
 Stack peak is unmeasured (17,408 B reserved). The hashes are of one build on one machine; rebuild to get yours. `launch.py` accepts both files.
 
