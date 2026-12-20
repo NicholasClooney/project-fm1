@@ -2,6 +2,9 @@
 
 | Idea | Status | Outcome |
 |---|---|---|
+| Require recovery even with broken boot before any boot write | blocked | [Recovery gates](../../m53/irq-study/README.md#before-any-future-boot-write) require independent ROM entry and proven same-unit restore. REC and software depend on running code. SPEC §4.3 USB_KEY evidence covers SMK-37 Pro. Neither gate is proven on this FM1. |
+| Recheck whether boot can borrow the working FM1 application's BLE vectors | investigated | [IRQ study](../../m53/irq-study/README.md) finds application takeover and write protection. Slots 29 and 45 miss named fields but reset ownership remains unknown. |
+| Measure standalone RF initialization and minimal radio service separately from LL while IRQ ownership is unresolved | under study | [M53 results](../research/m53-results.md) keep isolated measurements separate from combined fit and hardware permission. |
 | Write the FM-1 bootloader and minimal BLE peripheral from scratch, including an optional unpacker | partially tested | [M53 results](../research/m53-results.md) show independent PI32v2 links of 3,904 B for boot and 2,615 B for the protocol probe. RF ownership, timing, calibration and shutdown remain blocked. Trusted transfer fit is unknown. |
 | Boot the existing m-apps recovery.app from internal Flash without SD, USB or a working Tidepool | proposed | [Full Wi-Fi Loader v1](../../../../docs/development/tidepool-wifi-loader.md) models a 128 KiB Sleep3 slot and a PLAY menu entry. Erase protection and modified boot size remain open. |
 | RAM-only recovery/Wi-Fi portal for the FM-1, with the device URL shown as a QR code for a phone on the same LAN | tried | M34 import: host tests and QR matrix checks pass; not verified on a physical screen, camera or device |
