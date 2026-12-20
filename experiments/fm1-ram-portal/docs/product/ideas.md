@@ -12,3 +12,4 @@
 | Minimal BLE MIDI SysEx loader into RAM, or a receive entry in our own Tidepool | fallback only | Needs a separate sender. [Slim sizing](../research/slim-wireless-loader.md) gives D 25867 B and E 23326 B LZMA, both over the 16 KiB boot region. |
 | 64 KiB recovery region at `[0xC2000, 0xD2000)` instead of `[0xB9000, 0xC9000)` | open | [hub screen](../research/hub-catalog-screen.md): no overlap in four checked projects; not safety-certified |
 | Wireless flashing, permanent install, dynamic migration, hotspot provisioning | open | not available; no mechanism to verify download provenance (CRC only detects transfer errors) |
+| Limit Full Wi-Fi v1 support to explicitly listed, validated firmware versions | decided | [Support policy](../decisions/2026-12-20-wifi-v1-support.md) marks all other versions unsupported, including provisional candidates. Sizing alone cannot establish support. |
