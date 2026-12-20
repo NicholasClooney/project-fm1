@@ -9,7 +9,7 @@ SHA-256 on the chip, not advertising. Nothing has run on a device. Sources: [m78
 - **No physical BLE packet backend exists in the repo.** [M68 radio](../../ble-boot/m68-peripheral/radio/radio.c) `m68_radio_tx/rx`
   are stubs that return 0; `ll.c` is a software LL model; the M59 RF program is a partial offline reconstruction
   ([claims no radio readiness](../../ble-boot/m59-rf/README.md)). The WL82 engine does LL timing, hopping and ACK in
-  hardware ([M74](m74-hardware.md)), so a real backend replaces `ll.c` and E's 16,112 B no longer applies as measured.
+  hardware ([M74](wl82-rf-hardware.md)), so a real backend replaces `ll.c` and E's 16,112 B no longer applies as measured.
   The Sleep3 `ble_hw_wl82.c` (1,242 lines, run on a real FM-1) is the reference; a polling port plus RF bring-up
   is a new mission and cannot be verified offline.
 - **E cannot be written from a Mac.** E keeps only handle 3 writes. CoreBluetooth and bleak write only to discovered
