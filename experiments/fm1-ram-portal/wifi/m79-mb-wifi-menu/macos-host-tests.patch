@@ -1,0 +1,29 @@
+diff --git a/rust/src/boot.rs b/rust/src/boot.rs
+index d294ded..52759fb 100644
+--- a/rust/src/boot.rs
++++ b/rust/src/boot.rs
+@@ -837,7 +837,7 @@ fn xip_crc() -> bool {
+ /// Entered once, from stage 0 (or a test's stand-in for it), and not again while it runs: stage 1's data and the
+ /// retained area are its own from here.
+ #[unsafe(no_mangle)]
+-#[unsafe(link_section = ".entry")]
++#[cfg_attr(target_arch = "pi32v2", unsafe(link_section = ".entry"))]
+ pub unsafe extern "C" fn boot_main(_device: *const u32) {
+     // Safety: as above. Every reference into the retained area ends before another image is called.
+     let mut retained = unsafe { Retained::claim() };
+diff --git a/rust/tests/boot.rs b/rust/tests/boot.rs
+index ff50bea..b64ed1e 100644
+--- a/rust/tests/boot.rs
++++ b/rust/tests/boot.rs
+@@ -1362,9 +1362,9 @@ fn t_requests() {
+ const PROT_READ: c_int = 1;
+ const PROT_WRITE: c_int = 2;
+ const MAP_PRIVATE: c_int = 2;
+-const MAP_ANONYMOUS: c_int = 0x20;
++const MAP_ANONYMOUS: c_int = 0x1000;
+ /// At that address or not at all: nothing that is already there is replaced.
+-const MAP_FIXED_NOREPLACE: c_int = 0x10_0000;
++const MAP_FIXED_NOREPLACE: c_int = 0x10;
+ 
+ unsafe extern "C" {
+     fn mmap(

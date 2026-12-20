@@ -1,5 +1,21 @@
 # Changelog
 
+## Bootloader WIFI item for the Wi-Fi flasher
+
+`v0.94.0` · 2026-12-20 · Feature
+
+- `wifi/m79-mb-wifi-menu/` holds a patch and overlay for m-bootloader v3.1 that add a WIFI menu item on the FM-1. It copies the flasher app from a fixed NOR slot at 0xB9000 to RAM 0x01C30000, checks its length, SHA-256 and CRC against a pin in the build, and runs it. A refusal stays in the menu and nothing is retried.
+- The packed boot is 15,130 B of 16,112 B (982 B left). REC still goes to the ROM first.
+- Tested offline only (host and boot simulator tests). Nothing was run on a device, and the committed state pins no app, so the item refuses until a release build pins the flasher.
+
+## Wi-Fi flasher app for Tidepool Sleep 3 (dry run by default)
+
+`v0.93.0` · 2026-12-20 · Feature
+
+- New `wifi/m79-flasher/`: a standalone RAM flasher built on the phase35 Wi-Fi stack and the phase3 sector protocol. The default build is a dry run that reads flash and reports the sector plan. `build.py --write` makes the real-write build.
+- Every flash call passes a range guard: only `[0x4000, 0x93000)` is writable; the boot area and the flasher's own slot `[0xB9000, 0xD9000)` are always refused.
+- Verified with host tests only (guard edges, bad packages, dry run vs write, interrupted writes recovered by re-upload). Not built for PI32v2 and never run on hardware.
+
 ## Confirm an upload even if the phone never finishes the reply body
 
 `v0.92.1` · 2026-12-20 · Fix

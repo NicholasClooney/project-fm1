@@ -1,0 +1,445 @@
+diff --git a/Makefile b/Makefile
+index d299a21..415645c 100644
+--- a/Makefile
++++ b/Makefile
+@@ -255,6 +255,7 @@ test: all $(RUST_TEST_BINS) build/upkr-test build/installer-host
+ 	python3 tests/container_test.py
+ 	$(if $(TEST_REQUESTS),NO_INSTALLER_PACKAGES=1 )python3 tests/fwsc_test.py
+ 	python3 tests/stage2_test.py
++	python3 tests/wifi_slot_test.py
+ reproducible: all
+ 	python3 tools/reproducible.py $(A_PRODUCTS) $(B_PRODUCTS) $(INSTALLERS) $(C_PRODUCTS) $(STAGE_RAM) $(STAGE_PRODUCTS)
+ clean:
+diff --git a/rust/src/boot.rs b/rust/src/boot.rs
+index d294ded..e2c8692 100644
+--- a/rust/src/boot.rs
++++ b/rust/src/boot.rs
+@@ -21,6 +21,8 @@ use crate::platform::{
+ use crate::sdboot::sd_stage2;
+ use crate::stage0::rom_download;
+ use crate::{Aligned, Global, contract, display, text};
++#[cfg(not(smk))]
++use crate::{wifi, wifi_slot};
+ 
+ const SMK: bool = cfg!(smk);
+ const BOARD: u32 = if SMK { 2 } else { 1 };
+@@ -524,6 +526,8 @@ const BOOT_APP: u8 = 0;
+ const DOWNLOAD: u8 = 1;
+ const BOOT_ANYWAY: u8 = 2;
+ const SD_CARD: u8 = 4;
++#[cfg(not(smk))]
++const WIFI: u8 = 6;
+ #[cfg(any(not(boot_sim), midi_mode))]
+ const MIDI_MODE: u8 = 5;
+ 
+@@ -571,6 +575,9 @@ fn menu(work: &mut Work, retained: &mut Retained) -> bool {
+         {
+             add(text!("BOOT ANYWAY"), BOOT_ANYWAY);
+         }
++        // Last, so no other item moves. (BOOT APP and BOOT ANYWAY never both: at most five actions, rows 8 to 12.)
++        #[cfg(not(smk))]
++        add(text!("WIFI"), WIFI);
+         if selection >= count {
+             selection = 0;
+         }
+@@ -699,6 +706,13 @@ fn menu(work: &mut Work, retained: &mut Retained) -> bool {
+             first_draw = true;
+             continue;
+         }
++        #[cfg(not(smk))]
++        if action == WIFI {
++            REASON.set(wifi_run());
++            release_select();
++            (last, previous, stable) = (0, 0, 0);
++            continue;
++        }
+         if action == SD_CARD {
+             // The menu's LEDs drive the SMK-37's high-speed PHY, and stage 2 may want USB: give it back first.
+             if SMK {
+@@ -735,6 +749,36 @@ fn menu(work: &mut Work, retained: &mut Retained) -> bool {
+     }
+ }
+ 
++/// The WIFI item: the flasher app from its NOR slot, checked, into RAM and run once. A refusal changes nothing and is
++/// the menu's reason; an app that returns finds the flash interface and the panel set up again. Never retried.
++#[cfg(not(smk))]
++#[inline(never)]
++fn wifi_run() -> Option<Text> {
++    // Safety: the app's RAM (docs/SPEC.md §11.8), which nothing else of this boot uses.
++    let ram = unsafe {
++        core::slice::from_raw_parts_mut(wifi::APP_RAM as *mut u8, wifi_slot::SLOT_SIZE as usize)
++    };
++    #[cfg(not(boot_sim))]
++    let pin = &wifi::PIN;
++    #[cfg(boot_sim)]
++    let pin = &crate::tests::wifi_pin();
++    if let Err(refusal) = wifi::load(&Chip, pin, ram) {
++        return Some(refusal.text());
++    }
++    sync_cpu();
++    // Safety: `load` has checked the pinned app there. It takes the LSB clock in MHz, and returns or resets.
++    #[cfg(not(boot_sim))]
++    unsafe {
++        core::mem::transmute::<usize, extern "C" fn(u32)>(wifi::APP_RAM)(wifi::LSB_MHZ)
++    };
++    #[cfg(boot_sim)]
++    crate::tests::wifi_call(wifi::APP_RAM, wifi::LSB_MHZ);
++    flash_init(EFFECTIVE_WIDTH.read(), BAUD);
++    // The app can leave the panel in any state, and setting it up again clears it.
++    SCREEN_READY.set(display::init(BOARD));
++    Some(text!("WIFI APP EXITED"))
++}
++
+ /// The address a pointer is given as in what the updater is handed.
+ fn pointer<T>(p: &T) -> u32 {
+     p as *const T as usize as u32
+diff --git a/rust/src/lib.rs b/rust/src/lib.rs
+index 5f0ac7c..92d1046 100644
+--- a/rust/src/lib.rs
++++ b/rust/src/lib.rs
+@@ -29,6 +29,11 @@ pub mod runtime;
+ pub mod sdboot;
+ #[cfg(not(any(stage0, stage1)))]
+ pub mod sfx;
++// The FM-1's WIFI menu item (rust/src/wifi_slot.rs has its slot and pin).
++#[cfg(all(any(stage1, boot_sim, host, test), not(smk)))]
++pub mod wifi;
++#[cfg(all(any(stage1, boot_sim, host, test), not(smk)))]
++pub mod wifi_slot;
+ #[cfg(ram_stage)]
+ pub mod stage;
+ pub mod stage0;
+diff --git a/rust/tests/boot.rs b/rust/tests/boot.rs
+index ff50bea..fdfd652 100644
+--- a/rust/tests/boot.rs
++++ b/rust/tests/boot.rs
+@@ -131,6 +131,15 @@ pub(super) struct Test {
+     keys: [Key; 64],
+     nkeys: usize,
+     pub(super) fixture_present: [bool; 4],
++    /// The WIFI item (FM-1): the pin the build is given, how often it was asked, and what the app's start saw.
++    wifi_pin_len: u32,
++    wifi_pin_sha: [u8; 32],
++    wifi_pin_asks: u32,
++    wifi_calls: u32,
++    wifi_entry: usize,
++    wifi_mhz: u32,
++    wifi_seen: [u8; 32],
++    wifi_leaves_spi_off: bool,
+ }
+ 
+ static T: Global<Test> = Global::new(Test {
+@@ -176,6 +185,14 @@ static T: Global<Test> = Global::new(Test {
+     }; 64],
+     nkeys: 0,
+     fixture_present: [false; 4],
++    wifi_pin_len: 0,
++    wifi_pin_sha: [0; 32],
++    wifi_pin_asks: 0,
++    wifi_calls: 0,
++    wifi_entry: 0,
++    wifi_mhz: 0,
++    wifi_seen: [0; 32],
++    wifi_leaves_spi_off: false,
+ });
+ static T_ROM_PARAM: Global<[u8; 8]> = Global::new([0; 8]);
+ static T_DEVICE: Global<[u32; 4]> = Global::new([0; 4]);
+@@ -187,6 +204,8 @@ const T_FIXTURE_NAMES: [&str; 4] = [
+     "smk37-snoop37",
+     "smk37-baudgirl",
+ ];
++/// What follows the menu's other items on the FM-1 (WIFI, last), and on the SMK-37 (nothing).
++const T_LAST_ITEM: &str = if SMK { "" } else { "  WIFI" };
+ const T_OFFSETS: [u32; 8] = [0, 8, 12, 16, 20, 24, 28, 32];
+ 
+ // Safety, for these two: a boot runs on a thread of its own while the test waits for it, so one thread at a time
+@@ -244,6 +263,30 @@ pub fn sd_stage2(_lsb_mhz: u32) -> Option<Text> {
+     t().sd_result
+ }
+ 
++/// The pin the WIFI item's build holds: the test's own, as the real one is a constant of the build.
++#[cfg(not(smk))]
++pub fn wifi_pin() -> crate::wifi::Pin {
++    t().wifi_pin_asks += 1;
++    crate::wifi::Pin {
++        len: t().wifi_pin_len,
++        sha256: t().wifi_pin_sha,
++    }
++}
++
++/// The WIFI app's start: what is in RAM at its entry is recorded (by digest), and it returns.
++#[cfg(not(smk))]
++pub fn wifi_call(entry: usize, mhz: u32) {
++    sim_flush();
++    t().wifi_calls += 1;
++    t().wifi_entry = entry;
++    t().wifi_mhz = mhz;
++    t().wifi_seen = crate::wifi::sha256(mem(entry, t().wifi_pin_len as usize));
++    if t().wifi_leaves_spi_off {
++        SPI1_CON.write(0);
++        sim().panel_on = false;
++    }
++}
++
+ /// The application's start: what it would find is recorded, and it ends the boot, or returns.
+ ///
+ /// # Safety
+@@ -367,6 +410,9 @@ fn t_reset_boot_state() {
+     t().sd_result = None;
+     t().sd_returns_later = false;
+     t().sd_reason_before = false;
++    (t().wifi_pin_len, t().wifi_pin_sha, t().wifi_pin_asks) = (0, [0; 32], 0);
++    (t().wifi_calls, t().wifi_entry, t().wifi_mhz) = (0, 0, 0);
++    (t().wifi_seen, t().wifi_leaves_spi_off) = ([0; 32], false);
+ }
+ 
+ pub(super) fn t_prep(fixture: usize) {
+@@ -663,7 +709,7 @@ fn t_keys_and_menu() {
+     check!(t_row_is(3, "APP OK"));
+     check!(t_row_is(8, "> BOOT APP"));
+     check!(t_row_is(9, "  DOWNLOAD MODE"));
+-    check!(t_row_is(10, ""));
++    check!(t_row_is(10, T_LAST_ITEM));
+     check!(t_row_is(13, ""));
+     check!(t_row_is(
+         14,
+@@ -693,7 +739,7 @@ fn t_keys_and_menu() {
+     check!(t_row_is(3, "APP OK"));
+     check!(t_row_is(8, "> BOOT APP"));
+     check!(t_row_is(9, "  DOWNLOAD MODE"));
+-    check!(t_row_is(10, ""));
++    check!(t_row_is(10, T_LAST_ITEM));
+     check!(sim().panel_on && sim().fb_pix >= 240 * 240);
+     check!(
+         sim().lit_us[0] != 0
+@@ -717,11 +763,19 @@ fn t_keys_and_menu() {
+     t_key(KEY_PREV, 1600, 1700);
+     sim().limit = 2_300_000;
+     check!(t_go() == END_TIMEOUT);
+-    check!(t_row_is(8, "  BOOT APP") && t_row_is(9, "> DOWNLOAD MODE"));
++    if SMK {
++        check!(t_row_is(8, "  BOOT APP") && t_row_is(9, "> DOWNLOAD MODE"));
++    } else {
++        // (The FM-1's last item is WIFI.)
++        check!(t_row_is(9, "  DOWNLOAD MODE") && t_row_is(10, "> WIFI"));
++    }
+     t_prep(t_own_fixture());
+     t_open_menu();
+     t_key(KEY_PREV, 1600, 1700);
+-    t_key(KEY_SELECT, 2000, 2100);
++    if !SMK {
++        t_key(KEY_PREV, 2000, 2100);
++    }
++    t_key(KEY_SELECT, 2600, 2700);
+     check!(t_go() == END_RESET && t_usb_reset());
+     check!(t_row_is(3, "DOWNLOAD MODE"));
+     t_prep(t_own_fixture());
+@@ -741,6 +795,7 @@ fn t_bad_apps_and_bypass() {
+     check!(t().app_calls == 0 && t_row_is(3, "APP BAD CRC"));
+     check!(t_row_is(2, ""));
+     check!(t_row_is(8, "> DOWNLOAD MODE") && t_row_is(9, "  BOOT ANYWAY"));
++    check!(t_row_is(10, T_LAST_ITEM));
+     t_prep(t_own_fixture());
+     sim_nor()[0x24000..][..0x1000].fill(0xff);
+     sim().limit = 2_500_000;
+@@ -1307,6 +1362,144 @@ fn t_sd_menu() {
+     check!(t().sd_calls == 0);
+ }
+ 
++/// The WIFI item's APP1 file of `n` bytes in the slot of the flash, and the pin that trusts it.
++#[cfg(all(not(midi_mode), not(smk)))]
++fn t_wifi_slot(n: usize) -> Vec<u8> {
++    let mut file: Vec<u8> = (0..n).map(|i| (i * 13 + 5) as u8).collect();
++    file[n - 8..n - 4].copy_from_slice(b"APP1");
++    let crc = crc16(0, &file[..n - 8]);
++    file[n - 4..n - 2].copy_from_slice(&crc.to_le_bytes());
++    file[n - 2] = 1;
++    file[n - 1] = 1;
++    t_wifi_put(&file);
++    t().wifi_pin_len = n as u32;
++    t().wifi_pin_sha = crate::wifi::sha256(&file);
++    file
++}
++
++#[cfg(all(not(midi_mode), not(smk)))]
++fn t_wifi_put(file: &[u8]) {
++    sim_nor()[crate::wifi_slot::SLOT as usize..][..file.len()].copy_from_slice(file);
++}
++
++/// Presses the WIFI item (second of the blank flash's menu: DOWNLOAD MODE, WIFI), and lets the boot run on.
++#[cfg(all(not(midi_mode), not(smk)))]
++fn t_wifi_press(presses: u32) {
++    t_key(KEY_NEXT, 1600, 1700);
++    for i in 0..presses {
++        t_key(KEY_SELECT, 2000 + 600 * i, 2100 + 600 * i);
++    }
++    sim().limit = 3_500_000;
++}
++
++/// After a refusal: nothing ran, nothing written, nothing reset, the menu still there on WIFI with the reason, and the
++/// item asked for the pin once per press, never again by itself.
++#[cfg(all(not(midi_mode), not(smk)))]
++fn t_wifi_refused(reason: &str) {
++    check!(t_go() == END_TIMEOUT);
++    check!(t().wifi_calls == 0 && t().resets == 0 && t().app_calls == 0);
++    check!(*nor_nlog() == 0);
++    check!(t_row_is(2, reason));
++    check!(t_row_is(8, "  DOWNLOAD MODE") && t_row_is(9, "> WIFI"));
++    check!(t().wifi_pin_asks == 1);
++    check!(sim().panel_on);
++}
++
++#[cfg(all(not(midi_mode), not(smk)))]
++fn t_wifi_menu() {
++    // The item is last, not selected, and with the slot full a boot that finds no update request still shows none.
++    t_prep(4);
++    t_wifi_slot(4099);
++    t_no_scan_request();
++    sim().limit = 2_500_000;
++    check!(t_go() == END_TIMEOUT);
++    check!(t_row_is(8, "> DOWNLOAD MODE") && t_row_is(9, "  WIFI"));
++    check!(t_row_is(5, "UPDATE NONE"));
++    check!(t().wifi_pin_asks == 0 && t().wifi_calls == 0 && *nor_nlog() == 0);
++    // A good file: its bytes in RAM at 0x01C30000 when it is called, once, with the LSB clock, and no flash written.
++    // When it returns, the panel and the menu are back, WIFI selected, and it is not run again.
++    for n in [16, 4099, 0x2_0000] {
++        t_prep(4);
++        let file = t_wifi_slot(n);
++        t_wifi_press(1);
++        t().wifi_leaves_spi_off = n == 4099;
++        check!(t_go() == END_TIMEOUT);
++        check!(t().wifi_calls == 1 && t().wifi_entry == 0x01c3_0000 && t().wifi_mhz == 60);
++        check!(t().wifi_seen == crate::wifi::sha256(&file));
++        check!(mem(0x01c3_0000, n) == file.as_slice());
++        check!(t().resets == 0 && t().app_calls == 0 && *nor_nlog() == 0);
++        check!(sim().panel_on && t_row_is(2, "WIFI APP EXITED") && t_row_is(9, "> WIFI"));
++        check!(t().wifi_pin_asks == 1);
++    }
++    // Refused, each with its reason, the menu kept.
++    // Not pinned (no pin in the build).
++    t_prep(4);
++    t_wifi_press(1);
++    check!(t_go() == END_TIMEOUT);
++    check!(t().wifi_calls == 0 && t_row_is(2, "WIFI NOT PINNED") && t_row_is(9, "> WIFI"));
++    // Bad CRC, the pin following the file.
++    t_prep(4);
++    let mut file = t_wifi_slot(4099);
++    file[200] ^= 4;
++    t_wifi_put(&file);
++    t().wifi_pin_sha = crate::wifi::sha256(&file);
++    t_wifi_press(1);
++    t_wifi_refused("WIFI BAD CRC");
++    // Another file with a good CRC: not the trusted one. And one bit of the pin.
++    t_prep(4);
++    let mut file = t_wifi_slot(4099);
++    file[200] ^= 4;
++    let crc = crc16(0, &file[..4091]);
++    file[4095..4097].copy_from_slice(&crc.to_le_bytes());
++    t_wifi_put(&file);
++    t_wifi_press(1);
++    t_wifi_refused("WIFI NOT TRUSTED");
++    t_prep(4);
++    t_wifi_slot(4099);
++    t().wifi_pin_sha[0] ^= 0x80;
++    t_wifi_press(1);
++    t_wifi_refused("WIFI NOT TRUSTED");
++    // Bounds: too short, over the slot, absurd.
++    for len in [15, 0x2_0001, u32::MAX] {
++        t_prep(4);
++        t_wifi_slot(4099);
++        t().wifi_pin_len = len;
++        t_wifi_press(1);
++        t_wifi_refused("WIFI BAD SLOT");
++    }
++    // (A flash that ends inside the slot: the host test's, as the simulated chip's size is its JEDEC id's.)
++    // Not an app: the slot erased, and a trailer of the wrong board (CRC and pin following it).
++    t_prep(4);
++    t_wifi_slot(4099);
++    sim_nor()[0xb9000..][..4099].fill(0xff);
++    t_wifi_press(1);
++    t_wifi_refused("WIFI NOT AN APP");
++    t_prep(4);
++    let mut file = t_wifi_slot(4099);
++    file[4098] = 2;
++    t_wifi_put(&file);
++    t().wifi_pin_sha = crate::wifi::sha256(&file);
++    t_wifi_press(1);
++    t_wifi_refused("WIFI NOT AN APP");
++    // A refusal is not retried: after it the menu still answers, and a second press asks again, once more.
++    t_prep(4);
++    t_wifi_slot(4099);
++    t().wifi_pin_sha[5] ^= 1;
++    t_wifi_press(2);
++    check!(t_go() == END_TIMEOUT);
++    check!(t().wifi_pin_asks == 2 && t().wifi_calls == 0 && t_row_is(9, "> WIFI"));
++    // And the item before it still works afterwards: DOWNLOAD MODE ends in the ROM.
++    t_prep(4);
++    t_wifi_slot(4099);
++    t().wifi_pin_sha[5] ^= 1;
++    t_key(KEY_NEXT, 1600, 1700);
++    t_key(KEY_SELECT, 2000, 2100);
++    t_key(KEY_PREV, 2600, 2700);
++    t_key(KEY_SELECT, 3200, 3300);
++    check!(t_go() == END_RESET && t_usb_reset());
++    check!(t().wifi_calls == 0 && t().wifi_pin_asks == 1);
++}
++
+ #[cfg(all(test_requests, not(midi_mode)))]
+ fn t_requests() {
+     // Starts the SD card item with no key, once, consumes the request, and ends in download mode.
+@@ -1437,6 +1630,8 @@ fn boot() {
+     t_fm1_matrix_enable();
+     t_public_recovery();
+     t_sd_menu();
++    #[cfg(not(smk))]
++    t_wifi_menu();
+     #[cfg(test_requests)]
+     t_requests();
+     t_normal();
+diff --git a/rust/tests/loader_lifecycle.rs b/rust/tests/loader_lifecycle.rs
+index 75b2546..e6c3a7d 100644
+--- a/rust/tests/loader_lifecycle.rs
++++ b/rust/tests/loader_lifecycle.rs
+@@ -61,6 +61,18 @@ pub fn sd_probe(_lsb_mhz: u32) -> bool {
+     unreachable!()
+ }
+ 
++/// (The WIFI item is not used here.)
++#[cfg(not(smk))]
++pub fn wifi_pin() -> crate::wifi::Pin {
++    crate::wifi::Pin {
++        len: 0,
++        sha256: [0; 32],
++    }
++}
++
++#[cfg(not(smk))]
++pub fn wifi_call(_entry: usize, _mhz: u32) {}
++
+ pub fn sd_stage2(_lsb_mhz: u32) -> Option<crate::hw::Text> {
+     unreachable!()
+ }
+diff --git a/rust/tests/mod.rs b/rust/tests/mod.rs
+index 5c1f930..b131240 100644
+--- a/rust/tests/mod.rs
++++ b/rust/tests/mod.rs
+@@ -34,6 +34,8 @@ mod boot_midi;
+ mod loader_lifecycle;
+ #[cfg(boot_sim)]
+ mod nor;
++#[cfg(host)]
++mod wifi_load;
+ #[cfg(boot_sim)]
+ mod sim;
+ 
+@@ -53,6 +55,10 @@ pub use sim::{boot_sim_settle, platform_dma_address, platform_register};
+ // The reset, the card, and the application's and a staged updater's starts.
+ #[cfg(all(boot_sim, not(lifecycle_test)))]
+ pub use boot::{boot_sim_call_app, boot_sim_call_updater, boot_sim_reset, sd_probe, sd_stage2};
++#[cfg(all(boot_sim, not(lifecycle_test), not(smk)))]
++pub use boot::{wifi_call, wifi_pin};
++#[cfg(all(lifecycle_test, not(smk)))]
++pub use loader_lifecycle::{wifi_call, wifi_pin};
+ #[cfg(lifecycle_test)]
+ pub use loader_lifecycle::{
+     boot_sim_call_app, boot_sim_call_updater, boot_sim_reset, sd_probe, sd_stage2,
