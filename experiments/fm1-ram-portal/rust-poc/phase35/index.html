@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM-1 传输测试</title>
+<style>
+body{font:17px/1.6 system-ui,sans-serif;background:#102329;color:#edf6f1;margin:12vh auto;padding:0 24px;max-width:26rem}
+small{color:#91dccb;letter-spacing:.14em}
+h1{font-size:30px;margin:.3em 0}
+button{width:100%;font:inherit;font-weight:bold;background:#a7f3cd;color:#102329;border:none;border-radius:12px;padding:16px;margin-top:18px}
+button:disabled{opacity:.55}
+output{display:block;margin-top:20px;overflow-wrap:anywhere}
+</style>
+<main>
+<small>FM-1 / Wi-Fi</small>
+<h1>传输测试</h1>
+<p>仅测试传输，不写入设备</p>
+<button>发送 4 KiB 测试数据</button>
+<output role="status"></output>
+</main>
+<script>
+const button=document.querySelector('button'), statusLine=document.querySelector('output')
+function crc32(data){
+  let c=-1
+  for(const b of data){
+    c^=b
+    for(let j=0;j<8;j++) c=(c>>>1)^((c&1)?0xedb88320:0)
+  }
+  return ((~c)>>>0).toString(16).padStart(8,'0')
+}
+button.onclick=async()=>{
+  if(button.disabled)return
+  button.disabled=true
+  statusLine.textContent='正在发送…'
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),15000)
+  try{
+    const data=Uint8Array.from({length:4096},(_,i)=>i&255)
+    const sum=crc32(data)
+    const r=await fetch('/probe',{method:'POST',body:data,headers:{'X-FM1':location.hash.slice(1)},
+      cache:'no-store',redirect:'error',signal:controller.signal})
+    if(r.status===403){statusLine.textContent='请重新扫描设备二维码';return}
+    if(r.status!==200){statusLine.textContent='发送失败，HTTP '+r.status;return}
+    const receipt=await r.json()
+    statusLine.textContent=receipt.bytes===data.length && receipt.crc32===sum
+      ? '校验成功 · 4096 字节 · CRC32 '+sum : '校验失败，回执不匹配'
+  }catch{statusLine.textContent='未收到有效回执，无法确认传输'}
+  finally{clearTimeout(timer);button.disabled=false}
+}
+</script>
+</html>

@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: MIT
+use crate::{
+    receiver::{valid_get, Receiver, LIMIT, SIZE},
+    tcp,
+};
+const PAGE: &[u8] = include_bytes!("index.html");
+const COMMON: &[u8] = b"\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: ";
+const HTML: &[u8] = b"text/html; charset=utf-8\r\n\r\n";
+const JSON: &[u8] = b"application/json\r\n\r\n";
+
+#[derive(Clone, Copy)]
+enum Stage {
+    Headers(usize),
+    Body(usize),
+    Reply(u16, usize),
+    Done,
+}
+#[derive(Clone, Copy)]
+struct Slot {
+    id: u32,
+    last: u32,
+    stage: Stage,
+    json: [u8; 64],
+    len: usize,
+}
+const EMPTY: Slot = Slot {
+    id: 0,
+    last: 0,
+    stage: Stage::Headers(0),
+    json: [0; 64],
+    len: 0,
+};
+pub struct Server {
+    slots: [Slot; tcp::CONNS],
+    owner: Option<usize>,
+    rx: Receiver,
+    next: usize,
+}
+impl Server {
+    pub const fn new() -> Self {
+        Self {
+            slots: [EMPTY; tcp::CONNS],
+            owner: None,
+            rx: Receiver::new(),
+            next: 0,
+        }
+    }
+    fn release(&mut self, i: usize) {
+        if self.owner == Some(i) {
+            self.rx.abort();
+            self.owner = None;
+        }
+    }
+    fn ingest(
+        &mut self,
+        i: usize,
+        data: &[u8],
+        available: usize,
+        eof: bool,
+        key: &[u8; 8],
+    ) -> Result<Stage, u16> {
+        let mut bytes = data;
+        let left = match self.slots[i].stage {
+            Stage::Headers(_) => {
+                let Some(pos) = data.windows(4).position(|s| s == b"\r\n\r\n") else {
+                    return if data.len() >= LIMIT || eof {
+                        Err(400)
+                    } else {
+                        Ok(Stage::Headers(data.len()))
+                    };
+                };
+                let end = pos + 4;
+                if end > LIMIT {
+                    return Err(400);
+                }
+                let (head, body) = data.split_at(end);
+                if head.starts_with(b"GET / HTTP/1.1\r\n") {
+                    return if available == end && valid_get(head) {
+                        Ok(Stage::Reply(200, 0))
+                    } else {
+                        Err(400)
+                    };
+                }
+                if self.owner.is_some() {
+                    return Err(409);
+                }
+                self.rx.start(head, key)?;
+                self.owner = Some(i);
+                bytes = body;
+                SIZE
+            }
+            Stage::Body(left) => left,
+            _ => unreachable!(),
+        };
+        if available - data.len() + bytes.len() > left {
+            return Err(400);
+        }
+        if !bytes.is_empty() {
+            self.rx.feed(bytes)?;
+        }
+        let remaining = left - bytes.len();
+        if remaining == 0 {
+            let slot = &mut self.slots[i];
+            slot.len = self.rx.finish(&mut slot.json)?;
+            Ok(Stage::Reply(200, 0))
+        } else if eof && available == data.len() {
+            Err(400)
+        } else {
+            Ok(Stage::Body(remaining))
+        }
+    }
+}
+
+fn send(
+    t: &mut tcp::Tcp,
+    w: &mut dyn tcp::Wire,
+    i: usize,
+    s: &mut Slot,
+    code: u16,
+    mut cursor: usize,
+    ms: u32,
+) {
+    let status: &[u8] = match code {
+        200 => b"HTTP/1.1 200 OK",
+        403 => b"HTTP/1.1 403 Forbidden",
+        409 => b"HTTP/1.1 409 Conflict",
+        404 => b"HTTP/1.1 404 Not Found",
+        413 => b"HTTP/1.1 413 Content Too Large",
+        411 => b"HTTP/1.1 411 Length Required",
+        _ => b"HTTP/1.1 400 Bad Request",
+    };
+    let page = code == 200 && s.len == 0;
+    let mut skip = cursor;
+    for part in [
+        status,
+        COMMON,
+        if page { HTML } else { JSON },
+        if page { PAGE } else { &s.json[..s.len] },
+    ] {
+        if skip >= part.len() {
+            skip -= part.len();
+            continue;
+        }
+        let rest = &part[skip..];
+        let n = t.write(i, rest);
+        if n != 0 {
+            s.last = ms;
+        }
+        cursor += n;
+        if n < rest.len() {
+            s.stage = Stage::Reply(code, cursor);
+            return;
+        }
+        skip = 0;
+    }
+    t.close(w, i);
+    s.stage = Stage::Done;
+}
+
+pub fn poll(
+    t: &mut tcp::Tcp,
+    w: &mut dyn tcp::Wire,
+    s: &mut Server,
+    buf: &mut [u8],
+    key: &[u8; 8],
+    ms: u32,
+) {
+    // Reclaim stale owners before either slot can claim the receiver.
+    for i in 0..tcp::CONNS {
+        let id = t.conn(i);
+        if s.slots[i].id != id {
+            s.release(i);
+            s.slots[i] = Slot {
+                id,
+                last: ms,
+                ..EMPTY
+            };
+        } else if id != 0
+            && !matches!(s.slots[i].stage, Stage::Done)
+            && ms.wrapping_sub(s.slots[i].last) >= 10000
+        {
+            s.release(i);
+            t.abort(w, i);
+            s.slots[i].stage = Stage::Done;
+        }
+    }
+    let mut read = false;
+    let first = s.next;
+    for j in 0..tcp::CONNS {
+        let i = (first + j) % tcp::CONNS;
+        let slot = s.slots[i];
+        if slot.id == 0 {
+            continue;
+        }
+        if matches!(slot.stage, Stage::Headers(_) | Stage::Body(_)) && !read {
+            let available = t.avail(i);
+            if matches!(slot.stage,Stage::Headers(n) if n==available) && !t.eof(i) {
+                continue;
+            }
+            if available == 0 && !t.eof(i) {
+                continue;
+            }
+            let n = t.peek(i, 0, &mut buf[..3072]);
+            read = true;
+            s.next = (i + 1) % tcp::CONNS;
+            let stage = s
+                .ingest(i, &buf[..n], available, t.eof(i), key)
+                .unwrap_or_else(|e| Stage::Reply(e, 0));
+            if !matches!(stage, Stage::Headers(_)) {
+                t.take(i, n);
+            }
+            if matches!(stage, Stage::Reply(..)) {
+                s.release(i);
+            }
+            s.slots[i].stage = stage;
+            s.slots[i].last = ms;
+        }
+        if let Stage::Reply(code, cursor) = s.slots[i].stage {
+            send(t, w, i, &mut s.slots[i], code, cursor, ms)
+        }
+    }
+}
