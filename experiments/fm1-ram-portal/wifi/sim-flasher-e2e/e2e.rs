@@ -22,6 +22,10 @@ mod receiver;
 mod wifi_slot;
 #[path = "../m79-mb-wifi-menu/overlay/rust/src/wifi.rs"]
 mod wifi;
+#[path = "../m79-flasher/config.rs"]
+mod config;
+#[path = "../m79-flasher/session_key.rs"]
+mod session_key;
 mod nor;
 
 macro_rules! text {
@@ -150,6 +154,7 @@ fn initial_nor() -> Nor {
     let slot = SLOT as usize;
     b[slot..slot + SLOT_SIZE as usize].fill(0xff);
     b[slot..slot + app_file().len()].copy_from_slice(&app_file());
+    b[config::AT as usize..config::AT as usize + 4096].copy_from_slice(&config_sector(SSID, PASS));
     Nor::new(b)
 }
 
@@ -173,6 +178,38 @@ fn app_file() -> Vec<u8> {
     f[n - 2] = 1;
     f[n - 1] = 1;
     f
+}
+
+const SSID: &str = "SimNet";
+const PASS: &str = "simpass123";
+
+/// The config sector built from the layout table in config.rs, independent of its parser.
+fn config_sector(ssid: &str, pass: &str) -> Vec<u8> {
+    let mut r = b"FM1WCFG1".to_vec();
+    r.extend_from_slice(&[1, ssid.len() as u8, pass.len() as u8, 0]);
+    r.extend_from_slice(ssid.as_bytes());
+    r.resize(45, 0);
+    r.extend_from_slice(pass.as_bytes());
+    r.resize(109, 0);
+    r.extend_from_slice(&crc32(&r).to_le_bytes());
+    assert_eq!(r.len(), config::LEN);
+    r.resize(4096, 0xff);
+    r
+}
+
+fn expected_config() -> ([u8; 33], [u8; 64]) {
+    let (mut a, mut b) = ([0u8; 33], [0u8; 64]);
+    a[..SSID.len()].copy_from_slice(SSID.as_bytes());
+    b[..PASS.len()].copy_from_slice(PASS.as_bytes());
+    (a, b)
+}
+
+/// What the flasher does at start: read the record from the slot tail (the app reads the
+/// chip directly; only writes are guarded) and fall back to None on any defect.
+fn read_config(nor: &Nor) -> Option<([u8; 33], [u8; 64])> {
+    let mut raw = [0u8; config::LEN];
+    NorFlash(nor).read(config::AT, &mut raw);
+    config::parse(&raw)
 }
 
 /// What `wifi_slot.py pin` would write for that file.
@@ -214,6 +251,8 @@ struct Device<M: Audited = Guard<Shared>> {
     open: bool,
     /// The app image the MB copied to APP_RAM.
     ram: Vec<u8>,
+    /// The Wi-Fi config the flasher read from the slot tail; None means fall back.
+    config: Option<([u8; 33], [u8; 64])>,
 }
 
 impl Device {
@@ -235,8 +274,9 @@ impl<M: Audited> Device<M> {
     fn boot_with(shared: Shared, media: M, pin: &Pin) -> Result<Self, String> {
         shared.0.borrow_mut().power_cycle();
         let ram = boot_mb(&shared.0.borrow(), pin)?;
+        let config = read_config(&shared.0.borrow());
         // The flasher lives in RAM only: a fresh receiver on every boot.
-        Ok(Self { shared, flasher: Box::new(Flasher::with(media)), now: 0, last: 0, open: false, ram })
+        Ok(Self { shared, flasher: Box::new(Flasher::with(media)), now: 0, last: 0, open: false, ram, config })
     }
     fn nor(&self) -> RefMut<'_, Nor> {
         self.shared.0.borrow_mut()
@@ -324,7 +364,13 @@ impl<M: Audited> Device<M> {
     }
 }
 
+fn assert_config_sector_untouched(nor: &Nor) {
+    let at = config::AT as usize;
+    assert_eq!(&nor.bytes[at..at + 4096], &config_sector(SSID, PASS)[..], "config sector changed");
+}
+
 fn assert_outside_untouched(nor: &Nor, before: &[u8]) {
+    assert_config_sector_untouched(nor);
     assert_eq!(&nor.bytes[..MB_END], &before[..MB_END], "MB changed");
     assert_eq!(&nor.bytes[WIN_END..], &before[WIN_END..], "slot area changed");
     for &(at, n) in &nor.touched {
@@ -340,6 +386,7 @@ fn happy_path_replaces_only_the_window() {
     let before = initial_nor();
     let mut dev = Device::power_on(before.clone()).unwrap();
     assert_eq!(dev.ram, app_file(), "MB must copy the pinned app to RAM byte for byte");
+    assert_eq!(dev.config, Some(expected_config()), "flasher must read the slot-tail record");
     assert_eq!(dev.upload(&pkg), Ok(true));
     assert_outside_untouched(&dev.nor(), &before.bytes);
     assert_eq!(dev.nor().bytes, expected_after(&before.bytes));
@@ -472,7 +519,9 @@ fn power_cut_then_recover(pkg: &[u8], cut: u32, want: &[u8], before: &Nor) {
     let nor = dev.power_loss();
     assert_outside_untouched(&nor, &before.bytes); // torn flash stays inside the window
     let mut dev = Device::power_on(nor).expect("MB survives a torn window write");
+    assert_eq!(dev.config, Some(expected_config()), "cut {cut}: config lost");
     assert_eq!(dev.upload(pkg), Ok(true), "cut {cut}: re-upload did not complete");
+    assert_config_sector_untouched(&dev.nor());
     assert_outside_untouched(&dev.nor(), &before.bytes);
     assert_eq!(dev.nor().bytes, want, "cut {cut}: final array differs from the oracle");
 }
@@ -646,4 +695,84 @@ fn flasher_cannot_reach_the_slot_so_mb_can_always_reload_it() {
     assert_eq!(dev.nor().bytes, before);
     let again = Device::power_on(dev.power_loss()).unwrap();
     assert_eq!(again.ram, app_file());
+}
+
+#[test]
+fn config_sector_survives_uploads_and_is_read_by_the_flasher() {
+    let pkg = fixture("");
+    let before = initial_nor();
+    let mut dev = Device::power_on(before.clone()).unwrap();
+    assert_eq!(dev.config, Some(expected_config()));
+    assert_eq!(dev.upload(&pkg), Ok(true));
+    assert_config_sector_untouched(&dev.nor());
+    assert!(dev.nor().touched.iter().all(|&(at, n)| at + n <= config::AT as usize));
+    // Reboot after the write: MB still loads the app with the trailing record, config intact.
+    let dev = Device::power_on(dev.power_loss()).unwrap();
+    assert_eq!(dev.ram, app_file());
+    assert_eq!(dev.config, Some(expected_config()));
+}
+
+#[test]
+fn corrupt_config_record_falls_back_and_everything_else_still_works() {
+    let pkg = fixture("");
+    let at = config::AT as usize;
+    let seal = |s: &mut Vec<u8>| {
+        let crc = crc32(&s[..109]).to_le_bytes();
+        s[109..113].copy_from_slice(&crc);
+    };
+    let mut cases: Vec<(String, Vec<u8>)> = vec![("erased".into(), vec![0xff; 4096])];
+    for pos in [0, 7, 8, 9, 10, 11, 12, 44, 45, 108, 109, 112] {
+        let mut s = config_sector(SSID, PASS);
+        s[pos] ^= 1;
+        cases.push((format!("bit flip at {pos}"), s));
+    }
+    for (name, edit) in [("version 2", (8usize, 2u8)), ("empty ssid", (9, 0)), ("long ssid", (9, 33)),
+                         ("short password", (10, 7)), ("reserved set", (11, 1)),
+                         ("control char in ssid", (12, 7))] {
+        let mut s = config_sector(SSID, PASS);
+        s[edit.0] = edit.1;
+        seal(&mut s); // valid CRC, invalid content
+        cases.push((name.into(), s));
+    }
+    for (name, sector) in cases {
+        let mut n = initial_nor();
+        n.bytes[at..at + 4096].copy_from_slice(&sector);
+        let mut dev = Device::power_on(n).expect(&name); // MB load is unaffected
+        assert_eq!(dev.ram, app_file(), "{name}");
+        assert_eq!(dev.config, None, "{name}: corrupt record accepted");
+        assert_eq!(dev.upload(&pkg), Ok(true), "{name}");
+        assert_eq!(&dev.nor().bytes[at..at + 4096], &sector[..], "{name}: sector touched");
+    }
+}
+
+#[test]
+fn open_network_record_is_valid_and_host_tool_slot_matches_the_sim() {
+    // Host tool cross-check: its whole-slot image equals the NOR's slot window byte for byte.
+    let dir = std::env::temp_dir().join(format!("e2ecfg{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (txt, app, out) = (dir.join("fake.txt"), dir.join("app.bin"), dir.join("slot.bin"));
+    std::fs::write(&txt, format!("ssid={SSID}\npassword={PASS}\n")).unwrap();
+    std::fs::write(&app, app_file()).unwrap();
+    let st = Command::new("python3").args(["-B", "wifi/m79-flasher/wifi_config.py"])
+        .arg(&txt).arg("--app").arg(&app).arg("--out").arg(&out).status().unwrap();
+    assert!(st.success());
+    let tool = std::fs::read(&out).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    let slot = SLOT as usize;
+    assert_eq!(tool, initial_nor().bytes[slot..slot + SLOT_SIZE as usize]);
+    // An open network (empty password) parses; the record is otherwise the same shape.
+    let mut n = initial_nor();
+    n.bytes[config::AT as usize..config::AT as usize + 4096].copy_from_slice(&config_sector("Cafe", ""));
+    assert!(read_config(&n).is_some());
+}
+
+#[test]
+fn session_key_comes_from_the_rng_and_a_dead_rng_is_refused() {
+    let mut out = [0u8; 8];
+    let mut n = 0x1234_5678u32;
+    assert!(session_key::fill(|| { n = n.wrapping_mul(1664525).wrapping_add(1013904223); n }, &mut out));
+    assert!(out.iter().all(|c| c.is_ascii_alphanumeric() || *c == b'-' || *c == b'_'));
+    assert_ne!(&out, b"00000000");
+    assert!(!session_key::fill(|| 0, &mut out));
+    assert!(!session_key::fill(|| 0xdead_beef, &mut out));
 }

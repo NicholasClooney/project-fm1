@@ -1,5 +1,13 @@
 # Changelog
 
+## Flasher: Wi-Fi config record in the slot and an on-device session key
+
+`v0.95.0` · 2026-12-20 · Feature
+
+- The flasher can read its Wi-Fi name and password from a record in the slot's last sector, so an app loaded from flash by the bootloader no longer needs per-device patching. `wifi_config.py` makes the record, or the whole slot image, from a wifi.txt path.
+- With no key patched in, the app makes the session key from the chip RNG and shows it in the QR code. The launcher's patched values still work for run-ram.
+- Host-tested only (record format, defects, key source, slot stays write-protected). Not run on a device.
+
 ## Bootloader WIFI item for the Wi-Fi flasher
 
 `v0.94.0` · 2026-12-20 · Feature
