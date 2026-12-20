@@ -108,7 +108,8 @@ function progress(job,loaded){
   const seconds=Math.max((performance.now()-job.start)/1000,.001)
   bar.value=loaded
   stats.textContent='浏览器已发送 '+loaded+' / '+bar.max+' 字节 · '+(loaded/seconds/1024).toFixed(1)+' KiB/s · '+seconds.toFixed(2)+' 秒'
-  if(loaded===bar.max)message.textContent='浏览器发送完毕，等待设备回执…'
+  if(job.headers)message.textContent='已收到响应头，等待完整回执正文…'
+  else if(loaded===bar.max)message.textContent='浏览器发送完毕，等待设备回执响应头…'
 }
 function finish(job,text,ok=false){
   if(!current(job))return
@@ -146,15 +147,22 @@ send.onclick=async()=>{
     xhr.responseType='json'
     xhr.timeout=120000
     xhr.upload.onprogress=e=>progress(job,e.loaded)
-    xhr.onerror=xhr.onabort=()=>finish(job,'连接中断，无法确认传输')
-    xhr.ontimeout=()=>finish(job,bar.value===job.size
-      ?'等待设备回执超时，传输未确认':'浏览器发送超时，传输未确认')
+    xhr.onreadystatechange=()=>{
+      if(xhr.readyState===XMLHttpRequest.HEADERS_RECEIVED && current(job)){
+        job.headers=true
+        progress(job,bar.value)
+      }
+    }
+    xhr.onerror=xhr.onabort=()=>finish(job,job.headers
+      ?'回执正文接收中断，无法确认传输':'连接中断，无法确认传输')
+    xhr.ontimeout=()=>finish(job,job.headers?'等待完整回执正文超时，传输未确认':
+      bar.value===job.size?'等待设备回执响应头超时，传输未确认':'浏览器发送超时，传输未确认')
     xhr.onload=()=>{
       if(!current(job))return
       if(xhr.status===403)return finish(job,'请重新扫描设备二维码')
       if(xhr.status!==200)return finish(job,'发送失败，HTTP '+xhr.status)
       const r=xhr.response
-      if(!r || xhr.responseURL!==location.origin+'/probe')return finish(job,'回执异常，无法确认传输')
+      if(!r || !job.headers || xhr.responseURL!==location.origin+'/probe')return finish(job,'回执异常，无法确认传输')
       if(r.bytes!==data.length || r.crc32!==sum)return finish(job,'校验失败，回执不匹配')
       progress(job,data.length)
       finish(job,'设备回执校验成功 · '+r.bytes+' 字节 · CRC32 '+sum,true)

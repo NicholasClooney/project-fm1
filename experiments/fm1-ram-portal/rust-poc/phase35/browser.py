@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: MIT
 """Loopback checks against the same poll function used on target."""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
+from pathlib import Path
+from queue import Queue
 import socket
 import subprocess
 import sys
+from threading import Event, Thread
 from urllib.parse import urlsplit
 import zlib
 
@@ -20,6 +24,9 @@ def check_http(url, data, receipt):
             msg = sock.makefile("rb").read()
         headers, body = msg.split(b"\r\n\r\n", 1)
         assert b"Cache-Control: no-store" in headers and b"Connection: close" in headers
+        lengths = [line for line in headers.split(b"\r\n")
+                   if line.lower().startswith(b"content-length:")]
+        assert lengths == [b"Content-Length: %d" % len(body)]
         return int(headers.split()[1]), body
 
     post = "POST /probe HTTP/1.1"
@@ -47,11 +54,120 @@ def check_http(url, data, receipt):
             assert request(head + "\r\n" + extra)[0] == 400
 
 
+def check_framing(browser):
+    """Gate the actual TCP close independently of the response bytes."""
+    pattern = bytes(range(256)) * 4096
+    plans = Queue()
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            if self.path != "/":
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Connection", "close")
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(Path(__file__).with_name("index.html").read_bytes())
+
+        def do_POST(self):
+            response, received, start_reply, written, release = plans.get(timeout=15)
+            received.put((self.path, self.headers.get("X-FM1"),
+                          self.rfile.read(int(self.headers["Content-Length"]))))
+            self.close_connection = True
+            if not start_reply.wait(30):
+                return
+            for start in range(0, len(response), 7):
+                self.wfile.write(response[start:start + 7])
+            written.set()
+            release.wait(60)
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        page = browser.new_page()
+        try:
+            page.goto(f"http://127.0.0.1:{server.server_port}/#TEST_123")
+            status = page.get_by_role("status")
+            button = page.locator("#send")
+            page.evaluate("""() => {
+                const proto=XMLHttpRequest.prototype, send=proto.send
+                proto.send=function(body){
+                    window.loaded=0
+                    window.request=this
+                    this.onprogress=e=>window.loaded=e.loaded
+                    send.call(this,body)
+                }
+            }""")
+
+            def post(with_length, cut=None, timeout=False):
+                received, start_reply, written, release = Queue(), Event(), Event(), Event()
+                headers = (b"HTTP/1.1 200 OK\r\nConnection: close\r\n"
+                           b"Cache-Control: no-store\r\nContent-Type: application/json\r\n")
+                if with_length:
+                    headers += b"Content-Length: %d\r\n" % len(receipt)
+                payload = receipt[:cut]
+                plans.put((headers + b"\r\n" + payload, received, start_reply, written, release))
+                try:
+                    button.click()
+                    assert received.get(timeout=15) == ("/probe", "TEST_123", body)
+                    expect(status).to_contain_text("等待设备回执响应头")
+                    start_reply.set()
+                    assert written.wait(15)
+                    if with_length and cut is None:
+                        expect(status).to_have_text(success)
+                    else:
+                        if payload:
+                            page.wait_for_function("n=>window.loaded===n", arg=len(payload))
+                            expect(status).to_contain_text("等待完整回执正文")
+                        else:
+                            # Chrome may buffer headers until the first body byte.
+                            expect(status).to_contain_text("等待")
+                        expect(button).to_be_disabled()
+                        if timeout:
+                            page.evaluate("window.request.timeout=1")
+                            label = "等待完整回执正文" if payload else ""
+                            expect(status).to_contain_text(label + "超时，传输未确认")
+                            expect(button).to_have_text("从头重试")
+                            return
+                finally:
+                    start_reply.set()
+                    release.set()
+                if cut is None:
+                    expect(status).to_have_text(success)
+                else:
+                    expect(button).to_have_text("从头重试")
+                    expect(status).to_contain_text("无法确认")
+
+            for n in (4096, 204800, 262144, 524288, 786432, 1048575, 1048576):
+                page.locator("select").select_option(str(n))
+                body = pattern[:n]
+                crc = zlib.crc32(body)
+                receipt = b'{"bytes":%d,"crc32":"%08x"}' % (n, crc)
+                success = f"设备回执校验成功 · {n} 字节 · CRC32 {crc:08x}"
+                post(False)
+                post(False, timeout=True)
+                post(True)
+                for cut in (0, -1):
+                    post(True, cut, timeout=True)
+                    post(True, cut)
+                    post(True)
+                print(f"{n} bytes: close vs length, missing/truncated and retry passed", flush=True)
+        finally:
+            page.close()
+            server.shutdown()
+
+
 def check_page(url, data, receipt):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get(
             "CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
             headless=True, args=["--disable-background-networking"])
+        check_framing(browser)
         page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True)
         page.goto(url)
         assert page.evaluate("document.documentElement.scrollWidth <= 390")
@@ -95,8 +211,8 @@ def check_page(url, data, receipt):
             expect(status).to_have_text(f"{n} 字节，等待发送")
             verify(pattern[:n])
 
-        # Inject both timeout phases without waiting two minutes.
-        for complete, label in [(False, "浏览器发送超时"), (True, "等待设备回执超时")]:
+        # Inject upload and pre-header timeouts without waiting two minutes.
+        for complete, label in [(False, "浏览器发送超时"), (True, "等待设备回执响应头超时")]:
             page.evaluate("""complete=>{
                 const proto=XMLHttpRequest.prototype, send=proto.send
                 proto.send=function(body){
@@ -164,7 +280,7 @@ def check_page(url, data, receipt):
             expect(page.locator("input")).to_be_disabled()
 
         hold_receipt()
-        expect(status).to_contain_text("浏览器发送完毕，等待设备回执")
+        expect(status).to_contain_text("已收到响应头，等待完整回执正文")
         expect(page.locator("#stats")).to_contain_text("浏览器已发送")
         page.locator("#cancel").click()
         expect(status).to_contain_text("已取消")
