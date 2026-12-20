@@ -1,5 +1,7 @@
 # M53-1 IRQ ownership
 
+[M58 observation protocol](observations.md) checks offline reset, polling and DMA captures.
+
 **BLOCK boot vector writes.** The FM1 application takes over the table after
 handoff. Its linker excludes the table from ordinary allocations and the
 application deliberately protects it after setup. Neither fact grants a
