@@ -1409,8 +1409,11 @@ static void input(void)
     }
     if (config_open) {
         uint32_t pressed = btn & ~ui.btn;
-        for (k=0; k<NE; k++) (void)plat_enc((int)k);
-        if (pressed & (1u<<B_HOME)) {
+        for (k=0; k<NE; k++) {
+            e=plat_enc((int)k);
+            if (k==EN_SELECT && e) config_adjust(e);
+        }
+        if ((pressed & (1u<<B_HOME)) && (pending_id==delay_id || config_write(manual_only))) {
             config_open = 0;
             ui.redraw = 7;
         } else if (pressed & ((1u<<B_OCTDN)|(1u<<B_OCTUP))) config_toggle();
@@ -1952,7 +1955,7 @@ void app_frame(void)
     input();
     rec_poll();
     uint32_t save_now = plat_ms();
-    if (!manual_only && set_dirty && save_now-last_edit >= 2000u && !ui.switching && ui.pick == set.bank &&
+    if (!manual_only && set_dirty && save_now-last_edit >= delays[delay_id]*1000u && !ui.switching && ui.pick == set.bank &&
         !ui.rsaving && ui.rs != R_COUNT && ui.rs != R_TAKE &&
         (!retry_pending || save_now-retry_start >= 30000u))
         commit_mix(0);
@@ -2317,6 +2320,7 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "sleepblack")) *got = night.blank;
     else if (!strcmp(what, "sleeplights")) *got = night.lights;
     else if (!strcmp(what, "config")) *got = config_open;
+    else if (!strcmp(what, "delay")) *got = delays[delay_id];
     else if (!strcmp(what, "autosave")) *got = !manual_only;
     else if (!strcmp(what, "dirty"))
         *got = set_dirty;

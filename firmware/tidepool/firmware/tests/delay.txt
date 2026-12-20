@@ -1,0 +1,17 @@
+wait 3000
+expect delay 2
+tap HOME
+spin SELECT 2
+tap HOME
+expect delay 5
+reboot
+wait 3000
+expect delay 5
+tapkey w0
+wait 3200
+expect dirty 1
+tapkey w1
+wait 3200
+expect dirty 1
+wait 2100
+expect dirty 0
