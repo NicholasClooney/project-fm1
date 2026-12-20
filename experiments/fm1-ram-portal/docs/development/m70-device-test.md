@@ -108,3 +108,9 @@ For each launch, send once, wait until the phone text stops changing or 2 minute
 2. The FM-1 final screen: the `result` row, every counter row and the bar (bytes, state, CRC).
 
 Record per launch: size, the phone's exact status text, whether it appeared by itself or only after the body, the `result` row, `stall`, `rtx`/`tmo`/`fast`/`ooo`, and the device CRC against the expected one in the table above. If 256 KiB still shows the old waiting text, note whether the device says `result OK` (then the phone's body handling is the problem) or `result FAIL` (read the cause). Stop after the first anomaly.
+
+### Result (2026-12-21, user run, image sha256 `3a9ad7bb…9fe145c`)
+
+On the iPhone with the header-receipt build, all sends succeeded, including the sizes that failed before (256 KiB and above). The fix works for the user's goal: the page confirms the transfer from the headers. No photos or counters were provided, so the `result` row, counters and timings of this run are not recorded.
+
+The root cause of the body stall is still unexplained. The headers path bypasses it; it does not show why iOS received the headers but never finished the body, even though the device had the 150 B reply and FIN acknowledged. The code shows no device-side difference between the 200 KiB and 256 KiB replies. Do not treat the stall as fixed in the transport. If it matters later, repeat a run with photos and counters and check whether the old waiting text still appears before the headers confirm.
