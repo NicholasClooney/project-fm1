@@ -29,7 +29,7 @@ def check_http(url, data, receipt):
     assert request(good, data) == (200, receipt)
     assert request(good, data[:-1])[0] == 400
     pattern = bytes(range(256)) * 4096
-    for n in (1, 4095, 4097, 204800, 1048575, 1048576):
+    for n in (1, 4095, 4097, 204800, 262144, 524288, 786432, 1048575, 1048576):
         body = pattern[:n]
         expected = b'{"bytes":%d,"crc32":"%08x"}' % (n, zlib.crc32(body))
         assert request(good.replace("4096", str(n)), body) == (200, expected)
@@ -72,7 +72,7 @@ def check_page(url, data, receipt):
         for body in (receipt.replace(b"4096", b"4095"), receipt.replace(b"a291", b"0000"), b"{"):
             page.route("**/probe", lambda route: route.fulfill(status=200, body=body), times=1)
             button.click()
-            expect(status).to_contain_text("校验失败" if body != b"{" else "无法确认")
+            expect(status).to_contain_text("校验失败" if body != b"{" else "回执异常")
         page.route("**/probe", lambda route: route.fulfill(status=409), times=1)
         button.click()
         expect(status).to_contain_text("HTTP 409")
@@ -81,7 +81,7 @@ def check_page(url, data, receipt):
             before = len(sent)
             button.click()
             expect(status).to_have_text(
-                f"校验成功 · {len(body)} 字节 · CRC32 {zlib.crc32(body):08x}", timeout=15000)
+                f"设备回执校验成功 · {len(body)} 字节 · CRC32 {zlib.crc32(body):08x}", timeout=15000)
             assert len(sent) == before + 1 and sent[-1].post_data_buffer == body
             assert sent[-1].headers["x-fm1"] == urlsplit(url).fragment
             assert sent[-1].url == url.split("#")[0] + "probe"
@@ -89,9 +89,29 @@ def check_page(url, data, receipt):
             expect(page.locator("#stats")).to_contain_text("KiB/s")
             expect(page.locator("#stats")).to_contain_text("秒")
 
-        for n in (204800, 1048576):
+        pattern = bytes(range(256)) * 4096
+        for n in (204800, 262144, 524288, 786432, 1048575, 1048576):
             mode.select_option(str(n))
-            verify(bytes(range(256)) * (n // 256))
+            expect(status).to_have_text(f"{n} 字节，等待发送")
+            verify(pattern[:n])
+
+        # Inject both timeout phases without waiting two minutes.
+        for complete, label in [(False, "浏览器发送超时"), (True, "等待设备回执超时")]:
+            page.evaluate("""complete=>{
+                const proto=XMLHttpRequest.prototype, send=proto.send
+                proto.send=function(body){
+                    proto.send=send
+                    window.limit=this.timeout
+                    this.upload.onprogress({loaded:complete?body.length:256})
+                    this.ontimeout()
+                    this.onload()
+                }
+            }""", complete)
+            button.click()
+            assert page.evaluate("window.limit") == 120000
+            expect(status).to_have_text(label + "，传输未确认")
+            expect(button).to_have_text("从头重试")
+            verify(pattern)
 
         mode.select_option("file")
         before = len(sent)
@@ -144,7 +164,8 @@ def check_page(url, data, receipt):
             expect(page.locator("input")).to_be_disabled()
 
         hold_receipt()
-        expect(status).to_contain_text("等待设备回执")
+        expect(status).to_contain_text("浏览器发送完毕，等待设备回执")
+        expect(page.locator("#stats")).to_contain_text("浏览器已发送")
         page.locator("#cancel").click()
         expect(status).to_contain_text("已取消")
         expect(button).to_have_text("从头重试")

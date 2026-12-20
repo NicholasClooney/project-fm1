@@ -25,6 +25,10 @@ output{display:block;margin-top:12px}
 <select aria-label="测试数据">
 <option value="4096">4 KiB 测试数据</option>
 <option value="204800">200 KiB 测试数据</option>
+<option value="262144">256 KiB 测试数据</option>
+<option value="524288">512 KiB 测试数据</option>
+<option value="786432">768 KiB 测试数据</option>
+<option value="1048575">1 MiB − 1 B 测试数据</option>
 <option value="1048576">1 MiB 测试数据</option>
 <option value="file">本地文件</option>
 </select>
@@ -32,7 +36,7 @@ output{display:block;margin-top:12px}
 <input hidden type="file">
 <button id="send">发送 4 KiB 测试数据</button>
 <button id="cancel" hidden>取消</button>
-<progress aria-label="已发送" value="0" max="4096"></progress>
+<progress aria-label="浏览器已发送" value="0" max="4096"></progress>
 <div id="stats"></div>
 <output role="status"></output>
 </main>
@@ -103,8 +107,8 @@ function progress(job,loaded){
   if(!current(job))return
   const seconds=Math.max((performance.now()-job.start)/1000,.001)
   bar.value=loaded
-  stats.textContent=loaded+' / '+bar.max+' 字节 · '+(loaded/seconds/1024).toFixed(1)+' KiB/s · '+seconds.toFixed(2)+' 秒'
-  if(loaded===bar.max)message.textContent='等待设备回执…'
+  stats.textContent='浏览器已发送 '+loaded+' / '+bar.max+' 字节 · '+(loaded/seconds/1024).toFixed(1)+' KiB/s · '+seconds.toFixed(2)+' 秒'
+  if(loaded===bar.max)message.textContent='浏览器发送完毕，等待设备回执…'
 }
 function finish(job,text,ok=false){
   if(!current(job))return
@@ -127,10 +131,10 @@ send.onclick=async()=>{
   const job=active={...choice,xhr,start:performance.now()}
   mode.disabled=choose.disabled=file.disabled=send.disabled=true
   cancel.hidden=false
-  message.textContent='正在发送…'
+  message.textContent='浏览器正在发送，设备尚未确认…'
   progress(job,0)
   job.clock=setInterval(()=>progress(job,bar.value),250)
-  const failed=()=>finish(job,'未收到有效回执，无法确认传输')
+  const failed=()=>finish(job,'无法准备或发送数据，传输未确认')
   try{
     const data=job.preset==='file' ? new Uint8Array(await job.source.arrayBuffer())
       : Uint8Array.from({length:job.size},(_,i)=>i&255)
@@ -142,16 +146,18 @@ send.onclick=async()=>{
     xhr.responseType='json'
     xhr.timeout=120000
     xhr.upload.onprogress=e=>progress(job,e.loaded)
-    xhr.onerror=xhr.ontimeout=xhr.onabort=failed
+    xhr.onerror=xhr.onabort=()=>finish(job,'连接中断，无法确认传输')
+    xhr.ontimeout=()=>finish(job,bar.value===job.size
+      ?'等待设备回执超时，传输未确认':'浏览器发送超时，传输未确认')
     xhr.onload=()=>{
       if(!current(job))return
       if(xhr.status===403)return finish(job,'请重新扫描设备二维码')
       if(xhr.status!==200)return finish(job,'发送失败，HTTP '+xhr.status)
       const r=xhr.response
-      if(!r || xhr.responseURL!==location.origin+'/probe')return failed()
+      if(!r || xhr.responseURL!==location.origin+'/probe')return finish(job,'回执异常，无法确认传输')
       if(r.bytes!==data.length || r.crc32!==sum)return finish(job,'校验失败，回执不匹配')
       progress(job,data.length)
-      finish(job,'校验成功 · '+r.bytes+' 字节 · CRC32 '+sum,true)
+      finish(job,'设备回执校验成功 · '+r.bytes+' 字节 · CRC32 '+sum,true)
     }
     if(current(job))xhr.send(data)
   }catch{failed()}

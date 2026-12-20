@@ -1,8 +1,28 @@
 # Phase 3.5 · RAM-only transport probe
 
-[Steps 2 and 3](../../docs/development/phase35-upload.md) extend the verified 4 KiB baseline over plaintext HTTP. Choose a generated pattern (4 KiB, 200 KiB or 1 MiB) or select a local file of 1…1,048,576 bytes. Selection alone sends nothing. Use only non-sensitive test data on an isolated LAN and explicitly start the transfer. Check progress, rate and elapsed time. Only matching byte counts and CRC32 values confirm success. A lost reply is unconfirmed. Cancel and retry from zero, rescan for a new session after a 403.
+[Steps 2 and 3](../../docs/development/phase35-upload.md) extend the verified 4 KiB baseline over plaintext HTTP. Choose a generated pattern from the table below or select a local file of 1…1,048,576 bytes. Selection alone sends nothing. Use only non-sensitive test data on an isolated LAN and explicitly start the transfer. Check progress, rate and elapsed time. Only matching byte counts and CRC32 values confirm success. A lost reply is unconfirmed. Cancel and retry from zero, rescan for a new session after a 403.
 
 The device treats the stream as opaque bytes. No hardware acceptance, real package support, Flash access, install or payload execution. A CRC detects transport errors only. The QR fragment is a short-lived key visible to anyone observing the request on the LAN.
+
+## Compare upload sizes
+
+Start at 4 KiB and step up one row at a time. Each preset repeats bytes 0 through 255, stopping at the exact length. Compare the two last rows to isolate a one-byte difference. A local file has its own CRC32.
+
+| Preset | Bytes | CRC32 |
+| --- | ---: | --- |
+| 4 KiB | 4096 | `a2912082` |
+| 200 KiB | 204800 | `fa8191cc` |
+| 256 KiB | 262144 | `c790bff6` |
+| 512 KiB | 524288 | `d743a794` |
+| 768 KiB | 786432 | `cbd1187d` |
+| 1 MiB − 1 B | 1048575 | `04a8505f` |
+| 1 MiB | 1048576 | `04d0e435` |
+
+Record the size, browser count, device screen count or state, elapsed time and final message. Omit keys and file details. “浏览器已发送” measures local XHR progress. The device screen tracks receiver progress. Even a full bar or count leaves the transfer unconfirmed until “设备回执校验成功” appears.
+
+The 120 s limit covers the whole request. “浏览器发送超时” means the browser had yet to report all bytes. “等待设备回执超时” means it had reported all bytes. “回执异常” flags an unusable response and “校验失败” flags a count or CRC mismatch. Use “从头重试” to repeat the same size.
+
+M64 passed both final sizes offline. On hardware the 1 MiB run reportedly waited nearly 120 s for a receipt. The cause remains unknown. M65 diagnostics have only been tested offline.
 
 ## Run offline from the experiment root
 
@@ -43,7 +63,7 @@ At `df2ad5e`, changing the QR fragment clears the file and resets the preset. Ea
 
 Paired offline links used M37 LLVM/LLD 23.1.8-1, PI32v2 Rust 1.100.1-1 and Cargo 1.90.0 with RUST_OPT=z, fat LTO and section GC. APP1 retained the page, session slot, request and receipt markers. The linked receiver start and finish functions occupy 196 and 260 bytes. SERVER occupies 192 bytes in BSS including the 12-byte receiver. Section deltas include all globals and alignment.
 
-The earlier `58d4033` column predates the browser race fix. The current APP1 grew by 1,256 bytes relative to that build. Deltas below compare `df2ad5e` with its paired Backup 02 link.
+The earlier `58d4033` column predates the browser race fix. That APP1 grew by 1,256 bytes relative to that build. Deltas below compare `df2ad5e` with its paired Backup 02 link.
 
 | Bytes | Backup 02 | Earlier 58d4033 | Current df2ad5e | Current − Backup |
 |---|---:|---:|---:|---:|

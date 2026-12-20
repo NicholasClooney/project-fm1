@@ -1,5 +1,12 @@
 # Changelog
 
+## Compare seven Wi-Fi upload sizes
+
+`v0.87.0` · 2026-12-20 · Feature
+
+- Try 256, 512 and 768 KiB or one byte below 1 MiB alongside the existing presets and local file option.
+- See whether the browser timed out sending or waiting for a device receipt. The cause of the 1 MiB hardware wait remains unknown.
+
 ## Cancel stale uploads when the QR session or selection changes
 
 `v0.86.1` · 2026-12-20 · Fix
