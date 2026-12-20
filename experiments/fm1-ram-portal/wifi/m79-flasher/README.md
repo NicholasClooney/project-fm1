@@ -28,7 +28,7 @@ To run: copy the app to `wifi/phase2/recovery.app` (gitignored), then use the on
 
 ## Package
 
-Check a package on the host first: `python3 -B wifi/m79-flasher/inspect_pkg.py PACKAGE.fwsc` (SHA-256 against the analyzer's known Sleep 3 hash, `--allow-unknown` otherwise). Container as phase3: identity `FM-1_015`, one raw `flash.bin` at file offset `0x400`, length `0x93000`. The first written sector is at file offset `0x4414` (`0x400 + 20 + 0x4000`). The device repeats every check; it also refuses unknown chips (JEDEC `856014` or `B36014`, 1 MiB) and bodies over 2 MiB.
+Check a package on the host first: `python3 -B wifi/m79-flasher/inspect_pkg.py PACKAGE.fwsc` (SHA-256 against the analyzer's known Sleep 3 hash, `--allow-unknown` otherwise). **Checked against the real Sleep 3 package** (SHA-256 `05e7799f...9f465a`, 616,895 B): the hash matches the analyzer profile, but it carries identity `FM-1_8600`, a second member `ota.bin` (type `0x64`, `0x35ab` B at `0x93400`) and is longer than the engine allows, so `inspect_pkg.py` and the device engine currently reject it (the rejection now prints what the package contains). `flash.bin` itself matches: raw, offset `0x400`, length `0x93000`, 20 B prefix, first sector at `0x4414`. The phase3 fixture assumes the following instead: identity `FM-1_015`, one raw `flash.bin` at file offset `0x400`, length `0x93000`. The first written sector is at file offset `0x4414` (`0x400 + 20 + 0x4000`). The device repeats every check; it also refuses unknown chips (JEDEC `856014` or `B36014`, 1 MiB) and bodies over 2 MiB.
 
 ## Wi-Fi config and session key (MB-loaded app)
 

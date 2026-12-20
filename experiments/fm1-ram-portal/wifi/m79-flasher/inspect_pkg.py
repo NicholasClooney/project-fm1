@@ -49,6 +49,14 @@ def inspect(raw, allow_unknown=False):
                 write=list(map(hex, TARGET)), never=[list(map(hex, BOOT)), list(map(hex, FLASHER_SLOT))])
 
 
+def facts(raw):
+    """What the package really contains, without judging it (for explaining a rejection)."""
+    identity, prefix, image = fwsc.unweave(raw)
+    return dict(identity=identity, prefix=prefix, bytes=len(raw),
+                sha256=hashlib.sha256(raw).hexdigest(), known=known_sha().get(hashlib.sha256(raw).hexdigest()),
+                members=[(m["name"], m["type"], hex(m["offset"]), hex(m["size"])) for m in fwsc.entries(image)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("package", type=Path)
@@ -58,7 +66,11 @@ def main():
     try:
         report = inspect(args.package.read_bytes(), args.allow_unknown)
     except (ValueError, OSError) as error:
-        raise SystemExit(f"Rejected: {error}")
+        try:
+            detail = "\n" + "\n".join(f"  {k}: {v}" for k, v in facts(args.package.read_bytes()).items())
+        except Exception:  # noqa: BLE001 - not a package at all
+            detail = ""
+        raise SystemExit(f"Rejected: {error}{detail}")
     print(json.dumps(report, indent=2) if args.json else
           "\n".join(f"{k}: {v}" for k, v in report.items()))
 
