@@ -101,3 +101,47 @@ ROM USB/reset behavior need independent evidence. The polling guards
 assume CPU progress and returning MMIO. If reset fails the code requests
 watchdog enable and parks. A wedged bridge, failed watchdog, failure
 before entry or nonreturning application still needs independent recovery.
+
+## M56 interpreter smoke test
+
+REC and PLAY reach the rescue marker in the M53 machine code. Normal
+boot hits an unmodeled register before reading the synthetic NOR.
+
+Run the offline build above first, or reuse its hash-matched raw file at
+`scratch/m53/boot/raw` (the latter was used here, 3,904 B, raw and asm
+digests as above). From the experiment folder with Python 3 and rustc
+(tested with 1.90.0 on Apple Silicon):
+
+```sh
+rev=d9ba6277b2456485f03bf2db49cf8a7ac892d368
+curl -fsS "https://codeload.github.com/joakimeriksson/fm1-emu/tar.gz/$rev" -o scratch/src.tgz
+python3 m53/boot/smoke.py
+```
+
+The runner pins the archive and [machine.rs](https://github.com/joakimeriksson/fm1-emu/blob/d9ba6277b2456485f03bf2db49cf8a7ac892d368/crates/fm1-soc/src/machine.rs)
+by SHA-256. It extracts only Rust source for isa, core and soc into
+temporary scratch space and builds directly with rustc. On 1.90 it enables
+if-let guards for fm1_core only. The reviewed path uses machine::cpu0_step
+(PC check and Cpu::step), bypassing package loading, stock boot, JIT,
+IRQ delivery, CPU1 and reset processing. No device, ROM, dump or app.
+
+Synthetic post-ROM state per case: Cpu::new at 0x01c02000, r0 points
+to a zero descriptor at 0x01c01000, other CPU defaults, Soc::new with
+512 KiB RAM, zero retained marker, poisoned BSS (A5), empty XIP and
+default erased P25Q80. Advance peripherals 16 ticks per instruction
+for speed, with a 45 million step limit. This is arbitrary timing.
+Check BSS clearing and r0 at boot, restrict fetches to entry and text,
+trap before indirect call 0x01c02ce6 or reset write 0x01c025a4.
+
+| Input | Observed interpreter boundary |
+|---|---|
+| REC held (13) | keys=1, skips PLAY and local, marker usb_update_mode after 37,564,656 steps |
+| PLAY held (12) | keys=2, enters the returning stub at 0x01c02e74, same marker after 37,564,658 steps |
+| No key | keys=0, enters local, first unknown access on step 4,034 at 0x01c026ea, bytes 40 ea 00 60, 32-bit zero store to 0x40200 |
+| No key, diagnostic continuation | Allow logged unknown stores. SPI commands 9f/05/35 return final bytes 14/00/00 hex. QE clear causes refusal. Cleanup logs zero stores to 0x13000 and 0x40200. Marker after 4,962 steps. |
+
+No unsupported opcode was reported. The diagnostic uses the emulator's
+existing handling of unknown writes. Its spiflash.rs returns zero for
+0x35. No read_at, directory validation or DMA was reached. Neither the
+marker nor modeled register readback proves hardware behavior, reset,
+ROM fallback or recovery.
