@@ -1,5 +1,12 @@
 # Changelog
 
+## Retry a simulated FM-1 install in the browser
+
+`v0.78.0` · 2026-12-20 · Feature
+
+- Check a generated package, confirm the simulated range and follow sector verification in the Phase 03 loopback demo.
+- Repeat the check after interruption. Only a mock array changes. Hardware installation and persistent recovery remain untested.
+
 ## Rehearse interrupted FM-1 updates on synthetic memory
 
 `v0.77.0` · 2026-12-20 · Feature

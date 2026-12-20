@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FM-1 · Install simulation</title>
+<style>
+body{background:#15242b;color:#f6faf9;font:17px/1.5 system-ui;margin:8vh auto;padding:0 22px;max-width:26rem}
+strong{color:#8ceac7;letter-spacing:.09em}
+h1{font-size:1.75rem;line-height:1.2}
+input,button,progress{box-sizing:border-box;width:100%;font:inherit;margin:.5rem 0;accent-color:#8ceac7}
+button,input::file-selector-button{background:#8ceac7;color:#15242b;border:0;padding:13px;border-radius:7px;font-weight:bold}
+button:disabled{opacity:.5}
+</style>
+<strong>FM-1 / SIMULATION ONLY</strong>
+<h1>Rehearse an install</h1>
+<p>Choose a synthetic .fwsc only. This changes a mock array in RAM. No hardware is connected.</p>
+<input id="file" aria-label="Synthetic package" type="file" accept=".fwsc">
+<button id="check" disabled>Check package</button>
+<p id="range"></p>
+<p>CRC checks cannot prove authorship or boot compatibility. Interrupted installs may leave a partial image. No rollback.</p>
+<button id="apply" hidden>Confirm simulation</button>
+<progress id="bar" value="0" hidden></progress>
+<p role="status" id="status"></p>
+<script>
+const $=id=>document.getElementById(id)
+const file=$('file'),check=$('check'),apply=$('apply'),bar=$('bar'),message=$('status')
+const key=location.hash.slice(1)
+let plan
+function reset(){
+  plan=null
+  bar.hidden=apply.hidden=true
+  $('range').textContent=message.textContent=''
+  check.disabled=!file.files.length
+  check.textContent='Check package'
+}
+file.onchange=reset
+async function post(path,body){
+  const response=await fetch(path,{method:'POST',headers:{'X-FM1':key},body})
+  if(!response.ok)throw Error()
+  return response.json()
+}
+async function run(action){
+  file.disabled=check.disabled=true
+  apply.hidden=true
+  try{await action(file.files[0])}
+  catch{
+    plan=null
+    message.textContent='Request failed. Check the key and file, then retry from the beginning.'
+    check.textContent='Retry check'
+  }finally{file.disabled=check.disabled=false}
+}
+check.onclick=()=>run(async data=>{
+  bar.hidden=true
+  $('range').textContent=''
+  message.textContent='Checking package…'
+  plan=await post('/check',data)
+  const {first,count,id}=plan
+  if(![first,count,id].every(Number.isSafeInteger)||count<1||count>256||first<0||first+count*4096>data.size)throw Error()
+  $('range').textContent='Checked mock range 0x4000 to 0x'+(0x4000+count*4096).toString(16)+' (exclusive).'
+  message.textContent='Ready for confirmation.'
+  apply.hidden=false
+})
+apply.onclick=()=>run(async data=>{
+  const {first,count,id}=plan
+  bar.value=0
+  bar.max=count
+  bar.hidden=false
+  message.textContent='Verifying…'
+  for(let i=0;i<count;i++){
+    const at=first+i*4096
+    const ack=await post('/sector/'+id+'/'+i,data.slice(at,at+4096))
+    if(ack.done!==(i+1===count))throw Error()
+    bar.value=i+1
+    message.textContent=bar.value+' / '+count+' sectors verified'
+  }
+  message.textContent='Simulation complete. All '+count+' sectors verified.'
+})
+</script>
+</html>
