@@ -1,4 +1,4 @@
-"""Audit the three synthetic links and price a separate bounded LZ stream."""
+"""Audit the isolated links and price a separate bounded LZ stream."""
 from binascii import crc_hqx
 from pathlib import Path
 import struct
@@ -12,8 +12,11 @@ def audit(name, base):
     raw = (root / (name + '.raw')).read_bytes()
     elf = (root / (name + '.elf')).read_bytes()
     obj = 'unpack' if name == 'resident' else 'path'
+    if name.split('-')[0] in ('cal', 'service', 'bus'):
+        obj = name.split('-')[0]
+    src = obj if obj in ('path', 'unpack') else 'bus'
     assert (root / (obj + '.d')).read_text().split() == [
-        str(root / (obj + '.o')) + ':', 'm53/rf-study/' + obj + '.c']
+        str(root / (obj + '.o')) + ':', 'm53/rf-study/' + src + '.c']
     inputs = {line.split()[4].partition(':')[0]
               for line in (root / (name + '.map')).read_text().splitlines()
               if '.o:(' in line}
@@ -36,7 +39,8 @@ def audit(name, base):
     assert raw and end >= base + len(raw) and loaded == raw and end <= 0x1c09400
     asm = (root / (name + '.asm')).read_text()
     assert '<unknown>' not in asm
-    assert all('<half>' in line for line in asm.splitlines() if 'call' in line)
+    allowed = 'half field column get idle bbp sample select_bank restart pause_us detector bank'.split()
+    assert all(any('<'+fn+'>' in line for fn in allowed) for line in asm.splitlines() if 'call' in line)
     print(name, len(raw), 'RAM', end-base)
     return raw
 
@@ -87,3 +91,13 @@ fixture = bytes(range(128)) + b'x'*513
 (root / 'fixture').write_bytes(fixture)
 (root / 'repeat').write_bytes(pack(fixture))
 subprocess.run([root / 'check', root / 'repeat', root / 'fixture'], check=True)
+
+for mode in ('cal', 'service', 'bus'):
+    audit(mode, 0x1c02000)
+    out = mode + '-out'
+    payload = pack(audit(out, 0x1c03000))
+    cost = ((len(resident)+3) & ~3) + len(payload)
+    assert cost <= 4096
+    print(mode, 'stream', len(payload), 'packed', cost)
+    (root / mode).write_bytes(payload)
+    subprocess.run([root / 'check', root / mode, root / (out+'.raw')], check=True)
