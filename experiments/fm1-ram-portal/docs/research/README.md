@@ -17,3 +17,4 @@
 - [jieli-rf.md](jieli-rf.md) measures JieLi VCO and trim dependencies and mixed BSP links against M47.
 - [ram-layout.md](ram-layout.md) checks PI32v2 decoder reuse, BLE vector conflicts and APP1 staging.
 - [m74-hardware.md](m74-hardware.md) checks WL82 hopping, ACK, retry and CRC against the offline peripheral model.
+- [M73 fused PLAY](m73-play.md) compares calibrated Both LTO links, in-place expansion and static memory.
