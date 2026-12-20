@@ -2,6 +2,7 @@
 
 | Idea | Status | Outcome |
 |---|---|---|
+| Connect a single BLE peripheral to staging and measure the whole model | host tested and measured | [M68](../../m68/README.md) transfers 90,112 B virtually. Packed LTO adds 1,840 B over M61. Physical packets remain blocked. |
 | Expand the M61 body in place by reusing consumed input | host tested, blocked | [M67](../../m67/README.md) removes the modeled RAM deficit. The target link exceeds the slot by 1,809 B. ROM placement and DMA remain unresolved. |
 | Reduce the full PLAY image through RF encoding, code sharing and compression | measured offline | [M66 joint comparison](../../m66/README.md) finds all 12 links over both budgets. The smallest packs to 17,708 B, exceeding storage by 1,596 B and private RAM by at least 9,636 B. |
 | Compare boot and application IRQ ownership and test polling and DMA observations | host only | [M58](../../m53/irq-study/observations.md) checks synthetic traces. Hardware remains blocked. |
