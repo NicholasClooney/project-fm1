@@ -12,3 +12,4 @@
 - [reverb-voice-search.md](reverb-voice-search.md): voice search scored after the r4-08 reverb, plateau stopper, round 9 builder (no point beat r4-08).
 - [timbre-targets.md](timbre-targets.md): averaged single-note timbre targets from repeated onsets across the 26 tracks, format, method, provenance and limits.
 - [degradation-dataset.md](degradation-dataset.md): controlled damage of the t0 window (nine axes, stereo 44.1 kHz, 13.8k clips) and per-axis distance heads, `degrade/`.
+- [per-axis-scores.md](per-axis-scores.md): notes, timbre, space (stereo) and level scored separately, Pareto layer search, one-axis candidates (M30).
