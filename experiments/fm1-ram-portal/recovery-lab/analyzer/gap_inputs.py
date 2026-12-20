@@ -213,6 +213,7 @@ def hub_target(row, rank, cache):
         target["unknowns"].append("Unmatched package identity.")
         return target
     spans = partitions(row, cache["by_sha256"][sha]["table"])
+    target["vm"] = spans.get("VM")
     target["claims"] = [(*span, name) for name, span in spans.items() if name != "VM"]
     if "VM" in spans:
         target["refs"].append("VM [%#x,%#x) subject to wipe" % spans["VM"])

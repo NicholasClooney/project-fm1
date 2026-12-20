@@ -1,5 +1,11 @@
 # Changelog
 
+## Compare two Loader budgets offline
+
+`v0.82.0` · 2026-12-20 · Feature
+
+- Compare 88 and 52 KiB across the cached Hub catalogue, separating VM capacity from reviewed windows. No installation is approved.
+
 ## Compare Loader placement by Hub version
 
 `v0.81.0` · 2026-12-20 · Feature
