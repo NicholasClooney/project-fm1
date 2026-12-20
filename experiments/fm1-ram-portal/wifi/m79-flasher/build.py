@@ -46,7 +46,8 @@ def overlay(root, write):
     # phase35's receiver stays for its header parser; the flasher's takes its name.
     shutil.copyfile("wifi/phase35/receiver.rs", wifi / "probe_receiver.rs")
     for src, dest in [("wifi/phase3/core.rs", "install.rs"), ("wifi/phase3/upload.rs", "upload.rs"),
-                      (HERE / "guard.rs", "guard.rs"), (HERE / "device.rs", "device.rs"),
+                      (HERE / "guard.rs", "guard.rs"), (HERE / "config.rs", "config.rs"),
+                      (HERE / "session_key.rs", "session_key.rs"), (HERE / "device.rs", "device.rs"),
                       (HERE / "receiver.rs", "receiver.rs"),
                       (HERE / ("mode.write.rs" if write else "mode.dry.rs"), "mode.rs")]:
         shutil.copyfile(src, wifi / dest)
@@ -57,9 +58,30 @@ mod probe_receiver;
 mod install;
 mod upload;
 mod guard;
+mod config;
+mod session_key;
 mod device;
 mod mode;
 mod receiver;"""))
+    code = main.read_text()
+    # Config: a valid record in the slot's last sector wins; else the values launch.py patched.
+    code = once(code, "fn load_config(name:&mut [u8;33],key:&mut [u8;64]){",
+                "fn load_config(name:&mut [u8;33],key:&mut [u8;64]){\n    if device::stored_config(name,key){return}")
+    # Session key: patched by launch.py when present, else made here from the chip RNG.
+    code = once(code, 'let why=if why.is_none() && access()==*b"00000000" {Some("No session key")} else {why};',
+                'let why=if why.is_none() && !ensure_key() {Some("No session key")} else {why};')
+    code += """
+fn ensure_key()->bool{
+    if access()!=*b"00000000" {return true}
+    let mut k=[0u8;8];
+    if !session_key::fill(bsp::fm1_ble::rng32,&mut k){return false}
+    for (i,b) in k.iter().enumerate(){
+        unsafe{core::ptr::addr_of_mut!(ACCESS).cast::<u8>().add(16+i).write_volatile(*b)}
+    }
+    true
+}
+"""
+    main.write_text(code)
 
 
 STUB_KIT = """#![no_std]
@@ -82,7 +104,7 @@ def typecheck(wifi, scratch):
     subprocess.run(["rustc", "--edition=2024", "--crate-type=lib", "--crate-name=kit",
                     "--emit=metadata", "--out-dir", scratch, scratch / "kit.rs"], check=True)
     for name in ("install.rs", "upload.rs", "probe_receiver.rs", "guard.rs", "device.rs",
-                 "mode.rs", "receiver.rs"):
+                 "mode.rs", "receiver.rs", "config.rs", "session_key.rs"):
         shutil.copyfile(wifi / name, scratch / name)
     shutil.copyfile("wifi/phase2/wire.rs", scratch / "wire.rs")
     (scratch / "check.rs").write_text("""#![no_std]
@@ -92,6 +114,8 @@ mod probe_receiver;
 mod install;
 mod upload;
 mod guard;
+mod config;
+mod session_key;
 mod device;
 mod mode;
 mod receiver;

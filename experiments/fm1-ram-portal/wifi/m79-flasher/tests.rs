@@ -17,6 +17,10 @@ mod wire;
 #[allow(dead_code)]
 mod guard;
 #[allow(dead_code)]
+mod config;
+#[allow(dead_code)]
+mod session_key;
+#[allow(dead_code)]
 mod receiver;
 
 use guard::{Audited, BOOT, Backend, DryRun, FLASHER_SLOT, Guard, Policy, Range, SLEEP3_TARGET};
@@ -369,4 +373,85 @@ fn protected_regions_hold_their_old_bytes() {
     let flash = &r.media().inner().bytes;
     assert!(flash[..0x4000].iter().all(|&b| b == 0x3c));
     assert!(flash[0xb9000..0xd9000].iter().all(|&b| b == 0xc3));
+}
+
+#[test]
+fn whole_slot_is_forbidden_for_writes_including_the_config_sector() {
+    let mut g = Guard::new(Raw::filled(), Policy::SLEEP3);
+    for at in (0xb9000u32..0xd9000).step_by(4096) {
+        g.restart();
+        assert!(!g.erase(at), "{at:#x}");
+        g.restart();
+        assert!(!g.program(at, &[0; 16]), "{at:#x}");
+    }
+    assert!(g.inner().log.is_empty());
+    assert!(config::AT >= 0xb9000 && config::AT + 4096 == 0xd9000);
+}
+
+fn record(ssid: &str, pass: &str) -> Vec<u8> {
+    let dir = std::env::temp_dir().join(format!("m79cfg{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let txt = dir.join("fake.txt");
+    std::fs::write(&txt, format!("ssid={ssid}\npassword={pass}\n")).unwrap();
+    let out = dir.join("sector.bin");
+    let path = file!().replace("tests.rs", "wifi_config.py");
+    let st = Command::new("python3").args(["-B", &path]).arg(&txt).arg("--out").arg(&out).status().unwrap();
+    assert!(st.success());
+    let data = std::fs::read(&out).unwrap();
+    let _ = std::fs::remove_dir_all(dir);
+    assert_eq!(data.len(), 4096);
+    assert!(data[config::LEN..].iter().all(|&b| b == 0xff));
+    data
+}
+
+#[test]
+fn config_record_from_the_host_tool_parses() {
+    let data = record("Test Net", "hunter22pass");
+    let raw: [u8; config::LEN] = data[..config::LEN].try_into().unwrap();
+    let (name, pass) = config::parse(&raw).unwrap();
+    assert_eq!(&name[..9], b"Test Net\0");
+    assert_eq!(&pass[..13], b"hunter22pass\0");
+    assert!(name[9..].iter().chain(&pass[13..]).all(|&b| b == 0));
+}
+
+#[test]
+fn config_record_defects_are_all_rejected() {
+    let good: [u8; config::LEN] = record("Net", "password1")[..config::LEN].try_into().unwrap();
+    assert!(config::parse(&good).is_some());
+    let blank = [0xffu8; config::LEN];
+    assert!(config::parse(&blank).is_none(), "erased sector");
+    let seal = |mut r: [u8; config::LEN]| {
+        let crc = config::crc32(&r[..109]).to_le_bytes();
+        r[109..].copy_from_slice(&crc);
+        r
+    };
+    for at in [0usize, 8, 9, 10, 11, 12, 20, 45, 60, 109] {
+        let mut r = good;
+        r[at] ^= 1;
+        assert!(config::parse(&r).is_none(), "bit flip at {at}");
+    }
+    // Valid CRC, invalid content.
+    let mut r = good; r[9] = 0; assert!(config::parse(&seal(r)).is_none(), "empty ssid");
+    let mut r = good; r[9] = 33; assert!(config::parse(&seal(r)).is_none(), "long ssid");
+    let mut r = good; r[10] = 7; assert!(config::parse(&seal(r)).is_none(), "short password");
+    let mut r = good; r[8] = 2; assert!(config::parse(&seal(r)).is_none(), "version");
+    let mut r = good; r[13] = 0; assert!(config::parse(&seal(r)).is_none(), "NUL inside ssid");
+    let mut r = good; r[40] = b'x'; assert!(config::parse(&seal(r)).is_none(), "junk after ssid");
+    let mut r = good; r[12] = 0x80; assert!(config::parse(&seal(r)).is_none(), "non-ASCII");
+}
+
+#[test]
+fn session_key_comes_from_the_rng_only() {
+    let alphabet = |k: &[u8; 8]| k.iter().all(|c| c.is_ascii_alphanumeric() || *c == b'-' || *c == b'_');
+    let mut seed = 0x1234_5678u32;
+    let mut lcg = || { seed = seed.wrapping_mul(1664525).wrapping_add(1013904223); seed };
+    let (mut a, mut b) = ([0u8; 8], [0u8; 8]);
+    assert!(session_key::fill(&mut lcg, &mut a) && session_key::fill(&mut lcg, &mut b));
+    assert!(alphabet(&a) && alphabet(&b) && a != b && &a != b"00000000");
+    // A dead source (same word, or nothing but zeros) is refused, not turned into a key.
+    let mut k = [0u8; 8];
+    assert!(!session_key::fill(|| 0, &mut k));
+    assert!(!session_key::fill(|| 0xdead_beef, &mut k));
+    let mut n = 0u32;
+    assert!(session_key::fill(|| { n += 1; if n < 7 { 5 } else { n } }, &mut k), "recovers after a stuck start");
 }

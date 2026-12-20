@@ -27,3 +27,20 @@ impl Backend for Chip {
 pub fn chip_ok() -> bool {
     matches!(flash_jedec() & 0xff_ffff, 0x856014 | 0xb36014) && flash_capacity() == 1 << 20
 }
+
+/// The stored Wi-Fi record, if the slot's last sector holds a valid one. A read only: the
+/// slot is never written by the app (see guard.rs).
+pub fn stored_config(name: &mut [u8; 33], pass: &mut [u8; 64]) -> bool {
+    let mut raw = [0u8; crate::config::LEN];
+    if !read(crate::config::AT, &mut raw) {
+        return false;
+    }
+    match crate::config::parse(&raw) {
+        Some((n, p)) => {
+            *name = n;
+            *pass = p;
+            true
+        }
+        None => false,
+    }
+}

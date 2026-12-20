@@ -30,6 +30,23 @@ To run: copy the app to `wifi/phase2/recovery.app` (gitignored), then use the on
 
 Check a package on the host first: `python3 -B wifi/m79-flasher/inspect_pkg.py PACKAGE.fwsc` (SHA-256 against the analyzer's known Sleep 3 hash, `--allow-unknown` otherwise). Container as phase3: identity `FM-1_015`, one raw `flash.bin` at file offset `0x400`, length `0x93000`. The first written sector is at file offset `0x4414` (`0x400 + 20 + 0x4000`). The device repeats every check; it also refuses unknown chips (JEDEC `856014` or `B36014`, 1 MiB) and bodies over 2 MiB.
 
+## Wi-Fi config and session key (MB-loaded app)
+
+MB pins the app's length and SHA-256, so nothing can be patched into the app per device. Instead:
+
+- **Config record** in the slot's last sector `[0xD8000, 0xD9000)`, after the pinned length (MB reads only the pinned length, so trailing data is accepted; the app must be at most `0x1F000` = 126,976 B). 113 bytes: magic `FM1WCFG1`, version 1, lengths, SSID[33], password[64], CRC-32 (zlib); the rest `0xFF`. Layout in `config.rs`. The app only reads it; the slot stays forbidden for writes.
+- **Precedence:** a valid record wins; otherwise the values `launch.py` patched into the app (`run-ram` path); otherwise the on-screen typing.
+- **Session key:** if `launch.py` patched one, it is used; otherwise the app makes 8 base64url characters from the chip RNG (`rng32`, 48 bits) after Wi-Fi is up and shows it in the QR/URL. No key is compiled in. A dead RNG gives "No session key".
+
+Host tool (takes the `wifi.txt` path; output holds the password in clear, mode 600, keep it in `scratch/`):
+
+```sh
+python3 -B wifi/m79-flasher/wifi_config.py PATH/wifi.txt --app scratch/m79-flasher/flasher-dry.app --out scratch/m79-flasher/slot.bin
+python3 -B wifi/m79-flasher/wifi_config.py PATH/wifi.txt --out scratch/m79-flasher/config-sector.bin   # sector only, for 0xD8000
+```
+
+`slot.bin` is the 128 KiB image for `0xB9000`: app, `0xFF` padding, config sector. The pin (`PIN_LEN` = app size, SHA-256 of the app) is unchanged by it. Untested on a device.
+
 ## Protocol and recovery
 
 Page: `POST /check` (whole file) returns `{"id","first","count","dry"}`, then `POST /sector/{id}/{n}` for each sector in order, each answered `{"done","dry","erased","denied"}`. A sector already matching flash is not erased. An interrupted write (power cut, Wi-Fi drop, a failed read-back) leaves a partial image; uploading again repairs it, since `/check` restarts the plan and only differing sectors are rewritten. The flasher's slot and MB are never touched, so the flasher can always start again. Host tests cut power at several points and re-upload.
