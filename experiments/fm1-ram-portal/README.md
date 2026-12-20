@@ -31,6 +31,11 @@ tcp.rs 源自 apps/share/tcp.rs，缩小缓存。其余未修改源文件见上�
 
 [Joint sizing and evidence](m61/README.md) shows the smallest full model exceeds the slot by 1,729 B. Keep the FM-1 off. The USB instructions above do not apply to M61.
 
+## M74 offline RF comparison
+
+[The RF operation stream study](m74/README.md) compares complete costs including replay code and data.
+[WL82 hardware evidence](docs/research/m74-hardware.md) explains why hopping, ACK and CRC earn no size credit.
+
 ## M68 offline BLE peripheral
 
 [Virtual central and joint measurements](m68/README.md) cover a 90,112 B mock transfer. The packed model exceeds the slot by 3,655 B. No hardware access.

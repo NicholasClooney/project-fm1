@@ -16,3 +16,4 @@
 - [m50-receiver.md](m50-receiver.md) compares checked boot, radio, echo and equivalent C and Rust GATT receivers on PI32v2.
 - [jieli-rf.md](jieli-rf.md) measures JieLi VCO and trim dependencies and mixed BSP links against M47.
 - [ram-layout.md](ram-layout.md) checks PI32v2 decoder reuse, BLE vector conflicts and APP1 staging.
+- [m74-hardware.md](m74-hardware.md) checks WL82 hopping, ACK, retry and CRC against the offline peripheral model.
