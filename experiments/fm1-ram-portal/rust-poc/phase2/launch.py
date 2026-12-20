@@ -30,14 +30,16 @@ def prepare(app,config,token=lambda:secrets.token_bytes(6)):
     if key==b'00000000': raise ValueError('Refusing an all-zero session key, retry')
     code=code.replace(tag,tag[:16]+key)
     return code+b'APP1' +crc(code)+bytes([1,1])
-def main():
-    a=argparse.ArgumentParser()
-    a.add_argument('config',type=P,nargs='?',default=P('wifi.txt'))
-    a.add_argument('--run',action='store_true')
-    args=a.parse_args()
-    img=prepare(P(__file__).with_name('recovery.app').read_bytes(),args.config.read_bytes())
-    if not args.run:
-        print('APP1 and config valid. Dry run only.')
+def session_key(img):
+    return img[img.index(b'FM1-LINK-SESSION')+16:][:8].decode()
+def announce(img):
+    key=session_key(img)
+    return 'Session key: %s  open http://<IP on the FM-1 screen>/#%s'%(key,key)
+def run(config,app,go):
+    img=prepare(app.read_bytes(),config.read_bytes())
+    print(announce(img))
+    if not go:
+        print('APP1 and config valid. Dry run only. This dry run key is not reused by --run.')
         return
     exe=find_flasher()
     if not exe: raise SystemExit('M-Flasher missing')
@@ -45,4 +47,10 @@ def main():
         path=P(folder)/'session.app'
         with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'wb') as f:f.write(img)
         subprocess.run([exe,'run-ram',str(path),'--addr','0x01C30000'],check=True)
+def main():
+    a=argparse.ArgumentParser()
+    a.add_argument('config',type=P,nargs='?',default=P('wifi.txt'))
+    a.add_argument('--run',action='store_true')
+    args=a.parse_args()
+    run(args.config,P(__file__).with_name('recovery.app'),args.run)
 if __name__=='__main__':main()

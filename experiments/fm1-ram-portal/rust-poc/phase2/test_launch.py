@@ -32,4 +32,23 @@ class SessionKey(unittest.TestCase):
     def test_default_token_leaves_no_placeholder(self):
         self.assertNotIn(SESSION,launch.prepare(image(),CONFIG))
 
+class Announce(unittest.TestCase):
+    def test_shows_the_key_written_into_the_image(self):
+        out=launch.prepare(image(),CONFIG,lambda:b'\x01\x02\x03\x04\x05\x06')
+        self.assertEqual(launch.session_key(out),'AQIDBAUG')
+        self.assertEqual(launch.announce(out),'Session key: AQIDBAUG  open http://<IP on the FM-1 screen>/#AQIDBAUG')
+    def test_main_prints_on_stdout_only_for_a_dry_run(self):
+        import io,contextlib,tempfile,pathlib,os
+        with tempfile.TemporaryDirectory() as d:
+            d=pathlib.Path(d)
+            (d/'wifi.txt').write_bytes(CONFIG)
+            (d/'recovery.app').write_bytes(image())
+            before=sorted(os.listdir(d))
+            buf=io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                launch.run(d/'wifi.txt',d/'recovery.app',False)
+            self.assertEqual(sorted(os.listdir(d)),before)
+            self.assertRegex(buf.getvalue(),r'Session key: [A-Za-z0-9_-]{8}  open http://')
+            self.assertIn('Dry run only',buf.getvalue())
+
 if __name__=='__main__':unittest.main()
