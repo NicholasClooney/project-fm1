@@ -7,7 +7,8 @@
 | Device hotspot, scanning, BLE receive, persisting the network, flashing | open | not implemented in the current lab |
 | Wireless backup of the full flash via the Rust portal (Backup 02, `rust-poc/phase2`) | compared on hardware | User reports identical 1 MiB USB and Wi-Fi images. Reboot and save checks remain unconfirmed. No restore tested here. |
 | Upload a phone-selected `.fwsc`, verify it, install by sector and rehearse interrupted recovery | planned first | [Phase 03](../development/phase03-install.md) uses synthetic Flash on the host and sizes the full Wi-Fi path. |
-| Standalone Wi-Fi browser Recovery without third-party author changes, if compatible with most firmware | preferred | [Decision](../decisions/2026-12-20-recovery-order.md) allows parallel Phase 05 research. Coverage and bootability remain unknown. |
+| Full Wi-Fi Loader for one adapted firmware version | selected for v1/PoC | [Decision](../decisions/2026-12-20-recovery-order.md) prioritizes scanning a QR code and using a phone browser. Phase 03 only simulates the flow on the host and measures build size. No device writes. |
+| Support most third-party firmware without author changes | later improvement | Phase 05 can research compatibility in parallel. Candidate gaps do not establish that a resident loader can boot or survive updates. |
 | Minimal BLE MIDI SysEx loader into RAM, or a receive entry in our own Tidepool | fallback only | Needs a separate sender. [Slim sizing](../research/slim-wireless-loader.md) gives D 25867 B and E 23326 B LZMA, both over the 16 KiB boot region. |
 | 64 KiB recovery region at `[0xC2000, 0xD2000)` instead of `[0xB9000, 0xC9000)` | open | [hub screen](../research/hub-catalog-screen.md): no overlap in four checked projects; not safety-certified |
 | Wireless flashing, permanent install, dynamic migration, hotspot provisioning | open | not available; no mechanism to verify download provenance (CRC only detects transfer errors) |
