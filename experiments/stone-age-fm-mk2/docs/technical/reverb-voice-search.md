@@ -1,0 +1,8 @@
+# Voice search under the r4-08 reverb
+
+Summary: `candidates/search_other_reverb.py` restarts the 'other'-stem voice search from the top 20 points of `other_raw`, scoring each point after the r4-08 hall reverb (rt60 2.5 s, wet 0.9). It plateaued at loss 1.1824 and no point beat the r4-08 control on the ear model, so no round was built (M29).
+
+- Run: `nohup uv run python -m candidates.search_other_reverb --seed-from SRC.jsonl --stem STEM.wav --notes NOTES.json --workers 10 > scratch/search_other/other_reverb.out 2>&1 &`. Cached and resumable in `scratch/search_other/other_reverb.jsonl`; start, best-loss trajectory and end go to `other_reverb.trajectory.log`. Stops at a 2 h wall cap or when the best loss gains under 0.005 in 30 min (`Plateau`, tested with an injected clock).
+- Result: the 20 seeds scored 1.4517 under the reverb (their dry loss was about 1.149); 288129 new evaluations in 1938 s with 10 workers brought the best to 1.1824. Stopped by the plateau rule (gain 0.0047 in the last 30 min).
+- Ranking: `candidates/build_round9.py` renders the 400 best points like r4-08 (cleaned V7 notes midi >= 66, level fitted +6 dB) and ranks with the ear model. Control r4-08 ear 1.90; best searched point 1.70; none above the control, so no round 9. The script builds `scratch/rounds/round9/candidates` (round 9: `build_rounds.py` owns 5 to 7, the sweep reverb round is 5) when any point beats the control with pairwise corr below 0.98.
+- Notes: the search scores the voice against the raw notes, the round plays the cleaned set, as r4-08 did. The ear model is weak (see [reverb-sweep.md](reverb-sweep.md)), so "no improvement" means only that the model does not favour them; the loss gain over the dry search is not audible evidence either way.

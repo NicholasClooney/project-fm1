@@ -9,3 +9,4 @@
 - [layer-rounds.md](layer-rounds.md): rounds 5 to 7, anchor plus one FM layer, search against the Demucs other stem, phone review.
 - [level-and-space.md](level-and-space.md): high-band level fit, reverb/delay search, what the FM1 can reproduce, round 4.
 - [reverb-sweep.md](reverb-sweep.md): reverb sweep around r4-08 (289 cells), scoring, the reverb review round, which settings the FM1 CCs can reproduce.
+- [reverb-voice-search.md](reverb-voice-search.md): voice search scored after the r4-08 reverb, plateau stopper, round 9 builder (no point beat r4-08).
