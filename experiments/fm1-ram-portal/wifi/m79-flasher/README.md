@@ -101,3 +101,11 @@ export PI32V2_RUST="$PWD/rust/pi32v2-rust-1.100.1-1-macos-arm64"
 ```
 
 Each archive unpacks to one folder; the variables point at that folder, as absolute paths. The Rust tree carries its vendored crates (`lib/rustlib/src/rust/library/vendor`), so the build needs no network. On macOS, if Gatekeeper blocks a tool, run `xattr -dr com.apple.quarantine llvm rust` (a `gh` or `curl` download usually has no quarantine flag). Newer releases exist (LLVM `23.1.8-3`, Rust `1.100.1-2`); the numbers in these READMEs were measured with the pair above, so use it when comparing sizes. Several worktrees can share one toolchain through the two variables.
+
+## Keep variants (M81 part B)
+
+New variants that rewrite the flasher into the slot `placements.json` gives for the flashed firmware. The default build above is unchanged. Design, protocol fields (`X-FM1-Keep: lose`, `keep`, `kept`), sizes and limits: [decision](../../docs/decisions/2026-12-21-flasher-self-preserve.md).
+
+- Build: `python3 -B wifi/m79-flasher/build_keep.py [--write] [--placements PLACEMENTS.json]` writes `scratch/m81-flasher/keep-unpacked-{dry,write}.app` (sealed, never commit). `--check` type-checks the overlay.
+- Files: `keep.rs` (logic), `keep_env.rs` (device RAM image and reinstall), `keep_table.py` (table to Rust), `keep_seal.py` (seal and `.data` fixup), `guard.keep.rs`, `receiver.keep.rs`, `tests_keep.rs`, `test_keep.py`.
+- **For part D (e2e sim):** include `guard.keep.rs` and `receiver.keep.rs` in place of `guard.rs` and `receiver.rs`, add `keep.rs`, and give the sim its own `keep_table` (`lookup`, `SECTORS`, `SLOTS`, `VARIANT`, from `keep_table.py` or by hand) and `keep_env` (`source()`, `config()`). `tests_keep.rs` shows the wiring over a raw NOR model. Send the header `X-FM1-Keep: lose` to accept a loss.

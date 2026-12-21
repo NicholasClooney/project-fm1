@@ -1,5 +1,13 @@
 # Changelog
 
+## Wi-Fi flasher keeps itself after flashing new firmware
+
+`v0.102.0` · 2026-12-21 · Feature
+
+- New `wifi/m79-flasher` keep build (`build_keep.py`, unpacked variant): after the last sector the flasher rewrites itself into the slot `placements.json` gives for that firmware, verifies it and reports `kept` in the reply.
+- A firmware without a placement is refused (409) unless the request carries `X-FM1-Keep: lose`. The same app can reinstall itself from a USB MIDI request (`FM1-REINSTALL-V1`).
+- Host-tested only, nothing has run on a device. The packed variant is not built yet: the unpacked stub cannot copy its packed bytes from RAM.
+
 ## MB finds the Wi-Fi flasher in any per-firmware slot
 
 `v0.101.0` · 2026-12-21 · Feature

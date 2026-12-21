@@ -29,8 +29,12 @@ def main():
                 js = Path(tmp) / "page.js"
                 js.write_text(page[page.index("<script>") + 8:page.index("</script>")])
                 run("node", "--check", js)
+        keep = Path(tmp).resolve() / "tests_keep"
+        run("rustc", "--edition=2024", "--test", HERE / "tests_keep.rs", "-o", keep)
+        run(keep, "--test-threads=1")
     run(sys.executable, "-B", "-m", "unittest", "discover", "-s", HERE, "-p", "test_*.py")
     run(sys.executable, "-B", HERE / "build.py", "--check")
+    run(sys.executable, "-B", HERE / "build_keep.py", "--check")
 
 
 if __name__ == "__main__":
