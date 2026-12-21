@@ -19,3 +19,4 @@
 - [wl82-rf-hardware.md](wl82-rf-hardware.md) checks WL82 hopping, ACK, retry and CRC against the offline peripheral model.
 - [M73 fused PLAY](fused-play-image.md) compares calibrated Both LTO links, in-place expansion and static memory.
 - [m78-minimal-boot.md](m78-minimal-boot.md) records the variant E build, RAM test, audit and the missing physical radio backend.
+- [wifi-flasher-size.md](wifi-flasher-size.md): M80 size cuts for the Wi-Fi flasher: measured options, combos, recommended stack.
