@@ -22,6 +22,36 @@ The wish is the last part of the user-usable VM, but it is busy: panel data at 0
 
 Current result (catalog 2026-12-20 12:17 UTC): packed fits AMB-1 1.3.3 (0xCE000), FMini-1 2.6.0 (0xCE000), Mutable Dreams 2.5 (0xCC000) and Sleep 3 (0xCE000). Unpacked fits AMB-1 (0xBD000), FMini-1 (0xBD000) and Sleep 3 (0xBD000). The other reviewed Top 10 have no free run that large. The remaining 519 hashes need review.
 
+## User notices and extra fields
+
+`notices` (occupies, overwrites, risk, reinstall) are plain user-facing strings for the phone page. Each variant also has `kib`, `range` (inclusive end, e.g. `0xCE000-0xDBFFF`) and `affects`. `affects` names the user data stored right after the slot (Sleep 3 panel presets, AMB-1 panel settings, FMini-1 preset banks, Mutable Dreams preferences): the first thing a spill-over or a growing neighbour would hit. Both are null when unsupported. Additive, schema stays 1.
+
+## Front of the VM vs the end
+
+The front is [0x93000, ...), 12 KiB unclaimed in the reviewed profiles up to Sleep 3's objects at 0x97000, and fm1-dock starts at 0x96000.
+
+| | Front (from 0x93000) | End (current choice, flush below the busy tail) |
+|---|---|---|
+| Free space | Only 12 KiB (0x93000-0x96000) in Sleep 3, 3 sectors. Far below 14 sectors. fm1-dock starts at 0x96000, FM1 Open V14 claims 0x7C000-0xFF000 (so nothing is free there) | 14 and 31 sector runs exist for four reviewed versions |
+| App growth | The application slot is [0x4000, app_end) and app_end can sit anywhere up to 0xE0000, so a bigger build grows over the front | Growth reaches the end last |
+| Loader cleanup | Sleep 3 slot-switch cleanup erases from 0x93000 (up to the old app end, for example [0x93000, 0xCE000)) | The cleanup range can still reach it (0xCE000 is its exact end, nothing beyond is erased in the reviewed case) |
+| Verdict | Not usable as a default. Too small, and the most exposed to growth and cleanup | Used where a reviewed free run exists, else unsupported |
+
+Front space could only host a flasher if the slot were shorter than 12 KiB, which neither variant is. Both stay at the end of the reviewed free runs.
+
+## Other ways to learn runtime writes (options, none run)
+
+Source review is slow and partial. Alternatives that need no new reading of source:
+
+- Emulator sector trace: run the firmware in the existing emulator (`emu`), log every flash erase and program, exercise the UI paths, and turn the trace into a write map. Covers computed addresses that source reading misses, but only the paths exercised.
+- Device before/after diff: back up the flash, use the firmware, read it back and diff the sectors. Real hardware behaviour, including the platform loader. Needs the device, so it is not done here and needs the user's confirmation on the spot ([device test rules](wifi-flasher-device-test.md)).
+
+Either result would feed `reviewed` profiles and the same table. Recorded in ideas.md. Hardware block protection is also recorded there: firmware can clear the bits and protected writes are silently lost.
+
+## Upstream lever: fm1-base
+
+Most firmware builds on fm1-base. If its flash API refuses a reserved range, every rebuilt firmware keeps the flasher safe. Draft and proposal: [fm1-base reserved range](fm1-base-reserved-range.md).
+
 ## Limits
 
 - Provisional: partial source review, not matched to package contents, same limits as [loader-gap-scan](loader-gap-scan.md).

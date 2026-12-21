@@ -11,3 +11,4 @@
 - [Wi-Fi flasher v1](wifi-flasher-v1.md): design of our standalone flasher (MB menu entry, resident slot, Tidepool Sleep 3 as first target).
 - [Wi-Fi flasher device test](wifi-flasher-device-test.md): three user-confirmed steps (RAM dry run, backup and slot write, one real firmware), stop conditions and rescue.
 - [Flasher placements](flasher-placements.md): M81 per-firmware-version slot table for the packed and unpacked Wi-Fi flasher (`placements.json`).
+- [fm1-base reserved range](fm1-base-reserved-range.md): draft change and maintainer note so the base flash API refuses a reserved flasher range.

@@ -47,6 +47,14 @@ class Placements(unittest.TestCase):
         self.assertEqual(mutable["unpacked"]["status"], "unsupported")
         self.assertEqual(self.by_name["SLOOP"]["packed"]["status"], "unsupported")
 
+    def test_additive_fields(self):
+        self.assertEqual(set(self.data["notices"]), {"occupies", "overwrites", "risk", "reinstall"})
+        s3 = self.by_name["Tidepool Sleep 3"]["packed"]
+        self.assertEqual((s3["kib"], s3["range"], s3["affects"]),
+                         (56, "0xCE000-0xDBFFF", "Sleep 3 panel presets"))
+        bad = self.by_name["SLOOP"]["unpacked"]
+        self.assertEqual((bad["kib"], bad["range"], bad["affects"]), (124, None, None))
+
     def test_new_hash_in_catalog_needs_review(self):
         catalog = {"firmwares": [dict(id="new", name="NEW", version="9", sha256="ab" * 32)]}
         data = pl.build(catalog, "x")

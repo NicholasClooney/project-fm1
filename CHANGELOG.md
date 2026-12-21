@@ -1,5 +1,12 @@
 # Changelog
 
+## Placement table notices
+
+`v0.100.0` · 2026-12-21 · Feature
+
+- `placements.json` now carries user-facing notices and, per flasher slot, its size, address range and the data stored next to it.
+- New notes compare the front and the end of the VM and draft a reserved-range change for fm1-base. Nothing is proposed upstream yet.
+
 ## Phone can reinstall the Wi-Fi flasher over USB MIDI
 
 `v0.99.0` · 2026-12-21 · Feature
