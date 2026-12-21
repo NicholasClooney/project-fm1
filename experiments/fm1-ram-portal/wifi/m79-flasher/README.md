@@ -34,7 +34,7 @@ The package engine is `engine.rs`, derived from `phase3/core.rs` (which stays th
 
 ## Hub picker variant
 
-`build.py --hub` (with or without `--write`) builds the same app with `hub_page.py`'s page: pick FM-1 firmware from the Firmware Hub, see our compatibility verdict, download and check it in the browser, then upload as above. Output `flasher-dry-hub.app` / `flasher-write-hub.app` (+12,784 B). The default page and app are unchanged. Details, schema of the compatibility list and tests: [Hub picker](../../docs/development/hub-picker.md).
+`build.py --hub` (with or without `--write`) builds the same app with `hub_page.py`'s page: pick FM-1 firmware from the Firmware Hub, see our compatibility verdict, download and check it in the browser, then upload as above. Output `flasher-dry-hub.app` / `flasher-write-hub.app` (+13,552 B). The default page and app are unchanged. Details, schema of the compatibility list and tests: [Hub picker](../../docs/development/hub-picker.md).
 
 ## Measured build (PI32v2 LLVM 23.1.8-1, Rust 1.100.1-1)
 

@@ -19,7 +19,7 @@ Ported rule for rule from `engine.rs` (the container layout in `tools/fwsc.py` i
 
 ## Placement list (M81's `placements.json`, schema 1)
 
-The page reads M81's `recovery/hub/report/placements.json` (305 KB) from raw GitHub on `main`; the URL is the single constant `COMPAT_URL` in `hub_page.py`. Shape: `{schema, generated, catalog, sizes, notices:{occupies,overwrites,risk,reinstall}, versions:[{sha256, name, version, reviewed, packed:{status, slot, sectors, kib, range, affects, reason}, unpacked:{...}}]}`. `packed` and `unpacked` are the two flasher variants (self-extracting 56 KiB, plain 124 KiB). Our own earlier schema is gone.
+The page reads M81's `recovery/hub/report/placements.json` (305 KB) from raw GitHub on `main`; the URL is the single constant `COMPAT_URL` in `hub_page.py`. Shape: `{schema, generated, catalog, sizes, notices:{occupies,overwrites,risk,reinstall}, versions:[{sha256, name, version, reviewed, packed:{status, slot, sectors, kib, range, overwrites, next_to, reason}, unpacked:{...}}]}`. `packed` and `unpacked` are the two flasher variants (self-extracting 56 KiB, plain 124 KiB). Our own earlier schema is gone.
 
 **Matching.** By the package `sha256` (the catalog's, which the download is checked against). Not by id or version.
 
@@ -34,7 +34,9 @@ The page reads M81's `recovery/hub/report/placements.json` (305 KB) from raw Git
 
 "Needs review" is mapped to unverified, not unsupported, because nothing says the firmware is bad, only that nobody has read its write map. This follows the [support policy](../decisions/2026-12-20-wifi-v1-support.md): nothing reads as supported without a reviewed slot.
 
-**Required confirmation.** After a Hub package passes the browser checks, **Check package stays locked** until the user ticks "I have read this". The page shows `notices.occupies`, `overwrites`, `risk` and `reinstall` verbatim, a variant selector (only variants with status `ok`) and, for the chosen one, `kib`, `sectors`, `range` and `affects` verbatim; an unverified package shows that no placement is reviewed. Changing the selection, picking another entry or choosing a file hides it again. A file chosen with the manual picker is not matched to a placement and gets no notice (the fallback is as before).
+**Required confirmation (both paths).** Check package stays locked until the user ticks "I have read this", and any change of selection or file hides the step and locks it again.
+- *Hub package* (after the browser checks pass): the four `notices` (`occupies`, `overwrites`, `risk`, `reinstall`) verbatim, a variant selector (only variants with status `ok`) and, for the chosen variant, size (`kib`, `sectors`), `range` and `overwrites` verbatim. The impact line is the variant's `overwrites` (what is actually erased); until M81's rename an older file's `affects` is read instead. `next_to` (the neighbouring data) is not shown. An unverified package says no placement is reviewed and carries a warning.
+- *File from the picker*: the same four notices, no per-version numbers (no placement is matched). The text is the loaded `placements.json` notices; if that file is unavailable (offline) a built-in copy in `hub_ui.js` (`HUB_NOTICES`, M81's notices at `m81-placement` `1dde89c`) is used, so a manual flash is never unguarded. The built-in copy can drift from M81's text; the loaded file wins.
 
 ## Tests
 
@@ -43,11 +45,11 @@ python3 -B wifi/m79-flasher/check.py     # includes hub_page.py syntax and node 
 uv run --no-project --with playwright python3 -B wifi/m79-flasher/hub_browser.py   # headless Chrome, mocked Hub
 ```
 
-`test_hub_core.js` runs the port on 24 `fixture_real.py` packages (2 accepted, 22 refused as `tests.rs` expects) and SHA-256 on random inputs against Node's. `hub_browser.py` (fixture `hub_placements_fixture.json`: M81's notices and three real entries, re-keyed to mock package hashes) builds `hub_host.rs`, which is the flasher's real receiver, guard and engine on a 1 MiB RAM flash (dry and write), serves the Hub page, and answers `catalog.json`, the compatibility list and the packages from mocks (every other off-host request is refused and fails the test; no live Hub). It covers list order and filter, the unsupported block, the unverified path, the confirmation text verbatim and its lock, a wrong hash, a bad package, a whole dry run and a whole write checked byte for byte (window equals the package, 0xA5 elsewhere), the one-read-a-day cache, and the offline fallback. One manual fetch of the live catalog and one package header was used to read the schema; the catalog is not committed.
+`test_hub_core.js` runs the port on 24 `fixture_real.py` packages (2 accepted, 22 refused as `tests.rs` expects) and SHA-256 on random inputs against Node's. `hub_browser.py` (fixture `hub_placements_fixture.json`: M81's notices and three real entries plus one copy on the old `affects` name, re-keyed to mock package hashes) builds `hub_host.rs`, which is the flasher's real receiver, guard and engine on a 1 MiB RAM flash (dry and write), serves the Hub page, and answers `catalog.json`, the compatibility list and the packages from mocks (every other off-host request is refused and fails the test; no live Hub). It covers list order and filter, the unsupported block, the unverified path, the confirmation text verbatim and its lock on both paths (the manual path with loaded notices and with the built-in copy), the `affects` fallback, a wrong hash, a bad package, a whole dry run and a whole write checked byte for byte (window equals the package, 0xA5 elsewhere), the one-read-a-day cache, and the offline fallback. One manual fetch of the live catalog and one package header was used to read the schema; the catalog is not committed.
 
 ## Size
 
-Measured with the PI32v2 toolchain (LLVM 23.1.8-1, Rust 1.100.1-1): the hub page adds 12,784 B (dry) and 12,784 B (write). Dry `flasher-dry-hub.app` 111,248 B, write `flasher-write-hub.app` 107,096 B, both inside the 126,976 B slot (15,728 B and 19,880 B spare). Default dry and write apps are byte-identical to before. Not run on a device. The page lives in the app image, so a slot-size change must count it.
+Measured with the PI32v2 toolchain (LLVM 23.1.8-1, Rust 1.100.1-1): the hub page adds 13,552 B (dry and write). Dry `flasher-dry-hub.app` 112,016 B, write `flasher-write-hub.app` 107,864 B, both inside the 126,976 B slot (14,960 B and 19,112 B spare). Default dry and write apps are byte-identical to before. Not run on a device. The page lives in the app image, so a slot-size change must count it.
 
 ## Limits
 

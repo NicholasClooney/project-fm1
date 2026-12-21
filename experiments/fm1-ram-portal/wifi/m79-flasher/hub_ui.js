@@ -5,6 +5,14 @@ const hubBox = $('hubbox'), hubQ = $('hubq'), hubSel = $('hubsel'), hubNote = $(
 const hubRes = $('hubres'), hubMsg = $('hubmsg'), hubSrc = $('hubsrc'), hubConf = $('hubconf'), hubRead = $('hubread');
 const hubVar = $('hubvar'), hubVarTxt = $('hubvartxt');
 const RANK = { supported: 0, unverified: 1, unsupported: 2 };
+// Used when placements.json cannot be loaded (offline), so a manual flash is never unguarded. Copy of M81's
+// notices at m81-placement; the loaded file wins.
+const HUB_NOTICES = {
+  "occupies": "The Wi-Fi flasher keeps a copy of itself in a reserved block of the synth's user memory, chosen for the firmware you have installed.",
+  "overwrites": "Installing it overwrites only space the reviewed firmware map shows as unused.",
+  "risk": "The firmware itself can write over this block later, for example when it saves presets or samples. If that happens the flasher stops working until it is reinstalled.",
+  "reinstall": "Reinstall the flasher from the phone over USB MIDI. This also works when the flasher's self-check fails."
+};
 let hubList = [], hubNotices = null, hubStaged = null;
 async function hubJson(url) {
   const r = await fetch(url, { credentials: 'omit' });
@@ -128,23 +136,31 @@ function hubVariant() {
   const v = hubList[hubSel.value].place;
   const x = v && v[hubVar.value];
   hubVarTxt.textContent = x ? 'Flasher variant: ' + hubVar.value + '\nSize: ' + x.kib + ' KiB, ' + x.sectors + ' sectors\nRange: ' + x.range +
-    '\nAffects: ' + x.affects : 'No reviewed flasher placement for this firmware: its size, range and affected data are unknown.';
+    '\nOverwrites: ' + (x.overwrites ?? x.affects) : 'No reviewed flasher placement for this firmware: its size, range and affected data are unknown.';
 }
+// f is the Hub entry, or null for a file from the picker: the four generic notices, no per-version numbers.
 function hubConfirm(f) {
-  $('hubwarn').textContent = f.status === 'unverified' ? 'Not verified: ' + f.note : '';
-  for (const k of ['occupies', 'overwrites', 'risk', 'reinstall']) $('hub' + k).textContent = String(hubNotices[k]);
+  $('hubwarn').textContent = f && f.status === 'unverified' ? 'Not verified: ' + f.note : '';
+  const n = hubNotices || HUB_NOTICES;
+  for (const k of ['occupies', 'overwrites', 'risk', 'reinstall']) $('hub' + k).textContent = String(n[k]);
   hubVar.textContent = '';
   for (const k of ['packed', 'unpacked']) {
-    if (!(f.place && f.place[k] && f.place[k].status === 'ok')) continue;
+    if (!(f && f.place && f.place[k] && f.place[k].status === 'ok')) continue;
     const o = document.createElement('option');
     o.value = k;
     o.textContent = k + ' (' + f.place[k].kib + ' KiB)';
     hubVar.append(o);
   }
   hubVar.hidden = !hubVar.options.length;
-  hubVariant();
+  if (f) hubVariant();
+  else hubVarTxt.textContent = '';
   hubRead.checked = false;
   hubConf.hidden = false;
 }
 hubVar.onchange = hubVariant;
 hubRead.onchange = () => { pkg = hubRead.checked ? hubStaged : null; reset(); };
+function hubManual(f) {
+  if (!f) return;
+  hubStaged = f;
+  hubConfirm(null);
+}

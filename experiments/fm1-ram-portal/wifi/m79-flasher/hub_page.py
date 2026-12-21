@@ -54,7 +54,7 @@ def hub_page(write):
     t = replace(t, '<input id="file" aria-label="Firmware package"', BOX + '<input id="file" aria-label="Firmware package"')
     t = replace(t, "let plan,last\n", "let plan,last,pkg\n")
     t = replace(t, "check.disabled=!file.files.length", "check.disabled=!pkg")
-    t = replace(t, "file.onchange=reset", "file.onchange=()=>{pkg=file.files[0]||null;hubClear();reset()}")
+    t = replace(t, "file.onchange=reset", "file.onchange=()=>{pkg=null;hubClear();hubManual(file.files[0]);reset()}")
     t = replace(t, "await action(file.files[0])", "await action(pkg)")
     script = (HERE / "hub_core.js").read_text() + (HERE / "hub_ui.js").read_text()
     # Whole-line comments stay in the sources, not in the device image.

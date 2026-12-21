@@ -33,7 +33,7 @@ import fixture_real  # noqa: E402
 
 # Distinct identities give distinct SHA-256s, which is what placements.json is keyed by.
 PACKAGES = {name: fixture_real.package(case, b"FM-1_86%02d" % n) for n, (name, case) in enumerate(
-    [("good", ""), ("maybe", ""), ("bad", ""), ("broken", "head-junk"), ("tamper", ""), ("wide", "one")])}
+    [("good", ""), ("maybe", ""), ("bad", ""), ("broken", "head-junk"), ("tamper", ""), ("wide", "one"), ("legacy", "")])}
 
 
 def entry(key, **extra):
@@ -44,7 +44,7 @@ def entry(key, **extra):
 
 
 CATALOG = {"license": {"license": "CC-BY-4.0"}, "firmwares": [
-    entry("good"), entry("maybe"), entry("bad"), entry("broken"),
+    entry("good"), entry("maybe"), entry("bad"), entry("broken"), entry("legacy"),
     entry("tamper", sha256="0" * 64),
     entry("wide", devices=["m-vave-smk-37-pro"]),  # another device: never listed
     entry("good", id="link",  name="Link only", pkg="https://elsewhere.example/x.fwsc", linkOnly=True),
@@ -52,8 +52,10 @@ CATALOG = {"license": {"license": "CC-BY-4.0"}, "firmwares": [
 # M81's placements.json, trimmed (hub_placements_fixture.json: notices, one ok, one no-run, one needs-review
 # entry, all real), with each entry re-keyed to a mock package's catalog hash.
 PLACE = json.loads((HERE / "hub_placements_fixture.json").read_text())
-OK, NO, REVIEW = PLACE["versions"]
-COMPAT = PLACE | {"versions": [OK | {"sha256": hashlib.sha256(PACKAGES["good"]).hexdigest()},
+OK, NO, REVIEW, LEGACY = PLACE["versions"]  # LEGACY keeps the old "affects" field name
+NOTICES = PLACE["notices"] | {"risk": PLACE["notices"]["risk"] + " (loaded)"}  # differs from the built-in copy
+COMPAT = PLACE | {"notices": NOTICES, "versions": [LEGACY | {"sha256": hashlib.sha256(PACKAGES["legacy"]).hexdigest()},
+                               OK | {"sha256": hashlib.sha256(PACKAGES["good"]).hexdigest()},
                                OK | {"sha256": hashlib.sha256(PACKAGES["broken"]).hexdigest()},
                                OK | {"sha256": "0" * 64},  # the tampered entry's catalog hash
                                NO | {"sha256": hashlib.sha256(PACKAGES["bad"]).hexdigest()},
@@ -122,13 +124,34 @@ def scenario(browser, url, mode):
     page.goto(url)
     expect(page.locator("#hubbox")).to_be_hidden()
     page.click("#hubload")
-    expect(page.locator("#hubmsg")).to_contain_text("5 FM-1 firmwares", timeout=DEADLINE)
+    expect(page.locator("#hubmsg")).to_contain_text("6 FM-1 firmwares", timeout=DEADLINE)
     # Supported first, then unverified, then unsupported; other devices and link-only entries are absent.
-    assert labels(page) == ["Broken Synth 1.0 · supported", "Good Synth 1.0 · supported", "Tamper Synth 1.0 · supported",
+    assert labels(page) == ["Broken Synth 1.0 · supported", "Good Synth 1.0 · supported", "Legacy Synth 1.0 · supported", "Tamper Synth 1.0 · supported",
                             "Maybe Synth 1.0 · unverified", "Bad Synth 1.0 · unsupported"], labels(page)
     page.fill("#hubq", "maker-go")
     assert labels(page) == ["Good Synth 1.0 · supported"]
     page.fill("#hubq", "")
+
+    # A file from the picker gets the four generic notices (the loaded ones) and no numbers; Check stays locked.
+    page.set_input_files("#file", dict(name="x.fwsc", buffer=PACKAGES["good"], mimeType="application/octet-stream"))
+    expect(page.locator("#hubconf")).to_be_visible()
+    for k in ("occupies", "overwrites", "risk", "reinstall"):
+        assert page.inner_text("#hub" + k) == NOTICES[k], k
+    expect(page.locator("#hubvar")).to_be_hidden()
+    expect(page.locator("#hubvartxt")).to_have_text("")
+    expect(page.locator("#check")).to_be_disabled()
+    page.check("#hubread")
+    expect(page.locator("#check")).to_be_enabled()
+    page.uncheck("#hubread")
+    expect(page.locator("#check")).to_be_disabled()
+    pick(page, "Bad")
+    expect(page.locator("#hubconf")).to_be_hidden()
+
+    # Old field name: "affects" still shows as the impact.
+    pick(page, "Legacy")
+    page.click("#hubget")
+    expect(page.locator("#hubvartxt")).to_contain_text("Overwrites: AMB-1 panel settings", timeout=DEADLINE)
+    pick(page, "Bad")
 
     pick(page, "Bad")
     expect(page.locator("#hubnote")).to_contain_text("no 14-sector run")
@@ -159,12 +182,13 @@ def scenario(browser, url, mode):
     # Required notice: M81's four texts verbatim and the variant's numbers; Check stays locked until read.
     expect(page.locator("#hubconf")).to_be_visible()
     for k in ("occupies", "overwrites", "risk", "reinstall"):
-        assert page.inner_text("#hub" + k) == PLACE["notices"][k], k
+        assert page.inner_text("#hub" + k) == NOTICES[k], k
     expect(page.locator("#hubwarn")).to_have_text("")
     assert page.locator("#hubvar option").all_inner_texts() == ["packed (56 KiB)", "unpacked (124 KiB)"]
     expect(page.locator("#hubvartxt")).to_contain_text("Range: 0xCE000-0xDBFFF")
     expect(page.locator("#hubvartxt")).to_contain_text("Size: 56 KiB, 14 sectors")
-    expect(page.locator("#hubvartxt")).to_contain_text("Affects: AMB-1 panel settings")
+    expect(page.locator("#hubvartxt")).to_contain_text("Overwrites: nothing (reviewed free space)")
+    expect(page.locator("#hubvartxt")).not_to_contain_text("AMB-1")  # next_to is a neighbour, not the impact
     page.select_option("#hubvar", "unpacked")
     expect(page.locator("#hubvartxt")).to_contain_text("Range: 0xBD000-0xDBFFF")
     expect(page.locator("#check")).to_be_disabled()
@@ -190,14 +214,14 @@ def scenario(browser, url, mode):
     # One catalog read per day: a reload reuses the cached FM-1 list.
     page.reload()
     page.click("#hubload")
-    expect(page.locator("#hubmsg")).to_contain_text("5 FM-1 firmwares", timeout=DEADLINE)
+    expect(page.locator("#hubmsg")).to_contain_text("6 FM-1 firmwares", timeout=DEADLINE)
     assert hub.catalog_reads == 1, hub.catalog_reads
     assert not hub.stray and not errors, (hub.stray, errors)
     context.close()
 
 
 def offline(browser, url):
-    """No Hub reachable: the file picker still checks a package."""
+    """No Hub reachable: the file picker still works, behind the built-in notices."""
     context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True)
     page = context.new_page()
     Hub(page, down=True)
@@ -205,6 +229,12 @@ def offline(browser, url):
     page.click("#hubload")
     expect(page.locator("#hubmsg")).to_contain_text("could not be reached", timeout=DEADLINE)
     page.set_input_files("#file", dict(name="x.fwsc", buffer=PACKAGES["good"], mimeType="application/octet-stream"))
+    # No placement list: the built-in copy of the four notices guards the manual path.
+    expect(page.locator("#hubconf")).to_be_visible()
+    for k in ("occupies", "overwrites", "risk", "reinstall"):
+        assert page.inner_text("#hub" + k) == PLACE["notices"][k], k
+    expect(page.locator("#check")).to_be_disabled()
+    page.check("#hubread")
     page.click("#check")
     expect(page.locator("#range")).to_contain_text("0x4000 to 0x93000", timeout=DEADLINE)
     context.close()

@@ -1,5 +1,41 @@
 # Changelog
 
+## Hub picker asks for confirmation before any manual flash
+
+`v0.107.0` · 2026-12-21 · Feature
+
+- A .fwsc chosen with the file picker now also shows the four notices (room, overwrite, risk, reinstall) and stays locked until the user ticks "I have read this". Offline, a built-in copy of the notices is used.
+- The Hub path shows the variant's `overwrites` as the impact (older files' `affects` still read). Host-tested only, not run on a device.
+
+## Wi-Fi flasher: bootstrap for the Hub page, off-device logic measured
+
+`v0.106.0` · 2026-12-21 · Feature
+
+- The bootstrap build option takes `--hub`: the Hub picker page moves off the device, saving 13.6 KB of the app (5.1 KB packed). The Hub bootstrap app is within 4 B of the plain one.
+- Moving the package parsing and CRC code off the device saves only about 60 B (size probe, not a safe design), and a page fix without reflashing needs an unpinned page, so the device keeps its checks.
+- The research doc also records the transport options for a minimum flasher (Wi-Fi station and AP, BLE, USB MIDI), unmeasured.
+
+## Hub picker shows where the flasher goes before installing
+
+`v0.105.0` · 2026-12-21 · Feature
+
+- The Hub picker page reads the reviewed placement list by package hash. Before Check package unlocks, it shows how much room the flasher takes, where, what it affects, the risk that the firmware overwrites it later and how to reinstall.
+- Firmware without a reviewed placement is marked unverified, and firmware with no room is blocked. Host-tested only, not run on a device.
+
+## Wi-Fi flasher can pick firmware from the Firmware Hub
+
+`v0.104.0` · 2026-12-21 · Feature
+
+- `build.py --hub` builds a flasher whose page lists FM-1 firmware from the Firmware Hub with a supported, unverified or unsupported verdict, downloads the chosen `.fwsc` and checks it in the phone's browser, then uploads it as before. The default flasher and the manual file picker are unchanged.
+- Host-tested only (headless Chrome with a mocked Hub, dry and write). Not run on a device. The compatibility-list URL is a placeholder until it is agreed.
+
+## Wi-Fi flasher: optional bootstrap page
+
+`v0.103.0` · 2026-12-21 · Feature
+
+- New build option `wifi/m79-flasher/bootstrap/build_bootstrap.py`: the device serves a 0.6 KB page that loads the UI from a hosted script with a pinned SHA-256. It saves 2,632 B (dry) and 2,688 B (write) of the app, about 1.2 KB when packed.
+- Needs internet on the phone and a hosted file that never moves, so it is not the default and not recommended for v1. The default build is unchanged. Tested in headless Chrome with a mocked GitHub Pages; not tried on a device.
+
 ## Placement table overwrites field
 
 `v0.102.1` · 2026-12-21 · Fix
