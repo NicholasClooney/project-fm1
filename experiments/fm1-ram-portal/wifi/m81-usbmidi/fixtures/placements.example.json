@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "generated": "2026-12-21T00:00:00Z",
+  "catalog": "example",
+  "sizes": {
+    "packed": { "bytes": 57344, "sectors": 14 },
+    "unpacked": { "bytes": 126976, "sectors": 31 }
+  },
+  "versions": [
+    {
+      "sha256": "05e7799f664dbc5055b3d27826a693ed9458b9c9bed6ace15a8864159b9f465a",
+      "name": "Tidepool Sleep 3",
+      "version": "3",
+      "reviewed": true,
+      "packed": { "status": "ok", "slot": "0x000D0000", "sectors": 14 },
+      "unpacked": { "status": "ok", "slot": "0x000B9000", "sectors": 31 }
+    },
+    {
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "name": "Unreviewed fixture",
+      "version": "9",
+      "reviewed": false,
+      "packed": { "status": "unsupported", "slot": null, "reason": "needs review" },
+      "unpacked": { "status": "unsupported", "slot": null, "reason": "needs review" }
+    }
+  ]
+}
