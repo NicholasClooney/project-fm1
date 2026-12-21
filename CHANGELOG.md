@@ -1,5 +1,11 @@
 # Changelog
 
+## Placement table overwrites field
+
+`v0.102.1` · 2026-12-21 · Fix
+
+- Each flasher slot in `placements.json` now says what the install overwrites ("nothing (reviewed free space)") and, separately, which data sits next to it. It replaces the old `affects` field, which read as if that neighbouring data was damaged.
+
 ## Wi-Fi flasher keeps itself after flashing new firmware
 
 `v0.102.0` · 2026-12-21 · Feature

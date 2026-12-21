@@ -23,12 +23,12 @@ SIZES = {"packed": 14 * S, "unpacked": 124 * 1024}
 NEEDS_REVIEW = "needs review"
 NOTICES = dict(
     occupies="The Wi-Fi flasher keeps a copy of itself in a reserved block of the synth's user memory, chosen for the firmware you have installed.",
-    overwrites="Installing it overwrites only space the reviewed firmware map shows as unused. The block that follows it holds the data named under affects.",
+    overwrites="Installing it overwrites only space the reviewed firmware map shows as unused.",
     risk="The firmware itself can write over this block later, for example when it saves presets or samples. If that happens the flasher stops working until it is reinstalled.",
     reinstall="Reinstall the flasher from the phone over USB MIDI. This also works when the flasher's self-check fails.",
 )
-# User-facing name of the data stored right after the slot (first hit by a spill-over).
-AFFECTS = {"amb": "AMB-1 panel settings", "fmini": "FMini-1 user preset banks",
+# User-facing name of the data stored right after the slot. Not overwritten, informational.
+NEXT_TO = {"amb": "AMB-1 panel settings", "fmini": "FMini-1 user preset banks",
            "mutable": "Mutable Dreams preferences",
            "Tidepool Sleep 3": "Sleep 3 panel presets"}
 
@@ -54,7 +54,8 @@ def place(row, key):
     start = int(out["slot"], 16) if ok else None
     out.update(kib=SIZES[key] // 1024,
                range=f"0x{start:X}-0x{start + SIZES[key] - 1:X}" if ok else None,
-               affects=AFFECTS[row["id"]] if ok else None)
+               overwrites="nothing (reviewed free space)" if ok else None,
+               next_to=NEXT_TO[row["id"]] if ok else None)
     return out
 
 
@@ -88,7 +89,7 @@ def _place(row, key):
 
 def unsupported(reason):
     return {k: dict(status="unsupported", slot=None, sectors=v // S, reason=reason,
-                    kib=v // 1024, range=None, affects=None)
+                    kib=v // 1024, range=None, overwrites=None, next_to=None)
             for k, v in SIZES.items()}
 
 

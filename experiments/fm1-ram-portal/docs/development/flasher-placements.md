@@ -24,7 +24,9 @@ Current result (catalog 2026-12-20 12:17 UTC): packed fits AMB-1 1.3.3 (0xCE000)
 
 ## User notices and extra fields
 
-`notices` (occupies, overwrites, risk, reinstall) are plain user-facing strings for the phone page. Each variant also has `kib`, `range` (inclusive end, e.g. `0xCE000-0xDBFFF`) and `affects`. `affects` names the user data stored right after the slot (Sleep 3 panel presets, AMB-1 panel settings, FMini-1 preset banks, Mutable Dreams preferences): the first thing a spill-over or a growing neighbour would hit. Both are null when unsupported. Additive, schema stays 1.
+`notices` (occupies, overwrites, risk, reinstall) are plain user-facing strings for the phone page. Each variant also has `kib`, `range` (inclusive end, e.g. `0xCE000-0xDBFFF`), `overwrites` and `next_to`. `overwrites` lists only data the install erases: "nothing (reviewed free space)" for every slot, since slots lie in free runs of the reviewed map. `next_to` names the user data stored right after the slot (Sleep 3 panel presets, AMB-1 panel settings, FMini-1 preset banks, Mutable Dreams preferences). It is not an impact: the install does not touch it. It is only what a spill-over from a growing neighbour would meet first. Both are null when unsupported (`kib` stays). Additive, schema stays 1.
+
+The slot extent includes the 113 B Wi-Fi record, which sits in the last 128 B of the slot (per part B), so no space is needed beyond the range. The unpacked slot 0xBD000 overlaps the old fixed flasher slot [0xB9000,0xD9000) of earlier tests. That is the flasher's own former home, so nothing user-owned is erased, but a device that still has the old fixed copy has it partly overwritten.
 
 ## Front of the VM vs the end
 

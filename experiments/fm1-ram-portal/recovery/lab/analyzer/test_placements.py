@@ -50,10 +50,12 @@ class Placements(unittest.TestCase):
     def test_additive_fields(self):
         self.assertEqual(set(self.data["notices"]), {"occupies", "overwrites", "risk", "reinstall"})
         s3 = self.by_name["Tidepool Sleep 3"]["packed"]
-        self.assertEqual((s3["kib"], s3["range"], s3["affects"]),
-                         (56, "0xCE000-0xDBFFF", "Sleep 3 panel presets"))
+        self.assertEqual((s3["kib"], s3["range"], s3["overwrites"], s3["next_to"]),
+                         (56, "0xCE000-0xDBFFF", "nothing (reviewed free space)",
+                          "Sleep 3 panel presets"))
+        self.assertNotIn("affects", s3)
         bad = self.by_name["SLOOP"]["unpacked"]
-        self.assertEqual((bad["kib"], bad["range"], bad["affects"]), (124, None, None))
+        self.assertEqual((bad["kib"], bad["range"], bad["overwrites"], bad["next_to"]), (124, None, None, None))
 
     def test_new_hash_in_catalog_needs_review(self):
         catalog = {"firmwares": [dict(id="new", name="NEW", version="9", sha256="ab" * 32)]}
