@@ -32,6 +32,10 @@ Check a package on the host first: `python3 -B wifi/m79-flasher/inspect_pkg.py P
 
 The package engine is `engine.rs`, derived from `phase3/core.rs` (which stays the untouched synthetic profile). Rules: identity `FM-1_` plus 1 to 6 digits (any FM-1 firmware id; other boards and garbage are refused); one or two members, `flash.bin` first, an optional `ota.bin` of at most 128 KiB right after it, whose bounds and CRC-16 are checked but whose bytes are never written; head fields all zero (phase3 fixture) or M-VAVE's `4, 0x200, AC791N`; the head's image length must equal `0x400 + 0x93000` plus the `ota.bin` size, and the file must be 20 B longer (it ends with the last member); padding after the entries is 0x00 or 0xFF. Writes stay inside `[0x4000,0x93000)` by the guard, unchanged. Tests use `fixture_real.py`, a synthetic package in this layout (no real bytes), with 22 defect cases; with `M79_REAL_FWSC=PATH` set, `tests.rs` also runs the real file through the engine.
 
+## Hub picker variant
+
+`build.py --hub` (with or without `--write`) builds the same app with `hub_page.py`'s page: pick FM-1 firmware from the Firmware Hub, see our compatibility verdict, download and check it in the browser, then upload as above. Output `flasher-dry-hub.app` / `flasher-write-hub.app` (+11,004 B). The default page and app are unchanged. Details, schema of the compatibility list and tests: [Hub picker](../../docs/development/hub-picker.md).
+
 ## Measured build (PI32v2 LLVM 23.1.8-1, Rust 1.100.1-1)
 
 | | Dry run | `--write` |

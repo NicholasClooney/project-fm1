@@ -12,3 +12,4 @@
 - [Wi-Fi flasher device test](wifi-flasher-device-test.md): three user-confirmed steps (RAM dry run, backup and slot write, one real firmware), stop conditions and rescue.
 - [Flasher placements](flasher-placements.md): M81 per-firmware-version slot table for the packed and unpacked Wi-Fi flasher (`placements.json`).
 - [fm1-base reserved range](fm1-base-reserved-range.md): draft change and maintainer note so the base flash API refuses a reserved flasher range.
+- [Hub picker](hub-picker.md): flasher page variant that lists Firmware Hub firmware with a compatibility verdict, downloads and checks it in the browser, then uploads (M82).

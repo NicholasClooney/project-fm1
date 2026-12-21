@@ -3,6 +3,7 @@
     python3 -B wifi/m79-flasher/build.py            dry run: reads flash, reports, writes nothing
     python3 -B wifi/m79-flasher/build.py --write    real writes to [0x4000, 0x93000)
     python3 -B wifi/m79-flasher/build.py --check    offline: stage and patch only, no toolchain
+    add --hub to either mode for the Firmware Hub picker page (flasher-<mode>-hub.app)
 
 The mode is compiled in (mode.dry.rs or mode.write.rs becomes mode.rs). The output name says
 which one it is. It is the phase35 Wi-Fi overlay with its receiver swapped for the flasher's.
@@ -19,6 +20,7 @@ import tempfile
 HERE = Path("wifi/m79-flasher")
 sys.path.insert(0, str(HERE.resolve()))
 sys.path.insert(0, str(Path("wifi/phase3").resolve()))
+import hub_page  # noqa: E402
 import page  # noqa: E402
 import size  # noqa: E402
 
@@ -39,7 +41,7 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
-def overlay(root, write):
+def overlay(root, write, hub=False):
     """phase35's Wi-Fi/QR/HTTP overlay, then the flasher on top of it."""
     phase35.overlay(root)
     wifi = root / "apps/wifi"
@@ -51,7 +53,7 @@ def overlay(root, write):
                       (HERE / "receiver.rs", "receiver.rs"),
                       (HERE / ("mode.write.rs" if write else "mode.dry.rs"), "mode.rs")]:
         shutil.copyfile(src, wifi / dest)
-    (wifi / "index.html").write_text(page.page(write))
+    (wifi / "index.html").write_text(hub_page.hub_page(write) if hub else page.page(write))
     main = wifi / "main.rs"
     main.write_text(once(main.read_text(), "mod receiver;", """#[allow(dead_code)]
 mod probe_receiver;
@@ -146,13 +148,14 @@ def verify(root, llvm, write):
 
 def main():
     write = "--write" in sys.argv
+    hub = "--hub" in sys.argv
     if "--check" in sys.argv:
         Path("scratch").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir="scratch") as tmp:
             for flag in (False, True):
                 root = Path(tmp) / f"tree-{int(flag)}"
                 size.stage(root)
-                overlay(root, flag)
+                overlay(root, flag, hub)
                 text = (root / "apps/wifi/mode.rs").read_text()
                 assert f"pub const WRITE: bool = {str(flag).lower()};" in text
                 typecheck(root / "apps/wifi", Path(tmp) / f"check-{int(flag)}")
@@ -178,10 +181,10 @@ offline = true
 """)
         root = home / "flasher"
         size.stage(root)
-        overlay(root, write)
+        overlay(root, write, hub)
         size.measure(root, llvm, rust, False)
         verify(root, llvm, write)
-        out = Path("scratch/m79-flasher") / f"flasher-{'write' if write else 'dry'}.app"
+        out = Path("scratch/m79-flasher") / f"flasher-{'write' if write else 'dry'}{'-hub' if hub else ''}.app"
         out.parent.mkdir(exist_ok=True)
         shutil.copyfile(root / "build/fm1/wifi.app", out)
         import hashlib
