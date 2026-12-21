@@ -13,3 +13,4 @@ The RAM-only Wi-Fi path: a QR portal shown by the FM-1, phone upload tests and c
 - [cli-probe/](cli-probe/README.md): Rust UDP client and mock for the early probe.
 - [upstream-probe/](upstream-probe/): upstream licence and probe copies, with their own `LICENSE`, `LICENSES/` and `NOTICE.TXT`.
 - [m79-mb-wifi-menu/](m79-mb-wifi-menu/README.md): m-bootloader v3.1 plus the WIFI menu item that runs the flasher app from a fixed NOR slot (patch, overlay and build script; tested offline only).
+- [m83-fm1base-entry/](m83-fm1base-entry/README.md): receiver core, host test and variant build script that size a wireless-update entry in fm1-base firmware (sizing only, no device).
