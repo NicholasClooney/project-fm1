@@ -21,3 +21,4 @@
 - [m78-minimal-boot.md](m78-minimal-boot.md) records the variant E build, RAM test, audit and the missing physical radio backend.
 - [wifi-flasher-size.md](wifi-flasher-size.md): M80 size cuts for the Wi-Fi flasher: measured options, combos, recommended stack.
 - [flasher-bootstrap-page.md](flasher-bootstrap-page.md): M82 tiny device page loading the UI from GitHub Pages with a pinned hash: measured APP1 saving, feasibility, verdict.
+- [fm1-base-wifi-entry.md](fm1-base-wifi-entry.md): M83 cost of a wireless update entry in fm1-base firmware, the handoff blockers, three flasher sources, plugin contract (measured offline, no device).
