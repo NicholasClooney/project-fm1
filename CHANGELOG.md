@@ -1,5 +1,12 @@
 # Changelog
 
+## Wi-Fi flasher placement table
+
+`v0.98.0` · 2026-12-21 · Feature
+
+- New `recovery/hub/report/placements.json` lists, per firmware package, the flash slot for the packed and unpacked Wi-Fi flasher, or why it is unsupported.
+- Only AMB-1, FMini-1, Mutable Dreams (packed only) and Tidepool Sleep 3 have slots so far. Every other version needs a source review.
+
 ## Wi-Fi flasher can be packed to about 54 KB
 
 `v0.97.0` · 2026-12-21 · Feature

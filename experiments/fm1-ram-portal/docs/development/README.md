@@ -10,3 +10,4 @@
 - [M77 layout reorganisation](layout-reorg.md) plans the two-batch move of mission folders into topic folders.
 - [Wi-Fi flasher v1](wifi-flasher-v1.md): design of our standalone flasher (MB menu entry, resident slot, Tidepool Sleep 3 as first target).
 - [Wi-Fi flasher device test](wifi-flasher-device-test.md): three user-confirmed steps (RAM dry run, backup and slot write, one real firmware), stop conditions and rescue.
+- [Flasher placements](flasher-placements.md): M81 per-firmware-version slot table for the packed and unpacked Wi-Fi flasher (`placements.json`).
