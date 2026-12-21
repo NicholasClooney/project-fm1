@@ -8,6 +8,7 @@ The RAM-only Wi-Fi path: a QR portal shown by the FM-1, phone upload tests and c
 - [phase3/](phase3/README.md): loopback browser install demo and deterministic recovery tests (see [phase03-install](../docs/development/phase03-install.md)).
 - [phase35/](phase35/README.md): RAM-only phone upload with receipts up to 1 MiB (see [phase35-upload](../docs/development/phase35-upload.md) and the [M70 device test](../docs/development/m70-device-test.md)).
 - [m79-flasher/](m79-flasher/README.md): the standalone Wi-Fi flasher app (dry-run default, write build limited to the firmware range). Device test: [wifi-flasher-device-test](../docs/development/wifi-flasher-device-test.md).
+- [m80-size/](m80-size/README.md): size variants of the flasher (build-time patches, measured option table, no device).
 - [cli-probe/](cli-probe/README.md): Rust UDP client and mock for the early probe.
 - [upstream-probe/](upstream-probe/): upstream licence and probe copies, with their own `LICENSE`, `LICENSES/` and `NOTICE.TXT`.
 - [m79-mb-wifi-menu/](m79-mb-wifi-menu/README.md): m-bootloader v3.1 plus the WIFI menu item that runs the flasher app from a fixed NOR slot (patch, overlay and build script; tested offline only).
