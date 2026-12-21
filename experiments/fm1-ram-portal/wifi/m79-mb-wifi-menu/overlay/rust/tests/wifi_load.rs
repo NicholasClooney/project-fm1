@@ -3,7 +3,7 @@
 //! refusal. The menu's use of it is in boot.rs's scenarios (`t_wifi_menu`).
 use crate::formats::{Flash, crc16};
 use crate::wifi::{PIN, Pin, Refusal, load, sha256};
-use crate::wifi_slot::{SLOT, SLOT_SIZE};
+use crate::wifi_slot::{SLOT, SLOT_SIZE, SLOTS};
 use std::cell::Cell;
 
 fn hex(d: [u8; 32]) -> String {
@@ -271,4 +271,43 @@ fn a_read_fault_is_a_refusal() {
         f.fail_read = nth;
         assert_eq!(load(&f, &pin(&file), &mut ram), Err(Refusal::Read), "{nth}");
     }
+}
+
+/// M81: the flasher may sit at any candidate slot; the pin decides which copy runs.
+#[test]
+fn the_pinned_file_is_found_at_any_candidate_slot() {
+    let file = app(4099);
+    let stale = app(4101);
+    let mut ram = vec![0u8; SLOT_SIZE as usize];
+    assert_eq!(SLOTS[0] as u32 * 4096, SLOT, "the first candidate is the fixed slot");
+    for &sector in SLOTS.iter() {
+        let at = sector as usize * 4096;
+        // Alone at the candidate.
+        let mut f = flash(&[], CAPACITY);
+        f.data[at..][..file.len()].copy_from_slice(&file);
+        assert_eq!(load(&f, &pin(&file), &mut ram), Ok(()), "{sector:#x}");
+        assert_eq!(&ram[..file.len()], &file[..]);
+        // With a stale (valid APP1, not the pinned one) copy at every other candidate, and on the fixed slot.
+        for &other in SLOTS.iter().filter(|&&o| o != sector) {
+            f.data[other as usize * 4096..][..stale.len()].copy_from_slice(&stale);
+        }
+        let mut ram = vec![0u8; SLOT_SIZE as usize];
+        assert_eq!(load(&f, &pin(&file), &mut ram), Ok(()), "{sector:#x} with stale copies");
+        assert_eq!(&ram[..file.len()], &file[..]);
+    }
+    // At a sector that is not a candidate: refused, as the first candidate's refusal.
+    let mut f = flash(&[], CAPACITY);
+    f.data[0xc0000..][..file.len()].copy_from_slice(&file);
+    assert_eq!(load(&f, &pin(&file), &mut ram), Err(Refusal::Trailer));
+    // Only stale copies (the pinned length ends inside them, not at a trailer): the first candidate's refusal.
+    let mut f = flash(&stale, CAPACITY);
+    f.data[0xce000..][..stale.len()].copy_from_slice(&stale);
+    assert_eq!(load(&f, &pin(&file), &mut ram), Err(Refusal::Trailer));
+    // A same-length stale copy with a good trailer and CRC: the digest refuses.
+    let other = app(4099).iter().enumerate().map(|(i, &b)| if i == 5 { b ^ 1 } else { b }).collect::<Vec<u8>>();
+    let mut other = other;
+    let crc = crc16(0, &other[..4091]);
+    other[4095..4097].copy_from_slice(&crc.to_le_bytes());
+    let f = flash(&other, CAPACITY);
+    assert_eq!(load(&f, &pin(&file), &mut ram), Err(Refusal::Digest));
 }

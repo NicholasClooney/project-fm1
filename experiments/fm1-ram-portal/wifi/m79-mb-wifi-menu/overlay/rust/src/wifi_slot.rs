@@ -11,6 +11,12 @@
 /// The NOR offset of the file's first byte: sector aligned, in the 32 sectors `[0xB9000, 0xD9000)` (after the
 /// config, before the panel data at 0xDC000).
 pub const SLOT: u32 = 0x000b_9000;
+/// Where else the flasher may sit (M81): after flashing a firmware, the flasher rewrites itself into the slot that
+/// firmware's placement gives (`wifi/m81-placement`), so the menu looks at each candidate, as the sector index
+/// `address >> 12` (one byte each: 0xB9 is the fixed slot above). The pin decides: the first candidate whose file
+/// passes the trailer, the CRC and the SHA-256 is the one run; a stale copy at another candidate is never run.
+/// The unpacked flasher sits at 0xBD000, the packed one at 0xCC000 or 0xCE000 (placements.json).
+pub const SLOTS: [u8; 4] = [0xb9, 0xbd, 0xcc, 0xce];
 /// The slot's size, which no pinned length may pass: 128 KiB.
 pub const SLOT_SIZE: u32 = 0x2_0000;
 

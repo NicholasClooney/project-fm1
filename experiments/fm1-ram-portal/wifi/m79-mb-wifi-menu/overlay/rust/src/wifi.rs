@@ -4,7 +4,7 @@
 use crate::formats::{Flash, crc16, le16, le32};
 use crate::hw::Text;
 use crate::text;
-use crate::wifi_slot::{PIN_LEN, PIN_SHA256, SLOT, SLOT_SIZE};
+use crate::wifi_slot::{PIN_LEN, PIN_SHA256, SLOTS, SLOT_SIZE};
 
 /// Where an app is loaded and run: the same RAM as `midi_update::app_ram()` (docs/SPEC.md §11.8).
 pub const APP_RAM: usize = 0x01c3_0000;
@@ -49,17 +49,32 @@ impl Refusal {
     }
 }
 
-/// The pinned file from the slot into `ram` (at least the pinned length), checked: the bounds before any read, the
-/// trailer before the body, then the body's CRC and the digest over what is in RAM. Reads nothing more than the file.
+/// The pinned file from the first candidate slot that holds it (`SLOTS`) into `ram` (at least the pinned length). When
+/// none does, the refusal of the first (the fixed slot).
 pub fn load(flash: &impl Flash, pin: &Pin, ram: &mut [u8]) -> Result<(), Refusal> {
+    let first = load_at(flash, pin, ram, (SLOTS[0] as u32) << 12);
+    if first.is_ok() {
+        return first;
+    }
+    for &sector in &SLOTS[1..] {
+        if load_at(flash, pin, ram, (sector as u32) << 12).is_ok() {
+            return Ok(());
+        }
+    }
+    first
+}
+
+/// The pinned file from one slot, checked: the bounds before any read, the trailer before the body, then the body's
+/// CRC and the digest over what is in RAM. Reads nothing more than the file.
+fn load_at(flash: &impl Flash, pin: &Pin, ram: &mut [u8], slot: u32) -> Result<(), Refusal> {
     let len = pin.len as usize;
     if len == 0 || pin.sha256 == [0; 32] {
         return Err(Refusal::NotPinned);
     }
-    if !(16..=SLOT_SIZE as usize).contains(&len) || len > ram.len() || SLOT > flash.capacity() {
+    if !(16..=SLOT_SIZE as usize).contains(&len) || len > ram.len() || slot > flash.capacity() {
         return Err(Refusal::Bounds);
     }
-    let end = SLOT + pin.len;
+    let end = slot + pin.len;
     if end > flash.capacity() {
         return Err(Refusal::Bounds);
     }
@@ -71,7 +86,7 @@ pub fn load(flash: &impl Flash, pin: &Pin, ram: &mut [u8]) -> Result<(), Refusal
         return Err(Refusal::Trailer);
     }
     let ram = &mut ram[..len];
-    if !flash.read(SLOT, ram) {
+    if !flash.read(slot, ram) {
         return Err(Refusal::Read);
     }
     let (body, tail) = ram.split_at(len - 8);

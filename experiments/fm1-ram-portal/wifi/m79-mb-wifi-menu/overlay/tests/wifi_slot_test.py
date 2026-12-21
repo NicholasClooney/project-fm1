@@ -22,6 +22,10 @@ def main():
     c = w.read()
     assert c['SLOT'] == 0xB9000 and c['SLOT_SIZE'] == 0x20000 and c['SLOT'] % 4096 == 0, c
     assert c['SLOT'] + c['SLOT_SIZE'] <= 0xDC000, 'the slot must end before the panel data'
+    assert c['SLOTS'][0] == c['SLOT'] // 4096, 'the first candidate is the fixed slot'
+    assert c['SLOTS'] == [0xB9, 0xBD, 0xCC, 0xCE], c['SLOTS']
+    for s in c['SLOTS']:
+        assert 0x4000 <= s * 4096 < 0xDC000, 'a candidate must be inside the app area, before the panel data'
     assert c['PIN_LEN'] == 0 and c['PIN_SHA256'] == bytes(32), 'the committed source pins nothing'
     assert w.crc16(b'123456789') == 0x31C3  # CRC-16/XMODEM
     with tempfile.TemporaryDirectory() as d:

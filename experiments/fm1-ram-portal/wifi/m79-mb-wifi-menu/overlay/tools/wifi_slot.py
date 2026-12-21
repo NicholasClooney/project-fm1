@@ -33,7 +33,8 @@ def read(path=SOURCE):
     block = re.search(r'pub const PIN_SHA256: \[u8; 32\] = \[(.*?)\];', text, re.S).group(1)
     sha = bytes(int(x, 16) for x in re.findall(r'0x([0-9a-fA-F]{2})', block))
     assert len(sha) == 32
-    return {'SLOT': num('SLOT'), 'SLOT_SIZE': num('SLOT_SIZE'), 'PIN_LEN': num('PIN_LEN'), 'PIN_SHA256': sha}
+    slots = [int(x, 0) for x in re.search(r'pub const SLOTS: \[u8; \d+\] = \[(.*?)\];', text).group(1).split(',') if x.strip()]
+    return {'SLOTS': slots, 'SLOT': num('SLOT'), 'SLOT_SIZE': num('SLOT_SIZE'), 'PIN_LEN': num('PIN_LEN'), 'PIN_SHA256': sha}
 
 
 def check_file(data, slot=None):
@@ -64,7 +65,7 @@ def write_pin(length, digest, path=SOURCE):
 def main(argv):
     if len(argv) >= 2 and argv[1] == 'show':
         c = read()
-        print(f"SLOT       0x{c['SLOT']:06X}\nSLOT_SIZE  0x{c['SLOT_SIZE']:X}\nPIN_LEN    {c['PIN_LEN']}\nPIN_SHA256 {c['PIN_SHA256'].hex()}")
+        print(f"SLOT       0x{c['SLOT']:06X}\nSLOTS      {' '.join(f'0x{s * 4096:06X}' for s in c['SLOTS'])}\nSLOT_SIZE  0x{c['SLOT_SIZE']:X}\nPIN_LEN    {c['PIN_LEN']}\nPIN_SHA256 {c['PIN_SHA256'].hex()}")
     elif len(argv) == 3 and argv[1] in ('pin', 'check'):
         data = Path(argv[2]).read_bytes()
         problems = check_file(data)

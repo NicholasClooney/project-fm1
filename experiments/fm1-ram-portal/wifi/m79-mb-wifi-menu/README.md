@@ -69,3 +69,7 @@ On macOS upstream's Makefile also needs a `stat` that accepts `-c%s` on the `PAT
 - `boot.rs` `t_wifi_menu` (boot simulator, FM-1, synthetic NOR, a call spy at the app's entry): the item is last and a full slot changes nothing at boot (no update request); a good file arrives byte for byte at `0x01C30000`, is called once with 60 MHz, zero flash writes, the panel is back (also when the app switched it off), `WIFI APP EXITED`, no second run; each refusal stays in the menu with zero calls, writes, resets and exactly one pin lookup; a second press is a second attempt, never an automatic one; DOWNLOAD MODE still works after a refusal.
 - The simulator tests that need the private flash dumps (`fm1-stock.bin`) did not run here. Their menu expectations were updated for the FM-1's extra last item (`T_LAST_ITEM`, the wrap-around cases) and are unverified.
 - Not covered: the real SPI flash read, the real call and return on hardware, the LSB clock the app finds, and the flasher app's own linking for `0x01C30000`.
+
+## Candidate slots (M81)
+
+`SLOTS` in `wifi_slot.rs` lists sector indices (`0xB9`, `0xBD`, `0xCC`, `0xCE`); `load` runs the first candidate whose file passes the trailer, CRC and the one pin, so the flasher can sit in the slot of the firmware it just flashed. Cost +62 B (15,050 B, 1,062 B left, LLVM 23.1.8-1). See the [decision](../../docs/decisions/2026-12-21-flasher-self-preserve.md).
