@@ -33,6 +33,7 @@ def main():
                     run("node", "--check", js)
         if shutil.which("node"):
             run("node", HERE / "test_hub_core.js")
+            run("node", HERE / "test_hub_placements.js")
         keep = Path(tmp).resolve() / "tests_keep"
         run("rustc", "--edition=2024", "--test", HERE / "tests_keep.rs", "-o", keep)
         run(keep, "--test-threads=1")
