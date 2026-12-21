@@ -62,6 +62,10 @@ python3 -B wifi/m79-flasher/wifi_config.py PATH/wifi.txt --out scratch/m79-flash
 
 `slot.bin` is the 128 KiB image for `0xB9000`: app, `0xFF` padding, config sector. The pin (`PIN_LEN` = app size, SHA-256 of the app) is unchanged by it. Untested on a device.
 
+## Bootstrap page option (M82)
+
+`bootstrap/build_bootstrap.py` builds the same app with a tiny device page that loads the UI from a hosted script with a pinned hash. Not the default: [research](../../docs/research/flasher-bootstrap-page.md).
+
 ## Protocol and recovery
 
 Page: `POST /check` (whole file) returns `{"id","first","count","dry"}`, then `POST /sector/{id}/{n}` for each sector in order, each answered `{"done","dry","erased","denied"}`. A sector already matching flash is not erased. An interrupted write (power cut, Wi-Fi drop, a failed read-back) leaves a partial image; uploading again repairs it, since `/check` restarts the plan and only differing sectors are rewritten. The flasher's slot and MB are never touched, so the flasher can always start again. Host tests cut power at several points and re-upload.

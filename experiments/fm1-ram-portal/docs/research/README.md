@@ -20,3 +20,4 @@
 - [M73 fused PLAY](fused-play-image.md) compares calibrated Both LTO links, in-place expansion and static memory.
 - [m78-minimal-boot.md](m78-minimal-boot.md) records the variant E build, RAM test, audit and the missing physical radio backend.
 - [wifi-flasher-size.md](wifi-flasher-size.md): M80 size cuts for the Wi-Fi flasher: measured options, combos, recommended stack.
+- [flasher-bootstrap-page.md](flasher-bootstrap-page.md): M82 tiny device page loading the UI from GitHub Pages with a pinned hash: measured APP1 saving, feasibility, verdict.
