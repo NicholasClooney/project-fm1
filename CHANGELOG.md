@@ -1,5 +1,12 @@
 # Changelog
 
+## Wi-Fi flasher can be packed to about 54 KB
+
+`v0.97.0` · 2026-12-21 · Feature
+
+- `wifi/m80-size/compress/pack.py` wraps a built flasher in a 372 B stub and an Upkr pack (the codec MB already uses): 98,464 B becomes 54,585 B (dry) and 94,312 B becomes 54,619 B (write). The app and MB code are unchanged; the packed file needs its own pin in the MB build.
+- Measured and host-tested only (round trip of the unpacker, link for PI32v2, file layout). The stub has not run on a device, and the unpack time is an estimate.
+
 ## format the Sleep 3 flasher note as a list
 
 `v0.96.1` · 2026-12-20 · Fix
