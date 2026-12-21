@@ -9,11 +9,12 @@ import sys
 sys.path.insert(0, "wifi/m79-flasher")
 sys.path.insert(0, str(Path(__file__).parent))
 import bundle  # noqa: E402
+import hub_page  # noqa: E402
 import page  # noqa: E402
 
 URL = "https://example.test/ui.js"
-for write in (False, True):
-    full = page.page(write)
+for write, hub in [(w, h) for h in (False, True) for w in (False, True)]:
+    full = (hub_page.hub_page if hub else page.page)(write)
     boot, ui = bundle.make(full, URL)
     title, markup, code = bundle.split(full)
     # The pin is the SHA-256 of exactly the bundle bytes.
@@ -27,7 +28,7 @@ for write in (False, True):
     # The CSP allows only the one bundle URL: no inline script, no other host.
     assert f'content="script-src {URL}"' in boot and "unsafe" not in boot
     assert len(boot.encode()) < 700, len(boot.encode())
-    print("write" if write else "dry", "page", len(full.encode()), "-> boot", len(boot.encode()), "+ bundle", len(ui))
+    print("hub" if hub else "plain", "write" if write else "dry", "page", len(full.encode()), "-> boot", len(boot.encode()), "+ bundle", len(ui))
 
 for bad in ("http://x/ui.js", 'https://x/"y.js', "https://x/\n.js"):
     try:

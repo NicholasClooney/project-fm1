@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 import sys
 
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import Error as PlaywrightError, sync_playwright, expect
 
 sys.path.insert(0, "wifi/phase3")
 sys.path.insert(0, "wifi/m79-flasher")
@@ -35,6 +35,12 @@ def scenario(browser, device, write, serve_bundle, tamper=False, replies_dry=Tru
     tab.on("pageerror", lambda exc: log["errors"].append(str(exc)))
 
     def route(r):
+        try:
+            handle(r)
+        except PlaywrightError:  # the tab was closed while a request was in flight
+            pass
+
+    def handle(r):
         req = r.request
         if req.url.startswith(device):
             if req.method == "GET":

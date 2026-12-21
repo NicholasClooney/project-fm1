@@ -68,7 +68,7 @@ python3 -B wifi/m79-flasher/wifi_config.py PATH/wifi.txt --out scratch/m79-flash
 
 ## Bootstrap page option (M82)
 
-`bootstrap/build_bootstrap.py` builds the same app with a tiny device page that loads the UI from a hosted script with a pinned hash. Not the default: [research](../../docs/research/flasher-bootstrap-page.md).
+`bootstrap/build_bootstrap.py` builds (`--hub` for the Hub page) the same app with a tiny device page that loads the UI from a hosted script with a pinned hash. Not the default: [research](../../docs/research/flasher-bootstrap-page.md).
 
 ## Protocol and recovery
 

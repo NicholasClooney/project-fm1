@@ -47,3 +47,34 @@ Publish `ui.js` at the URL, byte for byte, before using the app. Any change to t
 ## Verdict
 
 Works, small, and it can be an option, but a 2.1% to 2.7% saving does not pay for needing internet and a hosted file that must never move. Do not adopt it for v1. Reconsider only if the page grows large (for example the Hub catalog picker, which Worker A is adding) and the page, not the radio code, becomes the largest piece; even then compare with `page-gz` and with packing first.
+
+## Follow-up: moving more logic off the device
+
+The idea: host the heavy parts (page, `.fwsc` parsing, CRC, write planning) and keep only HTTP, sector write and the guard on the device. An https page cannot call `http://<device IP>` itself: iOS Safari blocks the mixed content outright, and Chrome's Private Network Access needs a preflight and a secure-context permission the device would have to answer (more device code), and the device has no certificate. So the hosted code must run as a script inside the device's own http page, which is exactly the bootstrap above.
+
+Measured with the real toolchain (dry, bootstrap on both sides; `build_bootstrap.py --hub` and `thin_probe.py`):
+
+| What moves off the device | Saved raw | Saved packed | Basis |
+|---|---:|---:|---|
+| Plain page (3.3 KB) | 2,632 | 1,155 | measured, above |
+| Hub picker page (+11 KB: `hub_core.js` fwsc checks, SHA-256, list, UI) | 13,632 (109,468 → 95,836) | 5,145 (58,582 → 53,437) | measured; write: 105,316 → 91,628 and 58,623 → 53,475 |
+| Engine package parsing and CRCs (identity, header, member and ota CRC-16, per-sector CRC-32) | 60 (95,832 → 95,772) | not measured | measured with `thin_probe.py`, a probe and not a safe design |
+| `checks[256]` and metadata in `SERVER` (RAM) | none yet | none | estimate: about 1.3 KB of the 9,780 B `SERVER` (1,024 + 224 B); the probe left them in, so not measured |
+| Fonts, screens, QR, Wi-Fi join, radio | 0 | 0 | stay: they drive the device's own display and radio |
+
+Findings:
+- With the bootstrap the Hub picker costs the device almost nothing: the hub bootstrap app is 4 B larger than the plain one (95,836 vs 95,832). The hub page is the case where the idea pays (13.6 KB raw, 5.1 KB packed). Without it, the idea is the 2.6 KB above.
+- The engine's parsing and CRC code is only about 60 B once the optimiser has done its work (bitwise CRCs, no tables). The rest of the "flasher logic about 3 KB" is the HTTP routing, JSON replies, session and guard, which stay. Moving the logic off the device buys almost nothing and removes the checks that bound a hostile or broken page.
+- **Fix without reflashing needs the pin gone.** The SHA-256 pin is inside the app, so a page fix is a new bundle with a new hash, a new app and a new MB pin. A page fixable with no reflash means no pin (or a pin fetched from somewhere the page controls), which trusts the hosting account on a flash-writing page. That is only acceptable if the device keeps the engine: identity, CRCs, the guard range and read-back then bound what a bad page can write. Pin plus a full engine, or no pin plus a full engine: both keep the engine. A thin device with an unpinned page lets whoever controls the host write arbitrary bytes into `[0x4000, 0x93000)`.
+- The Hub page's catalog fetches (thefirmwarehub.com, the compat list) are `fetch`es from the page, not script loads, so the CSP (`script-src` only) does not touch them. The bundle split is checked for the Hub page in `test_bundle.py`; the Hub page was not run in the headless browser through the bootstrap (Worker A's `hub_browser.py` tests the embedded form).
+
+## Transport options for the minimum flasher (recorded, not measured)
+
+| Transport | Credentials stored | Phone keeps internet | Radio cost | Notes |
+|---|---|---|---|---|
+| Wi-Fi station (now) | yes, config record or typing | yes | the current stack | Works with Hub and hosted JS. Needs a router and the key shown on screen. |
+| Wi-Fi AP mode | none | no (the phone leaves its network) | AP support in the radio stack unverified | No Hub and no hosted JS unless the page is cached or embedded, which defeats the bootstrap. Phones may drop an AP with no internet. |
+| BLE | none | yes | M78 measured about 20.6 KB packed for a real BLE radio path | iOS Safari has no Web Bluetooth; needs an app or Bluefy. Fine on desktop Chrome. |
+| USB MIDI via MB | none | yes | none (MB already has it) | Needs a cable and a host that talks MIDI SysEx or similar. No radio code at all. |
+
+None of this is designed or approved; it is a list for choosing a minimum flasher.
