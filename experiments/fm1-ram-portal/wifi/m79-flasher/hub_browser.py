@@ -29,8 +29,11 @@ def fixture(case=""):
     return subprocess.check_output([sys.executable, "-B", str(HERE / "fixture_real.py"), case])
 
 
-PACKAGES = {name: fixture(case) for name, case in
-            [("good", ""), ("maybe", ""), ("bad", ""), ("broken", "head-junk"), ("tamper", ""), ("wide", "one")]}
+import fixture_real  # noqa: E402
+
+# Distinct identities give distinct SHA-256s, which is what placements.json is keyed by.
+PACKAGES = {name: fixture_real.package(case, b"FM-1_86%02d" % n) for n, (name, case) in enumerate(
+    [("good", ""), ("maybe", ""), ("bad", ""), ("broken", "head-junk"), ("tamper", ""), ("wide", "one")])}
 
 
 def entry(key, **extra):
@@ -46,12 +49,15 @@ CATALOG = {"license": {"license": "CC-BY-4.0"}, "firmwares": [
     entry("wide", devices=["m-vave-smk-37-pro"]),  # another device: never listed
     entry("good", id="link",  name="Link only", pkg="https://elsewhere.example/x.fwsc", linkOnly=True),
 ]}
-COMPAT = {"schema": 1, "entries": [
-    {"id": "good", "version": "1.0", "status": "supported", "note": "Tried on a device."},
-    {"id": "bad", "version": "1.0", "status": "unsupported", "note": "Writes past 0x93000."},
-    {"id": "broken", "version": "1.0", "status": "supported"},
-    {"id": "tamper", "version": "1.0", "status": "supported"},
-]}
+# M81's placements.json, trimmed (hub_placements_fixture.json: notices, one ok, one no-run, one needs-review
+# entry, all real), with each entry re-keyed to a mock package's catalog hash.
+PLACE = json.loads((HERE / "hub_placements_fixture.json").read_text())
+OK, NO, REVIEW = PLACE["versions"]
+COMPAT = PLACE | {"versions": [OK | {"sha256": hashlib.sha256(PACKAGES["good"]).hexdigest()},
+                               OK | {"sha256": hashlib.sha256(PACKAGES["broken"]).hexdigest()},
+                               OK | {"sha256": "0" * 64},  # the tampered entry's catalog hash
+                               NO | {"sha256": hashlib.sha256(PACKAGES["bad"]).hexdigest()},
+                               REVIEW | {"sha256": hashlib.sha256(PACKAGES["maybe"]).hexdigest()}]}
 CORS = {"access-control-allow-origin": "*"}
 
 
@@ -125,14 +131,19 @@ def scenario(browser, url, mode):
     page.fill("#hubq", "")
 
     pick(page, "Bad")
-    expect(page.locator("#hubnote")).to_contain_text("Writes past 0x93000")
+    expect(page.locator("#hubnote")).to_contain_text("no 14-sector run")
     expect(page.locator("#hubget")).to_be_disabled()
+    # Unverified: downloadable, but only after the notice, which says nothing about a slot.
     pick(page, "Maybe")
-    expect(page.locator("#hubget")).to_be_disabled()
-    page.check("#hubok")
     expect(page.locator("#hubget")).to_be_enabled()
+    page.click("#hubget")
+    expect(page.locator("#hubconf")).to_be_visible(timeout=DEADLINE)
+    expect(page.locator("#hubwarn")).to_contain_text("Not verified")
+    expect(page.locator("#hubvar")).to_be_hidden()
+    expect(page.locator("#hubvartxt")).to_contain_text("No reviewed flasher placement")
+    expect(page.locator("#check")).to_be_disabled()
     pick(page, "Good")
-    expect(page.locator("#hubok")).to_be_hidden()
+    expect(page.locator("#hubconf")).to_be_hidden()
     expect(page.locator("#hubsrc")).to_have_attribute("href", "https://github.com/m/good")
 
     for name, why in [("Tamper", "SHA-256 differs"), ("Broken", "unknown metadata")]:
@@ -145,7 +156,23 @@ def scenario(browser, url, mode):
     page.click("#hubget")
     expect(page.locator("#hubres")).to_contain_text("FM-1_8600 passes", timeout=DEADLINE)
     expect(page.locator("#hubres")).to_contain_text("ota.bin 13739 B is checked and never written")
+    # Required notice: M81's four texts verbatim and the variant's numbers; Check stays locked until read.
+    expect(page.locator("#hubconf")).to_be_visible()
+    for k in ("occupies", "overwrites", "risk", "reinstall"):
+        assert page.inner_text("#hub" + k) == PLACE["notices"][k], k
+    expect(page.locator("#hubwarn")).to_have_text("")
+    assert page.locator("#hubvar option").all_inner_texts() == ["packed (56 KiB)", "unpacked (124 KiB)"]
+    expect(page.locator("#hubvartxt")).to_contain_text("Range: 0xCE000-0xDBFFF")
+    expect(page.locator("#hubvartxt")).to_contain_text("Size: 56 KiB, 14 sectors")
+    expect(page.locator("#hubvartxt")).to_contain_text("Affects: AMB-1 panel settings")
+    page.select_option("#hubvar", "unpacked")
+    expect(page.locator("#hubvartxt")).to_contain_text("Range: 0xBD000-0xDBFFF")
+    expect(page.locator("#check")).to_be_disabled()
+    page.check("#hubread")
     expect(page.locator("#check")).to_be_enabled()
+    page.uncheck("#hubread")
+    expect(page.locator("#check")).to_be_disabled()
+    page.check("#hubread")
     page.click("#check")
     expect(page.locator("#range")).to_contain_text("0x4000 to 0x93000", timeout=DEADLINE)
     page.click("#apply")

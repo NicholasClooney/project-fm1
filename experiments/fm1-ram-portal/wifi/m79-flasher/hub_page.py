@@ -7,9 +7,9 @@ from pathlib import Path
 import page
 
 HERE = Path("wifi/m79-flasher")
-# The one place the compatibility list lives (schema in docs/development/hub-picker.md). Placeholder
-# until M81 publishes the file: change this constant, nothing else.
-COMPAT_URL = "https://raw.githubusercontent.com/NicholasClooney/project-fm1/main/docs/compat/fm1-hub-compat.json"
+# The one place the placement list lives: M81's placements.json (schema in docs/development/hub-picker.md).
+COMPAT_URL = ("https://raw.githubusercontent.com/NicholasClooney/project-fm1/main/"
+              "experiments/fm1-ram-portal/recovery/hub/report/placements.json")
 CATALOG_URL = "https://thefirmwarehub.com/catalog.json"
 HUB_BASE = "https://thefirmwarehub.com/"
 
@@ -18,6 +18,7 @@ select,a{font:inherit}
 select{box-sizing:border-box;width:100%;background:#1d3540;color:#f6faf9;border:1px solid #8ceac7;border-radius:7px}
 a{color:#8ceac7}
 small{display:block;color:#b6c8c9}
+#hubconf p{white-space:pre-line}
 </style>
 <button id="hubload" type="button">Choose from the Firmware Hub</button>
 <div id="hubbox" hidden>
@@ -26,9 +27,18 @@ small{display:block;color:#b6c8c9}
 <select id="hubsel" size="7" aria-label="Firmware Hub entries"></select>
 <p id="hubnote"></p>
 <a id="hubsrc" target="_blank" rel="noopener" hidden>Maker's repository</a>
-<label id="hubokrow" hidden><input id="hubok" type="checkbox" style="width:auto"> This version is not verified. Use it anyway.</label>
 <button id="hubget" type="button" disabled>Download and analyse</button>
 <p role="status" id="hubres"></p>
+<div id="hubconf" hidden>
+<p id="hubwarn"></p>
+<p id="huboccupies"></p>
+<p id="huboverwrites"></p>
+<p id="hubrisk"></p>
+<p id="hubreinstall"></p>
+<select id="hubvar" aria-label="Flasher variant"></select>
+<p id="hubvartxt"></p>
+<label><input id="hubread" type="checkbox" style="width:auto"> I have read this and want to continue.</label>
+</div>
 <small>Firmware list: The Firmware Hub – <a href="https://thefirmwarehub.com" target="_blank" rel="noopener">https://thefirmwarehub.com</a>. Firmware belongs to its makers.</small>
 </div>
 <p>Or choose a file (works offline):</p>

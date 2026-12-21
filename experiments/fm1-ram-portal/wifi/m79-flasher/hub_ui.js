@@ -2,9 +2,10 @@
 // and uses its pkg, reset(), file and $. Hub text is untrusted: it only ever goes into textContent.
 const HUB = { catalog: '__CATALOG__', base: '__BASE__', compat: '__COMPAT__', device: 'm-vave-fm-1', day: 864e5 };
 const hubBox = $('hubbox'), hubQ = $('hubq'), hubSel = $('hubsel'), hubNote = $('hubnote'), hubGet = $('hubget');
-const hubRes = $('hubres'), hubOk = $('hubok'), hubMsg = $('hubmsg'), hubSrc = $('hubsrc');
+const hubRes = $('hubres'), hubMsg = $('hubmsg'), hubSrc = $('hubsrc'), hubConf = $('hubconf'), hubRead = $('hubread');
+const hubVar = $('hubvar'), hubVarTxt = $('hubvartxt');
 const RANK = { supported: 0, unverified: 1, unsupported: 2 };
-let hubList = [];
+let hubList = [], hubNotices = null, hubStaged = null;
 async function hubJson(url) {
   const r = await fetch(url, { credentials: 'omit' });
   if (!r.ok) throw Error(url);
@@ -24,19 +25,24 @@ async function hubCatalog() {
   try { localStorage.setItem('fm1hub', JSON.stringify({ at: Date.now(), list })); } catch {}
   return list;
 }
-// Verdicts come from our compatibility list (docs/development/hub-picker.md). No entry, a changed
-// package hash or no list at all means "unverified"; only an explicit "unsupported" blocks.
+// Verdicts come from M81's placements.json (docs/development/hub-picker.md), matched by the package
+// SHA-256. A variant with status "ok" has a reserved slot for the flasher: supported. Every variant
+// "needs review", or no entry, or no list: unverified. Any other reason (no free run): unsupported.
 function hubVerdicts(list, compat) {
   const m = {};
-  for (const c of (compat && compat.entries) || []) m[c.id + '\n' + c.version] = c;
+  for (const v of (compat && compat.versions) || []) m[v.sha256] = v;
   for (const f of list) {
-    const c = m[f.id + '\n' + f.version];
+    const v = m[f.sha256];
+    f.place = v || null;
     f.status = 'unverified';
-    f.note = !compat ? 'The compatibility list could not be loaded.' : 'No verdict for this version yet.';
-    if (!c) continue;
-    if (c.sha256 && c.sha256 !== f.sha256) f.note = 'The package changed since it was checked.';
-    else if (c.status === 'supported' || c.status === 'unsupported') { f.status = c.status; f.note = String(c.note || ''); }
-    else f.note = String(c.note || f.note);
+    f.note = !compat ? 'The placement list could not be loaded.' : 'No reviewed flasher placement for this package yet.';
+    if (!v) continue;
+    const vs = [v.packed, v.unpacked].filter(Boolean);
+    if (vs.some(x => x.status === 'ok')) { f.status = 'supported'; f.note = ''; }
+    else if (!vs.every(x => /^needs review/.test(x.reason || ''))) {
+      f.status = 'unsupported';
+      f.note = String((vs[0] && vs[0].reason) || 'No placement for the flasher.');
+    }
   }
 }
 function hubRender() {
@@ -53,16 +59,16 @@ function hubRender() {
 }
 function hubGate() {
   const f = hubList[hubSel.value];
-  hubGet.disabled = !f || f.status === 'unsupported' || (f.status === 'unverified' && !hubOk.checked);
+  hubGet.disabled = !f || f.status === 'unsupported' || (!hubNotices);
 }
 function hubPick() {
   const f = hubList[hubSel.value];
+  if (hubStaged && pkg === hubStaged) { pkg = null; reset(); }
   hubRes.textContent = '';
   hubNote.textContent = f ? f.author + ' · ' + f.status + (f.note ? ': ' + f.note : '') : '';
   hubSrc.hidden = !f || !f.source.startsWith('https://');
   if (!hubSrc.hidden) hubSrc.href = f.source;
-  $('hubokrow').hidden = !f || f.status !== 'unverified';
-  hubOk.checked = false;
+  hubConfHide();
   hubGate();
 }
 $('hubload').onclick = async () => {
@@ -71,8 +77,10 @@ $('hubload').onclick = async () => {
   hubBox.hidden = false;
   hubMsg.textContent = 'Loading the Firmware Hub…';
   try {
-    const [list, compat] = await Promise.all([hubCatalog(), hubJson(HUB.compat).catch(() => null)]);
-    hubVerdicts(list, compat && compat.schema === 1 ? compat : null);
+    const [list, got] = await Promise.all([hubCatalog(), hubJson(HUB.compat).catch(() => null)]);
+    const compat = got && got.schema === 1 && got.notices && Array.isArray(got.versions) ? got : null;
+    hubNotices = compat && compat.notices;
+    hubVerdicts(list, compat);
     hubList = list.sort((a, b) => RANK[a.status] - RANK[b.status] || a.name.localeCompare(b.name) ||
       b.version.localeCompare(a.version));
     hubMsg.textContent = list.length + ' FM-1 firmwares.' + (compat ? '' : ' Compatibility list unavailable.');
@@ -83,9 +91,8 @@ $('hubload').onclick = async () => {
 };
 hubQ.oninput = hubRender;
 hubSel.onchange = hubPick;
-hubOk.onchange = hubGate;
 // A different package from the file picker replaces any Hub one.
-function hubClear() { hubRes.textContent = ''; }
+function hubClear() { hubRes.textContent = ''; hubConfHide(); }
 hubGet.onclick = async () => {
   const f = hubList[hubSel.value];
   if (!f) return;
@@ -101,11 +108,12 @@ hubGet.onclick = async () => {
     const sha = sha256(u);
     if (sha !== f.sha256) throw Error('SHA-256 differs from the Hub list');
     const a = analyse(u);
-    pkg = new Blob([u]);
+    hubStaged = new Blob([u]);
     file.value = '';
+    hubConfirm(f);
     hubRes.textContent = a.identity + ' passes. Writes 0x4000 to 0x93000 (' + a.sectors + ' sectors)' +
       (a.ota ? '; ota.bin ' + a.ota + ' B is checked and never written' : '') +
-      '. SHA-256 ' + sha.slice(0, 8) + '… matches the Hub. Press Check package.';
+      '. SHA-256 ' + sha.slice(0, 8) + '… matches the Hub. Read the notice below to continue.';
   } catch (e) {
     hubRes.textContent = 'Not sent: ' + (e.message || 'failed') + '.';
   } finally {
@@ -114,3 +122,29 @@ hubGet.onclick = async () => {
     reset();
   }
 };
+// Required step: the notices and the chosen variant's numbers, verbatim, before Check package unlocks.
+function hubConfHide() { hubConf.hidden = true; hubRead.checked = false; hubStaged = null; }
+function hubVariant() {
+  const v = hubList[hubSel.value].place;
+  const x = v && v[hubVar.value];
+  hubVarTxt.textContent = x ? 'Flasher variant: ' + hubVar.value + '\nSize: ' + x.kib + ' KiB, ' + x.sectors + ' sectors\nRange: ' + x.range +
+    '\nAffects: ' + x.affects : 'No reviewed flasher placement for this firmware: its size, range and affected data are unknown.';
+}
+function hubConfirm(f) {
+  $('hubwarn').textContent = f.status === 'unverified' ? 'Not verified: ' + f.note : '';
+  for (const k of ['occupies', 'overwrites', 'risk', 'reinstall']) $('hub' + k).textContent = String(hubNotices[k]);
+  hubVar.textContent = '';
+  for (const k of ['packed', 'unpacked']) {
+    if (!(f.place && f.place[k] && f.place[k].status === 'ok')) continue;
+    const o = document.createElement('option');
+    o.value = k;
+    o.textContent = k + ' (' + f.place[k].kib + ' KiB)';
+    hubVar.append(o);
+  }
+  hubVar.hidden = !hubVar.options.length;
+  hubVariant();
+  hubRead.checked = false;
+  hubConf.hidden = false;
+}
+hubVar.onchange = hubVariant;
+hubRead.onchange = () => { pkg = hubRead.checked ? hubStaged : null; reset(); };

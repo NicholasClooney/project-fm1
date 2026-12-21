@@ -1,0 +1,95 @@
+{
+ "schema": 1,
+ "notices": {
+  "occupies": "The Wi-Fi flasher keeps a copy of itself in a reserved block of the synth's user memory, chosen for the firmware you have installed.",
+  "overwrites": "Installing it overwrites only space the reviewed firmware map shows as unused. The block that follows it holds the data named under affects.",
+  "risk": "The firmware itself can write over this block later, for example when it saves presets or samples. If that happens the flasher stops working until it is reinstalled.",
+  "reinstall": "Reinstall the flasher from the phone over USB MIDI. This also works when the flasher's self-check fails."
+ },
+ "generated": "2026-12-21T06:00:00Z",
+ "catalog": "2026-12-20 12:17 UTC cache.json sha256:e72ba49706ea",
+ "sizes": {
+  "packed": {
+   "bytes": 57344,
+   "sectors": 14
+  },
+  "unpacked": {
+   "bytes": 126976,
+   "sectors": 31
+  }
+ },
+ "versions": [
+  {
+   "sha256": "e914a867ca9a817830cfb364d375ec5870a0edb68b542570840e8a327fe022c9",
+   "name": "AMB-1",
+   "version": "1.3.3",
+   "reviewed": true,
+   "packed": {
+    "status": "ok",
+    "slot": "0x000CE000",
+    "sectors": 14,
+    "reason": "highest aligned start in free run [0x97000,0xdc000), ends at 0xdc000; the VM tail is busy (panel 0xDC000, OTA staging 0xE0000, samples), so not the last VM part; provisional source review",
+    "kib": 56,
+    "range": "0xCE000-0xDBFFF",
+    "affects": "AMB-1 panel settings"
+   },
+   "unpacked": {
+    "status": "ok",
+    "slot": "0x000BD000",
+    "sectors": 31,
+    "reason": "highest aligned start in free run [0x97000,0xdc000), ends at 0xdc000; the VM tail is busy (panel 0xDC000, OTA staging 0xE0000, samples), so not the last VM part; provisional source review",
+    "kib": 124,
+    "range": "0xBD000-0xDBFFF",
+    "affects": "AMB-1 panel settings"
+   }
+  },
+  {
+   "sha256": "73aa165f10e0340b53fe6d8b5b656b6e68ade46610bf0ef86aaabf9e91e594e1",
+   "name": "CoralFlower",
+   "version": "8.0.2",
+   "reviewed": true,
+   "packed": {
+    "status": "unsupported",
+    "slot": null,
+    "sectors": 14,
+    "reason": "no 14-sector run in the reviewed VM (no free run); busy: erase: OTA staging and request [0xe0000,0xe5000); erase: loader clears sectors matching update rec [0x93000,0xfc000); VA, FM6 stores, settings and FM6 bank A [0x97000,0xa0000); BLE and sequencer extension [0xa0000,0xa4000) ...",
+    "kib": 56,
+    "range": null,
+    "affects": null
+   },
+   "unpacked": {
+    "status": "unsupported",
+    "slot": null,
+    "sectors": 31,
+    "reason": "no 31-sector run in the reviewed VM (no free run); busy: erase: OTA staging and request [0xe0000,0xe5000); erase: loader clears sectors matching update rec [0x93000,0xfc000); VA, FM6 stores, settings and FM6 bank A [0x97000,0xa0000); BLE and sequencer extension [0xa0000,0xa4000) ...",
+    "kib": 124,
+    "range": null,
+    "affects": null
+   }
+  },
+  {
+   "sha256": "2ba90c24c0586c7519bc524113a9727e43fec60dd3314ddc245179833871e059",
+   "name": "386DX",
+   "version": "2.0",
+   "reviewed": false,
+   "packed": {
+    "status": "unsupported",
+    "slot": null,
+    "sectors": 14,
+    "reason": "needs review: no reviewed runtime write map",
+    "kib": 56,
+    "range": null,
+    "affects": null
+   },
+   "unpacked": {
+    "status": "unsupported",
+    "slot": null,
+    "sectors": 31,
+    "reason": "needs review: no reviewed runtime write map",
+    "kib": 124,
+    "range": null,
+    "affects": null
+   }
+  }
+ ]
+}
