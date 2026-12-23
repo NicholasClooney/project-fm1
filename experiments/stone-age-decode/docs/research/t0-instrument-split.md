@@ -8,12 +8,14 @@ Everything here is measured, not heard: the agent cannot listen. Names are best 
 
 `~/Desktop/stone-age-listen/t0-instrument-split/`: 26 clips as wav and m4a, with `index.md` and `index.html` (a page with a player per clip). Per instrument: the original where it is clearest, then a Demucs stem or a band-limited cut. All of it is game audio and stays local.
 
-Rebuild them from this folder:
+Source: the game's lossless `sabgm_t0.wav` (`scratch/stoneage-orig/` in the main checkout: 22050 Hz, 8-bit, noise floor about -48 dB), resampled to 44.1 kHz for the tools. It holds nothing above 11 kHz, and its 8-bit hiss is audible in the quiet stem and band-limited clips. The first measurements used the ogg-derived copy in `scratch/stoneage/`; the two line up sample for sample (correlation 0.999) and the key figures repeat within 1 dB on the lossless file.
+
+Rebuild them from this folder (`<t0_44k.wav>` is the lossless file resampled to 44.1 kHz):
 
     uv venv --python 3.11 scratch/venv
     uv pip install -p scratch/venv/bin/python numpy scipy librosa soundfile matplotlib torch==2.5.1 torchaudio==2.5.1 demucs
-    scratch/venv/bin/python -m demucs -d cpu -n htdemucs_6s -o scratch/m91/demucs <sabgm_t0.wav>
-    scratch/venv/bin/python -I tools/t0_instrument_clips.py <sabgm_t0.wav> scratch/m91/demucs/htdemucs_6s/sabgm_t0 ~/Desktop/stone-age-listen/t0-instrument-split
+    scratch/venv/bin/python -m demucs -d cpu -n htdemucs_6s -o scratch/m91/demucs <t0_44k.wav>
+    scratch/venv/bin/python -I tools/t0_instrument_clips.py <t0_44k.wav> scratch/m91/demucs/htdemucs_6s/t0_44k ~/Desktop/stone-age-listen/t0-instrument-split
 
 - Separation tool: Demucs 4.1.0 from PyPI (`demucs`, the author's own project, uploaded 2026-07-11), model `htdemucs_6s`, weights fetched by Demucs itself. `-d cpu` is needed: the default Apple GPU path fails with "Output channels > 65536 not supported".
 - Subtracting one bar from another does not isolate anything here: the best bar pair cancels by only 7 dB, so stems and band filters were used instead.
