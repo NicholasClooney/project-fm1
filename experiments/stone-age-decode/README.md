@@ -10,6 +10,7 @@ Imported on 2026-12-23 from a one-day session in another Claude app. Ten tracks 
 |---|---|
 | t1 | v3.5, confirmed by ear as the base. v3.6 (bass and low keyboard as one voice) is pending review by ear: [research](docs/research/t1-v3.6.md) |
 | t0 | v3 pending review by ear ([research](docs/research/t0-v3.md)); it scores below v2 in every section (higher is closer, 100 % = original against its own repeat). v2 was unfinished |
+| t0 | v2, unfinished. User's ear, 2026-12-23: the drum layer cut from the original carries some of its vocal-like sound, so the drums are to be synthesized after t1's; the marimba-like struck instrument (bars 12 to 20, 25 to 28) is completely off and to be redone |
 | f0, f1, d0, d1, d2, b0, b1, s1 | not started |
 
 Drums and percussion are not rebuilt yet in an accepted version: both versions lay slices of the original recording under the recomposed pitched parts. Full recreations therefore stay local.
