@@ -9,7 +9,9 @@ Decoding the Stone Age Online shortlist tracks into notes, parts and instruments
 
 ## Git
 
-- The repository is public. Commit MIDI and voices through Git LFS and notes as JSON. Only the named t1 simulator bass may be committed as audio (LFS). Keep game audio and pickles local. See [docs/technical/git-exclusions.md](docs/technical/git-exclusions.md) before adding files.
+- Commit scripts, settings, note lists and t0 analysis JSON directly to Git.
+- Use Git LFS for MIDI, `.syx`, `.vced` and the t1 v3.5 simulator bass (`synth_only_t1_fm1_bass_v3_5.flac`), the only permitted audio.
+- Keep original tracks, `GAME_AUDIO_*` drum cuts and every mix containing the drum layer local. Never commit `basstgt.pkl`, other pickles, `scratch/` or `work/`. See [docs/technical/git-exclusions.md](docs/technical/git-exclusions.md) before adding files.
 - Before every commit run `python3 -I tools/check_git_exclusions.py` and compare `git status` with the game-audio list in the guide. Every full recreation and comparison file holds game audio, because its drum layer is cut from the original.
 - `handover/` is the imported bundle, byte for byte except for the work_audio ignore rule. New scripts and docs go beside it, not into it ([decision](docs/decisions/keep-handover-verbatim.md)).
 

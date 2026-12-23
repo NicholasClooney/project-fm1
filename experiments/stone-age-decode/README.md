@@ -12,7 +12,7 @@ Imported on 2026-12-23 from a one-day session in another Claude app. Ten tracks 
 | t0 | v2, unfinished and not yet judged in detail |
 | f0, f1, d0, d1, d2, b0, b1, s1 | not started |
 
-Drums and percussion are not rebuilt yet: both versions lay slices of the original recording under the recomposed pitched parts. That is why no audio, and no full recreation, is in this repository.
+Drums and percussion are not rebuilt yet: both versions lay slices of the original recording under the recomposed pitched parts. Full recreations therefore stay local.
 
 ## What is here
 
@@ -23,8 +23,8 @@ Drums and percussion are not rebuilt yet: both versions lay slices of the origin
 
 ## Try it
 
-Git includes the note lists. Run `git lfs pull` with Git LFS installed to fetch MIDI, voices and the t1 simulator bass. For a full restore you also need the ten original WAVs and local drum cuts. Follow [docs/technical/restore.md](docs/technical/restore.md).
+Git tracks scripts, settings, note lists and t0 analysis JSON directly. Run `git lfs pull` with Git LFS installed to fetch MIDI, `.syx` and `.vced` voices and the t1 v3.5 simulator bass FLAC (the only audio in Git). For a full restore you also need the ten original WAVs and local drum cuts. Follow [docs/technical/restore.md](docs/technical/restore.md).
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) first. The repository is public: never add audio, MIDI or note lists.
+Read [AGENTS.md](AGENTS.md) first. Keep original tracks, `GAME_AUDIO_*` drum cuts and every mix containing the drum layer local. Never commit `basstgt.pkl`, other pickles, `scratch/` or `work/`. See the [Git rules](docs/technical/git-exclusions.md).
