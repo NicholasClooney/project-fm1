@@ -13,3 +13,6 @@
 - [t1-v3.6.md](t1-v3.6.md): t1 v3.6, the bar-start bass moved onto the low keyboard voice with measured slides; scores against v3.5; pending the user's ear.
 - [t1-sample-drums.md](t1-sample-drums.md): t1's drum layer from two freely licensed SoundFonts: the sample per sound, how it was chosen, scores, licenses, and the two-process memory limit.
 - [t0-instrument-split.md](t0-instrument-split.md): the ten sounds in t0 with bars, evidence and confidence, where the vocal-like whoops are, what t0 v2 got wrong, and how the listening clips were cut.
+||||||| parent of c3ff607 (feat(stone-age-decode): check the t0 ear markers and cut the doubtful spots)
+- [t0-instrument-split.md](t0-instrument-split.md): the ten sounds in t0 with bars, evidence and confidence, where the vocal-like whoops are, what t0 v2 got wrong, and how the listening clips were cut.
+- [t0-instrument-split.md](t0-instrument-split.md): the eight instruments in t0 with entry times, evidence and confidence, the check of the user's 8 ear markers, the whoops and whether they can be synthesized, what t0 v2 got wrong, and how the listening clips were cut.

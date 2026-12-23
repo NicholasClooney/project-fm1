@@ -144,6 +144,16 @@
 - Build the ten original recordings locally from private WAV files. Tracks without a bar grid show seconds only.
 
 ||||||| parent of 5f3b526 (feat(stone-age-decode): split t0 into instruments with listening clips)
+||||||| parent of c3ff607 (feat(stone-age-decode): check the t0 ear markers and cut the doubtful spots)
+## t0 marker check
+
+`v0.112.0` · 2026-12-23 · Feature
+
+- The user's 8 ear markers for t0 are checked against the audio: t0 has eight instruments, not ten.
+  The shaker enters at 5.22 s, and marker 4 is the same hand drums playing a fill.
+- `tools/t0_marker_check.py` cuts a snippet for each doubtful spot and a rough FM sketch of the vocal whoops.
+- The vocal is rated possible with effort, not easy. No doubtful spot has been judged by ear yet.
+
 ## Stone Age t0 instrument split
 
 `v0.111.0` · 2026-12-23 · Feature
