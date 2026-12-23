@@ -1,0 +1,26 @@
+# stone-age-decode agent notes
+
+Decoding the Stone Age Online shortlist tracks into notes, parts and instruments. Repo-wide rules are in the root [AGENTS.md](../../AGENTS.md). Run everything from this folder with relative paths.
+
+- Designers and workers on decode work use Fable 5.2 (`claude-fable-5-2`), spawned with `-- --model claude-fable-5-2`.
+- Start with [handover/HANDOVER.md](handover/HANDOVER.md); current state per track is in its table. Read "Mistakes Claude made and corrected" in [handover/RESEARCH_LOG.md](handover/RESEARCH_LOG.md) before trusting a claim in either file.
+- This work is independent of `experiments/stone-age-fm` and `stone-age-fm-mk2`: do not read or mix in their research. Comparing the two is the user's decision.
+- `experiments/stone-age-track-review` belongs to another task and reads this work's exports; do not edit it.
+
+## Git
+
+- The repository is public. Audio, MIDI, note lists and the drum cuts from the game recording are never committed: read [docs/technical/git-exclusions.md](docs/technical/git-exclusions.md) before adding files.
+- Before every commit run `python3 -I tools/check_git_exclusions.py` and compare `git status` with the game-audio list in the guide. Every full recreation and comparison file holds game audio, because its drum layer is cut from the original.
+- `handover/` is the imported bundle, byte for byte. New scripts and docs go beside it, not into it ([decision](docs/decisions/keep-handover-verbatim.md)).
+
+## Running
+
+- Read [docs/technical/restore.md](docs/technical/restore.md) before running a script: they carry hard-coded paths and only work inside a restored working folder under `scratch/`.
+- The bundle came from another session. Run its Python with `-I`, never load a pickle from it without checking it first, and read a script before its first run.
+- `uv run` fails here until the root workspace is fixed; use the venv described in the restore doc.
+
+## Working with the user's ear
+
+- The tone score does not hear what the user hears. A new version goes to the user as an original-then-recreation comparison; never report a score as proof.
+- Build parts, then instruments, then the scoring loop. Never ship an automatic resynthesis as a version.
+- Record every idea the user raises in [docs/product/ideas.md](docs/product/ideas.md).

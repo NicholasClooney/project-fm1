@@ -1,0 +1,19 @@
+# Ideas
+
+Ideas the user raised, taken from the handover's record of 2026-12-23 and added to as work goes on.
+
+| Idea | Status | Outcome |
+|---|---|---|
+| Decode the shortlist's music into instruments and MIDI-style notes, separate parts, right instrument per part | open | t1 v3.5 confirmed as base, t0 v2 unfinished, eight tracks not started |
+| Rebuild one simple track first as a listening test | done | t1, v1 to v3.5 |
+| A fresh approach that does not look at the older Stone Age research | done | only `lib/fm1-core` was used; comparing with the older research is the user's decision |
+| Use a similarity measure, and improve without the user's input | tried | tone score and fitting loop; the score misses what the ear hears (see the guide) |
+| Use the FM1 simulator for the bass | done | t1's bar-start bass notes play on a fitted FM1 voice; never tried on the real FM1 |
+| Review page with a note timeline, each instrument's notes and track on/off | open | built in a separate task (`experiments/stone-age-track-review`); this work exports its files |
+| Use t1 as the base, find which tracks share its instruments, start with the closest | done | survey in the research log; order t0, f0, then d1 / f1 / b0 |
+| Do for t0 what worked for t1 and use the scoring system | tried | t0 v2; not yet judged in detail |
+| Find where the "vocal" in t0 v2 comes from | open | likeliest the built lead of bars 5 to 12; not checked against the user's ear |
+| Research notes, scripts and workflow in the repository | done | this experiment |
+| A blog post and social posts about the work | open | nothing written or published |
+| Send the FM1 bass voice to the real FM1 | open | the user's call; SysEx safety limits were not read |
+| Rebuild the drums as notes instead of reusing slices of the recording | open | needed before any recreation can be published |

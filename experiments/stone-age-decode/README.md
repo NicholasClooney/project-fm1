@@ -1,0 +1,30 @@
+# stone-age-decode
+
+Turning the music of the old game Stone Age Online into notes, separate parts and the right instrument per part, one shortlisted track at a time, judged by ear.
+
+## Status
+
+Imported on 2026-12-23 from a one-day session in another Claude app. Ten tracks are on the shortlist.
+
+| Track | State |
+|---|---|
+| t1 | v3.5, confirmed by ear as the base |
+| t0 | v2, unfinished and not yet judged in detail |
+| f0, f1, d0, d1, d2, b0, b1, s1 | not started |
+
+Drums and percussion are not rebuilt yet: both versions lay slices of the original recording under the recomposed pitched parts. That is why no audio, and no full recreation, is in this repository.
+
+## What is here
+
+- [handover/HANDOVER.md](handover/HANDOVER.md): the guide to the work so far, and the place to start.
+- [handover/RESEARCH_LOG.md](handover/RESEARCH_LOG.md): the full record, with listening feedback per version.
+- `handover/scripts/`, `handover/settings/`: every script and fitted setting, unchanged.
+- [docs/](docs/README.md): how to restore a working folder, what stays out of Git, the macOS check, ideas.
+
+## Try it
+
+You need the ten original tracks as WAV files and the local files that are not in Git (MIDI, note lists, working audio). Without them the scripts cannot run. With them, follow [docs/technical/restore.md](docs/technical/restore.md).
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md) first. The repository is public: never add audio, MIDI or note lists.
