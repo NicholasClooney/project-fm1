@@ -12,3 +12,4 @@
 - [t0-v2-vs-v3.md](t0-v2-vs-v3.md): why t0 v2 sounds better than v3, the mallet part's wrong notes and voice, a score ladder per part, and what to do next.
 - [t1-v3.6.md](t1-v3.6.md): t1 v3.6, the bar-start bass moved onto the low keyboard voice with measured slides; scores against v3.5; pending the user's ear.
 - [t1-sample-drums.md](t1-sample-drums.md): t1's drum layer from two freely licensed SoundFonts: the sample per sound, how it was chosen, scores, licenses, and the two-process memory limit.
+- [t0-instrument-split.md](t0-instrument-split.md): the ten sounds in t0 with bars, evidence and confidence, where the vocal-like whoops are, what t0 v2 got wrong, and how the listening clips were cut.

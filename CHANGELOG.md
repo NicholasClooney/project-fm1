@@ -143,6 +143,17 @@
 - Add note opens at the playhead. Enter saves, Escape cancels, and Space controls playback outside text fields.
 - Build the ten original recordings locally from private WAV files. Tracks without a bar grid show seconds only.
 
+||||||| parent of 5f3b526 (feat(stone-age-decode): split t0 into instruments with listening clips)
+## Stone Age t0 instrument split
+
+`v0.111.0` · 2026-12-23 · Feature
+
+- `experiments/stone-age-decode/tools/t0_instrument_clips.py` cuts 26 local listening clips for t0's ten
+  sounds (original, Demucs stem, band-limited) with an index page; the inventory is in
+  `docs/research/t0-instrument-split.md`.
+- The names are measured guesses not yet confirmed by ear, the drum loop is not split hit by hit,
+  and t0 itself is not rebuilt.
+
 ## Smoother track review playback
 
 `v0.110.2` · 2026-12-23 · Fix

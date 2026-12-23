@@ -12,7 +12,7 @@ Ideas the user raised, taken from the handover's record of 2026-12-23 and added 
 | Review page with a note timeline, each instrument's notes and track on/off | open | built in a separate task (`experiments/stone-age-track-review`); this work exports its files |
 | Use t1 as the base, find which tracks share its instruments, start with the closest | done | survey in the research log; order t0, f0, then d1 / f1 / b0 |
 | Do for t0 what worked for t1 and use the scoring system | tried | t0 v2; not yet judged in detail |
-| Find where the "vocal" in t0 v2 comes from | open | likeliest the built lead of bars 5 to 12; not checked against the user's ear |
+| Find where the "vocal" in t0 v2 comes from | tried | it is in the original: whoops in bars 21 to 28 (cuica or a sampled call), which v2 reused as "drums" and leaked into bars 13 to 20 ([research](../research/t0-instrument-split.md)); not yet confirmed by ear |
 | Research notes, scripts and workflow in the repository | done | this experiment |
 | A blog post and social posts about the work | open | nothing written or published |
 | Hear t1 v3.5 with its bass rendered straight from the FM1 voice files on the simulator | done | `tools/t1_bass_from_syx.py`; matches the cached bass to 63 dB below the signal ([research](../research/t1-bass-from-syx.md)); not yet judged by ear |
