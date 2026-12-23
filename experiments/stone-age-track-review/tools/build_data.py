@@ -2,6 +2,7 @@
 """Turn a review export from the music work into data for the track review page.
 
 Usage:
+  python3 build_data.py <wav_folder> <site_folder> --originals
   python3 build_data.py <export_folder> <site_folder> [--prefix t1]
 
 The export folder holds <prefix>_notes.json plus the mp3 files it names
@@ -11,7 +12,8 @@ The export folder holds <prefix>_notes.json plus the mp3 files it names
 and adds the track and version to <site>/data/tracks.json (newest version last).
 Only what the page shows or plays is copied.
 """
-import json, os, re, shutil, sys
+import json, os, re, shutil, subprocess, sys, wave
+from pathlib import Path
 
 ORDER = ["melody1", "melody2", "strings", "keys", "bass", "drums"]   # top to bottom, score order
 SHORT = {"melody1": "Mallet", "melody2": "Pan flute", "strings": "Strings",
@@ -36,7 +38,6 @@ def onset_seconds(path):
     """Time of the first sample louder than a tenth of the file's peak, in a correctly trimmed
     decode. The page measures the same thing after its own decode and shifts the audio by the
     difference, because some browsers keep an mp3's lead-in of about 25 ms."""
-    import subprocess
     import numpy as np
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "2", "-"],
                          capture_output=True, check=True).stdout
@@ -48,9 +49,43 @@ def onset_seconds(path):
         return None
     return round(float(np.argmax(a > 0.1 * a.max())) / sr, 6)
 
+def build_originals(src, site):
+    data = Path(site) / "data"
+    catalog = data / "tracks.json"
+    index = json.loads(catalog.read_text()) if catalog.exists() else {"tracks": []}
+    for key in "t0 t1 f0 f1 d0 d1 d2 b0 b1 s1".split():
+        source = Path(src) / f"sabgm_{key}.wav"
+        with wave.open(str(source)) as wav:
+            duration = wav.getnframes() / wav.getframerate()
+        out = data / key / "original"
+        out.mkdir(parents=True, exist_ok=True)
+        audio = out / f"{key}_original.mp3"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", source, "-ar", "44100",
+                        "-ac", "2", "-codec:a", "libmp3lame", "-q:a", "2", audio], check=True)
+        entry = next((t for t in index["tracks"] if t["id"] == key), None)
+        if entry is None:
+            entry = {"id": key, "title": source.stem, "versions": []}
+            index["tracks"].append(entry)
+        versions = [v for v in entry["versions"] if v["id"] != "original"]
+        grid = {}
+        if versions:
+            grid = json.loads((data / key / versions[-1]["id"] / "track.json").read_text())
+        track = {"id": key, "title": entry["title"], "version": "Original",
+                 "duration": duration, "sampleRate": 44100, "parts": [],
+                 "bars": grid.get("bars", []), "beatsPerBar": grid.get("beatsPerBar"),
+                 "bpm": grid.get("bpm"), "original": {"name": "Original recording",
+                 "short": "Original", "audio": audio.name, "onset": onset_seconds(audio)}}
+        (out / "track.json").write_text(json.dumps(track))
+        entry["versions"] = [{"id": "original", "label": "Original"}, *versions]
+        print(key, round(duration, 2))
+    catalog.write_text(json.dumps(index, indent=1))
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     src, site = args[0], args[1]
+    if "--originals" in sys.argv:
+        return build_originals(src, site)
     prefix = None
     if "--prefix" in sys.argv:
         prefix = sys.argv[sys.argv.index("--prefix") + 1]
@@ -121,4 +156,5 @@ def main():
     files = sorted(os.listdir(out))
     print("wrote", out, files, "total %.1f MB" % (sum(os.path.getsize(os.path.join(out, x)) for x in files) / 1e6))
 
-main()
+if __name__ == "__main__":
+    main()

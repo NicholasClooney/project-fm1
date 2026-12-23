@@ -40,7 +40,7 @@
     hotComment: null,
     ready: false,
   };
-  let lanes = [];          // [{id, kind, name, short, color, y, h, part, lo, hi, rowH, maxLen, peaks, peakMax}]
+  let lanes = [];          // [{id, kind, name, short, color, y, h, part, lo, hi, rowH, maxLen, peaks}]
   let totalH = RULER_H;
   let viewW = 300;
   let dpr = 1;
@@ -60,12 +60,13 @@
     return Math.max(0, lo);
   }
   function barBeat(t) {
+    if (!S.track.bars.length) return { bar: null, beat: null };
     const b = S.track.bars, i = barIndexAt(t);
     const len = b[i + 1] - b[i];
     const beat = 1 + clamp((t - b[i]) / len, 0, 0.99999) * S.track.beatsPerBar;
     return { bar: i + 1, beat: Math.floor(beat * 10 + 1e-4) / 10 };
   }
-  const barBeatText = (t) => { const x = barBeat(t); return 'bar ' + x.bar + ', beat ' + x.beat.toFixed(1); };
+  const barBeatText = (t) => { const x = barBeat(t); if (!x.bar) return 'No bar grid'; return 'bar ' + x.bar + ', beat ' + x.beat.toFixed(1); };
   function loopRange() {
     if (!S.loopBars || !S.track) return null;
     const b = S.track.bars, last = b.length - 1;
@@ -144,7 +145,9 @@
       out[i] = m;
       if (m > mx) mx = m;
     }
-    return { peaks: out, max: mx || 1 };
+    // The scale is monotonic, so apply it once before taking per-pixel maxima.
+    if (mx) for (let i = 0; i < n; i++) out[i] = Math.pow(out[i] / mx, 0.7);
+    return out;
   }
   async function loadAudio(base) {
     const token = ++loadToken;
@@ -176,8 +179,7 @@
           gain.gain.value = 0;
           gain.connect(master);
           audio.push({ id: lane.id, buf: buf, gain: gain, src: null, lead: lead });
-          const pk = makePeaks(buf, lead);
-          lane.peaks = pk.peaks; lane.peakMax = pk.max;
+          lane.peaks = makePeaks(buf, lead);
           done++; show(); requestDraw();
           await new Promise((r2) => setTimeout(r2, 0));
         } catch (e) {
@@ -493,6 +495,7 @@
     spacer.style.height = totalH + 'px';
     spacer.style.width = Math.ceil(dur() * S.pps + viewW) + 'px';
     setScroll(curPos());
+    positionComposer();
     requestDraw();
   }
   let rsT = 0;
@@ -598,7 +601,7 @@
           if (b1 > l.peaks.length) b1 = l.peaks.length;
           let m = 0;
           for (let k = b0; k < b1; k++) if (l.peaks[k] > m) m = l.peaks[k];
-          const hgt = Math.max(0.5, Math.pow(m / l.peakMax, 0.7) * half);
+          const hgt = Math.max(0.5, m * half);
           g.rect(x, mid - hgt, 1, hgt * 2);
           if ((x + 1) % 16 === 0 && Number.isInteger((x + 1) * dpr)) {
             g.fill();
@@ -733,13 +736,13 @@
     if (el.firstChild && el.firstChild.nodeType === Node.TEXT_NODE) el.firstChild.data = value;
     else el.textContent = value;
   }
+  const timeOutput = $('#time'), beatOutput = $('#barbeat'), retime = $('#cRetime');
   function updateReadout() {
     if (!S.track) return;
-    setReadout($('#time'), fmtTime(S.pos));
+    setReadout(timeOutput, fmtTime(S.pos));
     const x = barBeat(Math.min(S.pos, dur() - 1e-4));
-    setReadout($('#barbeat'), 'Bar ' + x.bar + ' \u00b7 beat ' + x.beat.toFixed(1));
-    const rt = $('#cRetime');
-    if (composer && !$('#composer').hidden) rt.hidden = Math.abs(S.pos - composer.t) < 0.02;
+    setReadout(beatOutput, !x.bar ? 'Original' : 'Bar ' + x.bar + ' \u00b7 beat ' + x.beat.toFixed(1));
+    if (composer) retime.hidden = Math.abs(S.pos - composer.t) < 0.02;
   }
   function syncTransport() {
     const b = $('#play');
@@ -754,6 +757,7 @@
   $('#nextBar').onclick = () => stepBar(1);
   function stepBar(dir) {
     if (!S.track) return;
+    if (!S.track.bars.length) return;
     const b = S.track.bars, p = curPos(), i = barIndexAt(Math.min(p, dur() - 1e-4));
     if (dir < 0) seek(p - b[i] > 0.3 ? b[i] : b[Math.max(0, i - 1)]);
     else seek(b[Math.min(b.length - 1, i + 1)]);
@@ -768,9 +772,22 @@
   };
   document.addEventListener('keydown', (e) => {
     const tag = (e.target.tagName || '').toLowerCase();
-    if (tag === 'textarea' || tag === 'select' || tag === 'input' || e.metaKey || e.ctrlKey) return;
-    if (!S.track) return;
-    if (e.key === ' ') { if (tag === 'button') return; e.preventDefault(); if (S.playing) pause(); else play(); }
+    if (e.isComposing || e.metaKey || e.ctrlKey || !S.track) return;
+    if (composer && e.key === 'Escape') { e.preventDefault(); closeComposer(); return; }
+    if (e.target === $('#cText') && e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!e.repeat) $('#cSave').click();
+      return;
+    }
+    if (tag === 'textarea' || e.target.isContentEditable ||
+        (tag === 'input' && !['checkbox', 'radio', 'button', 'range', 'file'].includes(e.target.type))) return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      if (!e.repeat) { if (S.playing) pause(); else play(); }
+      return;
+    }
+    if (tag === 'input' || tag === 'select') return;
+    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); if (!e.repeat) markPart(); }
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       const d = e.key === 'ArrowLeft' ? -1 : 1;
@@ -798,6 +815,7 @@
     if (!c || typeof c.text !== 'string' || typeof c.id !== 'string' || !isFinite(c.t)) return null;
     const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
     const out = { id: c.id.slice(0, 40), track: str(c.track, 40), trackTitle: str(c.trackTitle, 80), version: str(c.version, 40), t: Number(c.t), part: c.part ? str(c.part, 40) : null, partName: str(c.partName, 80), note: null, text: c.text.slice(0, 4000), done: !!c.done, createdAt: Number(c.createdAt) || 0, updatedAt: Number(c.updatedAt) || 0, dirty: !!c.dirty };
+    out.kind = c.kind === 'part' ? 'part' : 'note';
     if (c.note && typeof c.note === 'object' && isFinite(c.note.start)) out.note = { name: str(c.note.name, 40), start: Number(c.note.start) };
     return out;
   }
@@ -877,12 +895,13 @@
     s += ' [' + (c.partName || 'Whole mix') + ']';
     if (c.note) s += ' [note ' + c.note.name + ' at ' + fmtTime(c.note.start) + ']';
     if (S.track && c.version && c.version !== S.track.version) s += ' [written on ' + c.version + ']';
+    if (c.kind === 'part') s += ' [New part]';
     return s + ': ' + c.text.replace(/\s*\n\s*/g, ' / ');
   }
   function exportText() {
     if (!S.track) return '';
     const open = trackComments().filter((c) => !c.done);
-    const head = 'Track review notes: ' + S.track.title + ', rebuild ' + S.track.version;
+    const head = 'Track review notes: ' + S.track.title + ', ' + S.track.version;
     if (!open.length) return head + '\n(no open notes)';
     const all = trackComments();
     return head + '\n' + open.map((c) => commentLine(c, all.indexOf(c))).join('\n');
@@ -902,6 +921,7 @@
       meta.append(go, mk('span', 'dim', barBeatText(Math.min(c.t, dur() - 1e-4))), mk('span', 'tag', c.partName || 'Whole mix'));
       if (c.note) meta.append(mk('span', 'tag', c.note.name + ' at ' + fmtTime(c.note.start)));
       if (c.version) meta.append(mk('span', 'dim', c.version));
+      if (c.kind === 'part') meta.append(mk('span', 'tag', 'New part'));
       const body = mk('div', 'body', c.text);
       const acts = mk('div', 'acts');
       const lab = mk('label'); const cb = mk('input'); cb.type = 'checkbox'; cb.checked = c.done;
@@ -944,12 +964,13 @@
 
   function openComposer(existing) {
     if (!S.track) return;
+    if (S.playing) pause();
     if (existing && existing.id) {
-      composer = { id: existing.id, t: existing.t, part: existing.part, note: existing.note, noteOn: !!existing.note };
+      composer = { id: existing.id, kind: existing.kind, t: existing.t, part: existing.part, note: existing.note, noteOn: !!existing.note };
       $('#cText').value = existing.text;
       seek(existing.t);
     } else {
-      if (S.playing) pause();
+      $('#cText').value = '';
       const info = selNoteInfo();
       const near = info && Math.abs(info.n[0] - S.pos) < 0.02;
       composer = { id: null, t: S.pos, part: S.selLane, note: near ? { name: info.name, start: info.n[0] } : null, noteOn: !!near };
@@ -958,11 +979,35 @@
     renderComposer();
     const box = $('#composer');
     box.hidden = false;
-    try { box.scrollIntoView({ block: 'center' }); } catch (e) { /* old browser */ }
-    try { $('#cText').focus({ preventScroll: true }); } catch (e) { $('#cText').focus(); }
+    const rulerTop = canvas.getBoundingClientRect().top;
+    if (rulerTop < 0 || rulerTop > innerHeight - 100) {
+      canvas.scrollIntoView({ block: 'start' });
+    }
+    positionComposer();
+    $('#cText').focus({ preventScroll: true });
   }
+  function positionComposer() {
+    if (!composer) return;
+    const box = $('#composer'), rect = canvas.getBoundingClientRect();
+    const x = rect.left + Math.round(viewW * PLAYHEAD_AT);
+    const viewport = window.visualViewport;
+    const top = viewport ? viewport.offsetTop : 0;
+    const height = viewport ? viewport.height : innerHeight;
+    box.style.maxHeight = Math.max(100, height - 24) + 'px';
+    box.style.left = clamp(x - box.offsetWidth / 2, 12, innerWidth - box.offsetWidth - 12) + 'px';
+    box.style.top = clamp(rect.top + RULER_H, top + 12, top + height - box.offsetHeight - 12) + 'px';
+  }
+  window.addEventListener('scroll', positionComposer);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', positionComposer);
+    window.visualViewport.addEventListener('scroll', positionComposer);
+  }
+  document.addEventListener('click', (e) => {
+    if (composer && !$('#composer').contains(e.target)) closeComposer();
+  }, true);
   function renderComposer() {
     if (!composer) return;
+    $('#cText').placeholder = composer.kind === 'part' ? 'Optional description' : 'What do you hear?';
     $('#cWhen').textContent = (composer.id ? 'Editing note at ' : 'Note at ') + fmtTime(composer.t) + ' \u00b7 ' + barBeatText(Math.min(composer.t, dur() - 1e-4));
     $('#cRetime').hidden = Math.abs(S.pos - composer.t) < 0.02;
     const chips = $('#cParts');
@@ -986,11 +1031,11 @@
   $('#cSave').onclick = () => {
     if (!composer) return;
     const text = $('#cText').value.trim();
-    if (!text) { $('#cText').focus(); return; }
+    if (!text && composer.kind !== 'part') { $('#cText').focus(); return; }
     const lane = composer.part && lanes.find((l) => l.id === composer.part);
     let c = composer.id && comments.find((x) => x.id === composer.id);
     if (!c) {
-      c = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), track: S.trackId, trackTitle: S.track.title, version: S.track.version, done: false, createdAt: Date.now() };
+      c = newComment('note', composer.t, text);
       comments.push(c);
     }
     c.t = Math.round(composer.t * 1000) / 1000;
@@ -1003,6 +1048,72 @@
     touch(c);
   };
   $('#addNote').onclick = () => openComposer();
+
+  function newComment(kind, seconds, text) {
+    return {
+      id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9),
+      track: S.trackId, trackTitle: S.track.title, version: S.track.version,
+      kind, t: Math.round(seconds * 1000) / 1000, text,
+      part: null, partName: '', note: null, done: false, createdAt: Date.now()
+    };
+  }
+  function markPart() {
+    if (!S.track) return;
+    const c = newComment('part', curPos(), '');
+    comments.push(c);
+    S.hotComment = c.id;
+    touch(c);
+  }
+  $('#markPart').onclick = markPart;
+
+  $('#download').onclick = () => {
+    if (!S.track) return;
+    const notes = trackComments().map((c) => ({
+      seconds: c.t, bar: barBeat(c.t).bar, kind: c.kind, text: c.text,
+      part: c.part, partName: c.partName, note: c.note, done: c.done, version: c.version
+    }));
+    const json = JSON.stringify({ track: S.trackId, notes }, null, 2);
+    const link = mk('a');
+    link.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    link.download = S.trackId + '-markers.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+  $('#upload').onclick = () => $('#jsonFile').click();
+  $('#jsonFile').onchange = async (e) => {
+    const file = e.target.files[0], track = S.track, msg = $('#jsonMsg');
+    if (!file || !track) return;
+    e.target.value = '';
+    try {
+      const data = JSON.parse(await file.text());
+      if (track !== S.track || data.track !== S.trackId || !Array.isArray(data.notes)) {
+        throw new Error('Wrong track');
+      }
+      // Validate the whole file before merging. Never use imported database IDs.
+      const pending = data.notes.map((n) => {
+        if (!Number.isFinite(n.seconds) || n.seconds < 0 || n.seconds > dur() + 0.001 ||
+            !['part', 'note'].includes(n.kind) || typeof n.text !== 'string' ||
+            n.text.length > 4000 || (n.kind === 'note' && !n.text.trim())) throw new Error('Invalid note');
+        const c = newComment(n.kind, n.seconds, n.text);
+        return cleanComment({ ...c, part: n.part, partName: n.partName, note: n.note,
+          done: n.done, version: n.version || c.version, updatedAt: Date.now(), dirty: true });
+      });
+      const key = (c) => JSON.stringify([c.kind, c.t, c.text, c.part, c.note]);
+      const seen = new Set(trackComments().map(key));
+      let count = 0;
+      for (const c of pending) {
+        if (seen.has(key(c))) continue;
+        seen.add(key(c));
+        comments.push(c);
+        push(c);
+        count++;
+      }
+      saveLocal(); renderNotes(); requestDraw();
+      msg.textContent = 'Imported ' + count + '.';
+    } catch {
+      msg.textContent = 'Choose a valid marker file for ' + S.trackId + '.';
+    }
+  };
 
   // Getting notes out: copy always works by hand from the text box; the send button shows only where it can work.
   $('#copyBtn').onclick = () => {
@@ -1022,7 +1133,7 @@
         const all = trackComments();
         const data = {
           kind: 'track-review-notes', track: S.track.title, version: S.track.version, text: exportText(),
-          notes: open.map((c) => { const bb = barBeat(Math.min(c.t, dur() - 1e-4)); return { number: all.indexOf(c) + 1, seconds: c.t, bar: bb.bar, beat: bb.beat, part: c.partName || 'Whole mix', note: c.note ? c.note.name + ' at ' + fmtTime(c.note.start) : null, writtenOn: c.version, text: c.text }; }),
+          notes: open.map((c) => { const bb = barBeat(Math.min(c.t, dur() - 1e-4)); return { number: all.indexOf(c) + 1, kind: c.kind, seconds: c.t, bar: bb.bar, beat: bb.beat, part: c.partName || 'Whole mix', note: c.note ? c.note.name + ' at ' + fmtTime(c.note.start) : null, writtenOn: c.version, text: c.text }; }),
         };
         room.sendToClaudeSession(data, { deliver: deliver })
           .then(() => { note.textContent = 'Check the channel.'; })
@@ -1057,6 +1168,14 @@
       S.off = new Set(restore.off || []); S.solo = new Set(restore.solo || []);
       S.loopBars = Number(restore.loopBars) || 0; S.loopFrom = Number(restore.loopFrom) || 0;
     }
+    const originalOnly = !S.track.parts.length, noGrid = !S.track.bars.length;
+    if (originalOnly) { S.origOn = true; S.rebuildOn = false; S.solo.clear(); }
+    if (noGrid) S.loopBars = 0;
+    for (const id of ['#prevBar', '#nextBar', '#loopSel']) $(id).disabled = noGrid;
+    document.querySelectorAll('.seg button').forEach((b) => {
+      b.disabled = originalOnly && b.dataset.listen !== 'original';
+    });
+    $('#jsonMsg').textContent = '';
     $('#loopSel').value = String(S.loopBars);
     const ts = $('#trackSel'), vs = $('#verSel');
     ts.textContent = ''; vs.textContent = '';
@@ -1064,7 +1183,9 @@
     t.versions.slice().reverse().forEach((x) => { const o = mk('option', null, x.label); o.value = x.id; vs.append(o); });
     ts.value = t.id; vs.value = v.id;
     const nb = S.track.bars.length - 1;
-    $('#sub').textContent = S.track.title + ' \u00b7 rebuild ' + S.track.version + ' \u00b7 ' + nb + ' bars \u00b7 ' + (S.track.bpm ? Math.round(S.track.bpm) + ' BPM \u00b7 ' : '') + fmtTime(S.track.duration, 0);
+    const description = originalOnly ? 'Original' : 'rebuild ' + S.track.version;
+    $('#sub').textContent = [S.track.title, description, nb > 0 && nb + ' bars',
+      S.track.bpm && Math.round(S.track.bpm) + ' BPM', fmtTime(S.track.duration, 0)].filter(Boolean).join(' · ');
     buildLanes();
     syncSel(); syncTransport(); renderNotes(); saveView();
     if (restore && restore.track === t.id && restore.draft && restore.draft.c) {
@@ -1072,6 +1193,7 @@
       $('#cText').value = restore.draft.text || '';
       renderComposer();
       $('#composer').hidden = false;
+      positionComposer();
     }
     loadAudio(base);
   }

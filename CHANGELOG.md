@@ -1,5 +1,13 @@
 # Changelog
 
+## Mark new parts while listening to original tracks
+
+`v0.111.0` · 2026-12-23 · Feature
+
+- Tap New part here or press M to mark an entrance without pausing. Edit markers and exchange per-track notes as JSON.
+- Add note opens at the playhead. Enter saves, Escape cancels, and Space controls playback outside text fields.
+- Build the ten original recordings locally from private WAV files. Tracks without a bar grid show seconds only.
+
 ## Smoother track review playback
 
 `v0.110.2` · 2026-12-23 · Fix

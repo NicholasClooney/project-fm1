@@ -7,3 +7,5 @@ Listening requests and outcomes for Stone Age Online rebuilds.
 - **Implemented** — serve IBM Plex from the checkout for offline listening. Git LFS stores all six font files.
 - **Resolved** — the click test uses the existing playhead position at 40% of the visible timeline. Clicking a note must select it and seek to its start.
 - **Improved** — smooth the jumpy playhead during long listening sessions. Smaller waveform batches reduced frame cost. The reported progressive slowdown remains unconfirmed.
+- **Implemented** — Space toggles playback once across controls and leaves typing alone. Add note opens at the playhead with Enter to save and Escape or an outside click to discard.
+- **Implemented** — listen to the ten shortlisted originals before rebuilds exist. Tap New part here or press M to mark an entrance without naming it. Edit, delete and exchange per-track notes as JSON, with seconds and bar numbers where known.

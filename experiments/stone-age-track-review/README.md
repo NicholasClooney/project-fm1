@@ -30,15 +30,37 @@ python3 -I -m http.server 8784 --bind 127.0.0.1 --directory scratch/site
 
 The builder updates the local catalog and measures MP3 lead-in. The last version added for a track opens first. Keep this copy private.
 
+## Mark entrances on original recordings
+
+Use the same Python environment and ffmpeg as above. Run this after adding rebuilds to reuse their bar grids. Start with a fresh directory for originals alone, or use the existing scratch/site to keep its rebuilds. Copy the page and fonts once.
+
+```sh
+mkdir -p scratch/site
+cp -R site/app.js site/index.html site/fonts scratch/site/
+scratch/venv/bin/python -I tools/build_data.py ../../scratch/stoneage-orig scratch/site --originals
+python3 -I -m http.server 8792 --bind 127.0.0.1 --directory scratch/site
+```
+
+Provide `sabgm_<id>.wav` for t0, t1, f0, f1, d0, d1, d2, b0, b1 and s1. Select Original under Version for a single waveform. Tracks without a grid use seconds only. Bar stepping and loops require a grid.
+
+Tap New part here or press M to mark an entrance while listening. Edit adds optional text. Add note (N) pauses and opens the editor at the playhead. Enter saves, Shift+Enter inserts a line, Escape or an outside click discards. Space toggles playback outside text fields.
+
+Export all as JSON includes completed notes for the selected track. The file has a `track` ID and a `notes` array. Each item includes `seconds`, one-based `bar` (null without a grid), `kind` (`part` or `note`) and `text`. Import into the matching track to merge entries. Reimporting skips matching kind, time, text, lane and note. Browser storage is separate for each address, including the port.
+
 ## Test changes
 
-Use Node.js, ffmpeg and the restored v3.4 files. Both checks run headlessly with a simulated audio clock.
+Use Node.js, ffmpeg and the restored v3.4 files. All checks run headlessly with a simulated audio clock.
 
 ```sh
 mkdir -p scratch
-npm install --prefix scratch --no-save jsdom@29 canvas@3
+npm install --prefix scratch --no-save jsdom@29 canvas@3 playwright
+scratch/node_modules/.bin/playwright install chromium --only-shell
 (cd tests && NODE_PATH="$PWD/../scratch/node_modules" node run.js)
 (cd tests && NODE_PATH="$PWD/../scratch/node_modules" node scrub.js)
+(cd tests && NODE_PATH="$PWD/../scratch/node_modules" node --expose-gc perf.js)
+(cd tests && NODE_PATH="$PWD/../scratch/node_modules" node markers.js)
+# With all ten originals built
+(cd tests && NODE_PATH="$PWD/../scratch/node_modules" node markers.js ../scratch/site)
 ```
 
 See [experiment docs](docs/README.md) for the review workflow's status.

@@ -93,7 +93,7 @@ canvas#cv { position: sticky; left: 0; display: block; cursor: pointer; }
 .btn:disabled { opacity: .45; cursor: default; }
 
 /* Composer */
-.composer { background: var(--surface); border: 1.5px solid var(--flag); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.composer { position: fixed; z-index: 6; width: min(420px, 100vw - 24px); max-height: calc(100dvh - 24px); overflow: auto; box-shadow: 0 8px 28px rgba(10,14,25,.2); background: var(--surface); border: 1.5px solid var(--flag); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .composer .chead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 .composer .when { font: 600 14px/1.2 var(--mono); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -162,6 +162,12 @@ details.help li { margin: 3px 0; }
   .loadline { flex-basis: 100%; }
   .head .nm { font-size: 13px; }
 }
+.transport .r1 { flex-wrap: wrap; }
+.read { min-width: 96px; }
+#markPart { color: var(--flag); }
+@media (pointer: coarse) {
+  .acts button, .acts label, .btn, .chip { min-height: 44px; min-width: 44px; }
+}
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -190,14 +196,14 @@ details.help li { margin: 3px 0; }
     <button class="btn quiet" id="selClear" type="button">Clear</button>
   </div>
 
-  <section class="composer" id="composer" hidden aria-label="Write a note">
+  <section class="composer" id="composer" role="dialog" hidden aria-label="Write a note">
     <div class="chead">
       <span class="when" id="cWhen"></span>
       <button class="btn" id="cRetime" type="button" hidden>Move to playhead</button>
     </div>
     <div class="chips" id="cParts" role="radiogroup" aria-label="Which track the note is about"></div>
     <label class="noteref" id="cNoteRow" hidden><input type="checkbox" id="cNoteOn" checked><span>About the note <b id="cNoteName"></b></span></label>
-    <textarea id="cText" rows="3" placeholder="What do you hear? For example: this note sounds a bit low"></textarea>
+    <textarea id="cText" maxlength="4000" aria-label="Note text" rows="3" placeholder="What do you hear? For example: this note sounds a bit low"></textarea>
     <div class="row-btns">
       <button class="btn primary" id="cSave" type="button">Save note</button>
       <button class="btn" id="cCancel" type="button">Cancel</button>
@@ -219,6 +225,12 @@ details.help li { margin: 3px 0; }
         <button class="btn" id="copyBtn" type="button">Copy notes</button>
         <span class="msg" id="exportMsg" role="status"></span>
       </div>
+      <div class="row-btns">
+        <button class="btn" id="download" type="button">Export all as JSON</button>
+        <button class="btn" id="upload" type="button">Import JSON</button>
+        <input id="jsonFile" type="file" accept=".json,application/json" hidden>
+        <span class="msg" id="jsonMsg" role="status"></span>
+      </div>
       <textarea id="exportText" readonly rows="5" aria-label="Your open notes as text"></textarea>
     </div>
   </section>
@@ -230,6 +242,7 @@ details.help li { margin: 3px 0; }
       <li>Original, Rebuild and Both switch what you hear without losing your place. Each lane also has its own On and Solo button.</li>
       <li>Tap a note to jump to its start and see its pitch, timing and loudness. Use the plus and minus buttons at the top left to zoom.</li>
       <li>Loop repeats the bar you are in, or the next 2 or 4 bars.</li>
+      <li>Tap New part here or press M to flag a new sound without stopping playback. Use Edit to add text. Enter saves a note, Shift+Enter adds a line and Escape cancels.</li>
       <li>Add note pins a comment to the playhead, with the lane or note you last tapped. On a keyboard: Space plays, the arrow keys step by 0.1 s (with Shift, by a bar), and N adds a note.</li>
     </ul>
   </details>
@@ -240,6 +253,7 @@ details.help li { margin: 3px 0; }
       <button class="playbtn" id="play" type="button" aria-label="Play" disabled><svg viewBox="0 0 20 20" id="playIcon"><path d="M5 3l12 7-12 7z"/></svg></button>
       <button class="ib" id="nextBar" type="button" aria-label="Forward one bar"><svg viewBox="0 0 20 20"><path d="M14 3h2v14h-2zM3 3v14l10-7z"/></svg></button>
       <div class="read"><output id="time">0:00.00</output><span id="barbeat">Bar 1 · beat 1.0</span></div>
+      <button class="btn" id="markPart" type="button" aria-keyshortcuts="M">New part here</button>
       <button class="btn primary" id="addNote" type="button">Add note</button>
     </div>
     <div class="row r2">
