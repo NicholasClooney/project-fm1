@@ -1,7 +1,4 @@
-# This repository is public. Nothing cut from the game recording, and no
-# transcription data, is committed. See docs/technical/git-exclusions.md.
-
-# Audio of any kind, anywhere in this experiment
+# See docs/technical/git-exclusions.md. Only the FM1 simulator bass is public.
 *.flac
 *.wav
 *.ogg
@@ -9,25 +6,18 @@
 *.aiff
 *.m4a
 
-# MIDI files and FM1 voice dumps handed over with them
-*.mid
+*.aif
+*.aac
+*.opus
+*.wma
+*.caf
 *.midi
-*.syx
-handover/midi/
+GAME_AUDIO_*
 
-# Note lists
-handover/notes/
-handover/settings/t0_v1_notes_full.json
-handover/settings/t0/notes_*.json
-handover/settings/t0/cand_*.json
-handover/settings/t0/onsets_*.json
-handover/settings/t0/leadscan_*.json
-
-# Working audio (two files are game audio). The folder's own .gitignore
-# also ignores everything in it, itself and README.txt aside.
 handover/work_audio/*
 !handover/work_audio/.gitignore
 !handover/work_audio/README.txt
+!handover/work_audio/synth_only_t1_fm1_bass_v3_5.flac
 
 # Binary pickle of measurements; rebuilt by handover/scripts/basstgt.py
 *.pkl

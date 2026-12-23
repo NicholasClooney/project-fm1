@@ -9,9 +9,9 @@ Decoding the Stone Age Online shortlist tracks into notes, parts and instruments
 
 ## Git
 
-- The repository is public. Audio, MIDI, note lists and the drum cuts from the game recording are never committed: read [docs/technical/git-exclusions.md](docs/technical/git-exclusions.md) before adding files.
+- The repository is public. Commit MIDI and voices through Git LFS and notes as JSON. Only the named t1 simulator bass may be committed as audio (LFS). Keep game audio and pickles local. See [docs/technical/git-exclusions.md](docs/technical/git-exclusions.md) before adding files.
 - Before every commit run `python3 -I tools/check_git_exclusions.py` and compare `git status` with the game-audio list in the guide. Every full recreation and comparison file holds game audio, because its drum layer is cut from the original.
-- `handover/` is the imported bundle, byte for byte. New scripts and docs go beside it, not into it ([decision](docs/decisions/keep-handover-verbatim.md)).
+- `handover/` is the imported bundle, byte for byte except for the work_audio ignore rule. New scripts and docs go beside it, not into it ([decision](docs/decisions/keep-handover-verbatim.md)).
 
 ## Running
 

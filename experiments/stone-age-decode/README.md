@@ -23,7 +23,7 @@ Drums and percussion are not rebuilt yet: both versions lay slices of the origin
 
 ## Try it
 
-You need the ten original tracks as WAV files and the local files that are not in Git (MIDI, note lists, working audio). Without them the scripts cannot run. With them, follow [docs/technical/restore.md](docs/technical/restore.md).
+Git includes the note lists. Run `git lfs pull` with Git LFS installed to fetch MIDI, voices and the t1 simulator bass. For a full restore you also need the ten original WAVs and local drum cuts. Follow [docs/technical/restore.md](docs/technical/restore.md).
 
 ## Contributing
 

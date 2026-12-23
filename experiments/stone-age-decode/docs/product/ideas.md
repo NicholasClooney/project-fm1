@@ -18,3 +18,4 @@ Ideas the user raised, taken from the handover's record of 2026-12-23 and added 
 | Hear t1 v3.5 with its bass rendered straight from the FM1 voice files on the simulator | done | `tools/t1_bass_from_syx.py`; matches the cached bass to 63 dB below the signal ([research](../research/t1-bass-from-syx.md)); not yet judged by ear |
 | Send the FM1 bass voice to the real FM1 | open | the user's call; SysEx safety limits were not read |
 | Rebuild the drums as notes instead of reusing slices of the recording | open | needed before any recreation can be published |
+| Publish transcriptions and the t1 v3.5 simulator bass | done | JSON in Git, binaries in LFS, recordings and pickles kept local |

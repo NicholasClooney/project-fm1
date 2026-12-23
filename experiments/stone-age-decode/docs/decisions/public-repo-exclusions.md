@@ -1,6 +1,6 @@
 # Keep audio, MIDI and note lists out of Git
 
-Decided 2026-12-23, at import.
+Decided 2026-12-23, at import. Superseded by [publish-transcriptions.md](publish-transcriptions.md).
 
 The repository is public and the game's music is not ours to publish. Code and docs are committed. Audio of any kind, MIDI files, note lists and the drum cuts from the game recording are gitignored and kept locally in place.
 

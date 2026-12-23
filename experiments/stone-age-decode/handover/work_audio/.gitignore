@@ -1,4 +1,5 @@
-# Everything in this folder stays out of git: two of the files are cut from the game's own recording.
+# Keep game recordings local. Only the simulator bass is public.
 *
 !.gitignore
 !README.txt
+!/synth_only_t1_fm1_bass_v3_5.flac

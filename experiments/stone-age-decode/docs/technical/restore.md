@@ -4,10 +4,8 @@ The scripts in `handover/scripts/` carry hard-coded Linux paths. `handover/resto
 
 ## Inputs
 
-Three kinds of input, only the first of which is in Git:
-
-1. `handover/scripts/` and most of `handover/settings/` (committed).
-2. Local files from the handover zip, gitignored and kept in place under `handover/`: `midi/`, `notes/`, `work_audio/`, the note lists in `settings/` and `settings/basstgt.pkl`. The full list is in [git-exclusions.md](git-exclusions.md). On a new machine, unzip `stone-age-music-handover.zip` (sha256 `4d5f1bf127582ee9351beb9ea37941d360de66ac7714a014c7f33927bc434d5a`) and copy those files into `handover/`.
+1. Run `git lfs pull` with Git LFS installed for MIDI, voices and the t1 simulator bass. Git also supplies scripts, settings and note lists.
+2. Copy only the two `work_audio/GAME_AUDIO_*.flac` files from the local handover into `handover/work_audio/`. Rebuild `settings/basstgt.pkl` with the restored `basstgt.py` when needed. See [git-exclusions.md](git-exclusions.md). The source archive is `stone-age-music-handover.zip` (sha256 `4d5f1bf127582ee9351beb9ea37941d360de66ac7714a014c7f33927bc434d5a`).
 3. The ten original tracks as `sabgm_<track>.wav` (s1 b0 b1 t0 t1 f0 f1 d0 d1 d2), 44.1 kHz stereo. On the user's Mac:
    - `~/Desktop/stone-age-shortlist/wav/` holds the ten WAV files the first check used.
    - `~/Desktop/stone-age-shortlist/ogg/` holds the same ten tracks as ogg.
