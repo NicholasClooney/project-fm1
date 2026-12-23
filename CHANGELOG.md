@@ -146,6 +146,15 @@
 ||||||| parent of 5f3b526 (feat(stone-age-decode): split t0 into instruments with listening clips)
 ||||||| parent of c3ff607 (feat(stone-age-decode): check the t0 ear markers and cut the doubtful spots)
 ||||||| parent of b1561a2 (feat(stone-age-decode): write the t0 marker check as Track review notes)
+||||||| parent of 54836cd (fix(stone-age-decode): cut the long-triangle snippets from the start of bar 26)
+## Stone Age t0 long-triangle snippets start in the right place
+
+`v0.113.1` · 2026-12-23 · Fix
+
+- `tools/t0_marker_check.py` now cuts the two long-triangle snippets from 60.2 to 64.2 s, so they hold
+  the whole tone of bar 26 instead of its last second.
+- Whether that tone is the triangle or part of the mallet's long note is still open.
+
 ## t0 marker check as Track review notes
 
 `v0.113.0` · 2026-12-23 · Feature

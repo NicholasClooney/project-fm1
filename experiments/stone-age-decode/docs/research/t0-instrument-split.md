@@ -82,7 +82,7 @@ The user listened to the doubtful spots on 2026-12-23. None of them is a new ins
 
 Not asked yet: whether 5.22 s is where the user hears the shaker start, whether bar 4's fill is the same hand drum, whether marker 5 means the lead, and whether anything new sounds up high from bar 21.
 
-**The long triangle ring was listed at the wrong time.** The first inventory had it "from the start of bar 26 (63.66 s)", but 63.66 s is where bar 26 ends. Re-measured on the lossless file: the 3050 to 3180 Hz band holds a steady level of about -37 dB from 61.2 to 63.6 s, all of bar 26, 5 to 15 dB above its level in the bars around it. The triangle's other two partials (5500 and 8550 Hz) show only the usual short pings there. So it is one long tone near 3.1 kHz, and it may not be the triangle: the mallet's long C5 in the same bar has its 6th overtone at 3139 Hz. Not settled. The `1m03.7s_long_triangle_*` snippets start at 62.7 s and so hold only its last second.
+**The long triangle ring was listed at the wrong time.** The first inventory had it "from the start of bar 26 (63.66 s)", but 63.66 s is where bar 26 ends. Re-measured on the lossless file: the 3050 to 3180 Hz band holds a steady level of about -37 dB from 61.2 to 63.6 s, all of bar 26, 5 to 15 dB above its level in the bars around it. The triangle's other two partials (5500 and 8550 Hz) show only the usual short pings there. So it is one long tone near 3.1 kHz, and it may not be the triangle: the mallet's long C5 in the same bar has its 6th overtone at 3139 Hz. Not settled. The `1m01.2s_long_triangle_*` snippets run from 60.2 to 64.2 s and hold the whole tone.
 
 ### Markers for the Track review page
 
