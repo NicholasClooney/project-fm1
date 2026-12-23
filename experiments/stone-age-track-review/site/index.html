@@ -113,7 +113,7 @@ textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--li
 .nhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .nhead .save { font-size: 12px; color: var(--muted); }
 .nlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.nlist li { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.nlist li { cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
 .nlist li.done .body { color: var(--muted); text-decoration: line-through; }
 .nlist li.hot { background: var(--surface-2); box-shadow: -8px 0 0 var(--surface-2), 8px 0 0 var(--surface-2); }
 .num { grid-row: span 3; width: 26px; height: 26px; border-radius: 13px; background: var(--flag); color: var(--flag-ink); border: 0; font: 600 12px/26px var(--mono); padding: 0; text-align: center; }
@@ -170,6 +170,13 @@ details.help li { margin: 3px 0; }
 @media (pointer: coarse) {
   .acts button, .acts label, .btn, .chip { min-height: 44px; min-width: 44px; }
 }
+@media (min-width: 900px) {
+  .app { display: grid; max-width: 1500px; grid-template-columns: minmax(0, 1fr) clamp(310px, 29vw, 390px); align-items: start; }
+  .app > * { grid-column: 1; }
+  .app > .top, .app > .transport { grid-column: 1 / -1; }
+  .app > .notes { grid-column: 2; grid-row: 2 / span 4; position: sticky; top: 12px; height: calc(100dvh - 190px); min-height: 220px; }
+  .nlist { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px; }
+}
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -217,11 +224,15 @@ details.help li { margin: 3px 0; }
   <section class="notes" aria-label="Your notes">
     <div class="nhead">
       <h2 id="nTitle">Your notes</h2>
+      <button class="btn" type="button" id="copyAll">Copy all</button>
+      <span class="msg" id="copyStatus" role="status"></span>
       <span class="save" id="saveState"></span>
     </div>
+    <textarea id="manualCopy" readonly hidden rows="4" aria-label="All notes for this version"></textarea>
     <ol class="nlist" id="nlist"></ol>
     <p class="empty" id="nEmpty">No notes yet. Move the timeline to a moment, then press Add note.</p>
-    <div class="export">
+  </section>
+  <section class="export">
       <h3>Send your notes back</h3>
       <p>Notes are saved on this page. To have Claude act on them, send them, or copy them and paste them into the chat. Notes marked done are left out.</p>
       <div class="row-btns">
@@ -236,7 +247,6 @@ details.help li { margin: 3px 0; }
         <span class="msg" id="jsonMsg" role="status"></span>
       </div>
       <textarea id="exportText" readonly rows="5" aria-label="Your open notes as text"></textarea>
-    </div>
   </section>
 
   <details class="help">

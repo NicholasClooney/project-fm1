@@ -45,6 +45,8 @@ Provide `sabgm_<id>.wav` for t0, t1, f0, f1, d0, d1, d2, b0, b1 and s1. Select O
 
 Tap New part here or press M to mark an entrance while listening. Tap a numbered flag to edit or delete it. Drag horizontally to move it without seeking or snapping. The time and available bar number appear while dragging. Release to save. Add note (N) pauses and opens the editor at the playhead. Enter saves, Shift+Enter inserts a line, Escape or an outside click discards. Space toggles playback outside text fields.
 
+At 900 px and above the notes panel scrolls independently beside the timeline. On phones it sits below. Tap an entry to seek and edit. Copy all copies the current track and version in time order, including completed entries. On plain HTTP the page tries copying the selected text and leaves it selected for manual copying if needed. Copy notes in the export section still includes open notes across versions.
+
 Export all as JSON includes completed notes for the selected track. The file has a `track` ID and a `notes` array. Each item includes `seconds`, one-based `bar` (null without a grid), `kind` (`part` or `note`) and `text`. Import into the matching track to merge entries. Reimporting skips matching kind, time, text, lane and note. Browser storage is separate for each address, including the port.
 
 ## Test changes
@@ -59,6 +61,7 @@ scratch/node_modules/.bin/playwright install chromium --only-shell
 (cd tests && NODE_PATH="$PWD/../scratch/node_modules" node scrub.js)
 (cd tests && NODE_PATH="$PWD/../scratch/node_modules" node --expose-gc perf.js)
 (cd tests && NODE_PATH="$PWD/../scratch/node_modules" node markers.js)
+(cd tests && NODE_PATH="$PWD/../scratch/node_modules" node panel.js)
 # With all ten originals built
 (cd tests && NODE_PATH="$PWD/../scratch/node_modules" node markers.js ../scratch/site)
 ```

@@ -978,6 +978,8 @@
     return head + '\n' + open.map((c) => commentLine(c, all.indexOf(c))).join('\n');
   }
   function renderNotes() {
+    $('#manualCopy').hidden = true;
+    $('#copyStatus').textContent = '';
     const list = trackComments(), ol = $('#nlist');
     ol.textContent = '';
     $('#nEmpty').hidden = list.length > 0;
@@ -986,13 +988,17 @@
       const li = mk('li', (c.done ? 'done ' : '') + (S.hotComment === c.id ? 'hot' : ''));
       li.dataset.id = c.id;
       const num = mk('button', 'num', String(i + 1)); num.type = 'button'; num.setAttribute('aria-label', 'Go to note ' + (i + 1));
-      num.onclick = () => { focusComment(c.id); seek(c.t); scrollStageIntoView(); };
+      li.onclick = (e) => {
+        if (e.target.closest('.acts')) return;
+        focusComment(c.id);
+        openComposer(c);
+      };
       const meta = mk('div', 'meta');
-      const go = mk('button', 'go', fmtTime(c.t)); go.type = 'button'; go.onclick = num.onclick;
+      const go = mk('button', 'go', fmtTime(c.t)); go.type = 'button';
       meta.append(go, mk('span', 'dim', barBeatText(Math.min(c.t, dur() - 1e-4))), mk('span', 'tag', c.partName || 'Whole mix'));
       if (c.note) meta.append(mk('span', 'tag', c.note.name + ' at ' + fmtTime(c.note.start)));
       if (c.version) meta.append(mk('span', 'dim', c.version));
-      if (c.kind === 'part') meta.append(mk('span', 'tag', 'New part'));
+      meta.append(mk('span', 'tag', c.kind === 'part' ? 'New part' : 'Note'));
       const body = mk('div', 'body', c.text);
       const acts = mk('div', 'acts');
       const lab = mk('label'); const cb = mk('input'); cb.type = 'checkbox'; cb.checked = c.done;
@@ -1198,6 +1204,32 @@
     } catch {
       msg.textContent = 'Choose a valid marker file for ' + S.trackId + '.';
     }
+  };
+
+  let copyTimer;
+  $('#copyAll').onclick = async () => {
+    if (!S.track) return;
+    const lines = trackComments().filter(c => c.version === S.track.version).map((c, i) =>
+      (i + 1) + ') ' + fmtTime(c.t) + ' (' + barBeatText(c.t) + ') [' + (c.partName || 'Whole mix') +
+      '] [' + (c.kind === 'part' ? 'New part' : 'Note') + ']: ' + c.text.replace(/\s*\n\s*/g, ' / '));
+    const text = ['Track review notes: ' + S.track.title + ', ' + S.track.version, ...lines].join('\n');
+    const ta = $('#manualCopy'), status = $('#copyStatus');
+    clearTimeout(copyTimer);
+    ta.hidden = true;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      ta.value = text;
+      ta.hidden = false;
+      ta.focus();
+      ta.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch { /* manual copy */ }
+      if (!copied) { status.textContent = 'Selected for manual copy'; return; }
+      ta.hidden = true;
+    }
+    status.textContent = 'Copied';
+    copyTimer = setTimeout(() => { status.textContent = ''; }, 2200);
   };
 
   // Getting notes out: copy always works by hand from the text box; the send button shows only where it can work.

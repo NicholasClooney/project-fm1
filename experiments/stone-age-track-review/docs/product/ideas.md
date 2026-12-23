@@ -10,3 +10,4 @@ Listening requests and outcomes for Stone Age Online rebuilds.
 - **Implemented** — Space toggles playback once across controls and leaves typing alone. Add note opens at the playhead with Enter to save and Escape or an outside click to discard.
 - **Implemented** — listen to the ten shortlisted originals before rebuilds exist. Tap New part here or press M to mark an entrance without naming it. Edit, delete and exchange per-track notes as JSON, with seconds and bar numbers where known.
 - **Implemented** — tap a timeline flag to edit or delete it in place. Drag with a mouse or finger to preview the time and available bar, then release to save without seeking or snapping.
+- **Implemented** — keep notes beside the timeline on wide screens and below it on phones. Tap an entry to seek and edit. Copy all includes the current version’s completed and open notes in time order, with a manual fallback on LAN browsers.
