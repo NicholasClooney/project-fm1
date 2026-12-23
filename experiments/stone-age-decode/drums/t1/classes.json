@@ -1,0 +1,176 @@
+{
+ "classes": [
+  {
+   "name": "low",
+   "label": "Low hand drum, plain hit",
+   "lo": 30,
+   "hi": 260,
+   "sustain": true,
+   "hits": [
+    {
+     "bar": 1,
+     "step": 7,
+     "len": 0.29
+    },
+    {
+     "bar": 2,
+     "step": 3,
+     "len": 0.17,
+     "hi": 3000
+    },
+    {
+     "bar": 2,
+     "step": 11,
+     "len": 0.17,
+     "hi": 3000
+    }
+   ]
+  },
+  {
+   "name": "lowglide",
+   "label": "Low hand drum, slow upward bend",
+   "lo": 30,
+   "hi": 232,
+   "sustain": true,
+   "glide": true,
+   "hits": [
+    {
+     "bar": 2,
+     "step": 0,
+     "len": 0.47
+    },
+    {
+     "bar": 2,
+     "step": 0,
+     "len": 0.11,
+     "hi": 3000
+    }
+   ]
+  },
+  {
+   "name": "swoop",
+   "label": "Low hand drum, fast upward swoop",
+   "lo": 25,
+   "hi": 260,
+   "sustain": true,
+   "glide": true,
+   "hits": [
+    {
+     "bar": 1,
+     "step": 4,
+     "len": 0.29
+    },
+    {
+     "bar": 2,
+     "step": 4,
+     "len": 0.29,
+     "hi": 3000
+    }
+   ]
+  },
+  {
+   "name": "conga",
+   "label": "Conga, open tone F#4",
+   "lo": 250,
+   "hi": 3000,
+   "hits": [
+    {
+     "bar": 2,
+     "step": 6,
+     "len": 0.17
+    },
+    {
+     "bar": 1,
+     "step": 6,
+     "len": 0.17
+    }
+   ]
+  },
+  {
+   "name": "slap",
+   "label": "High slap, 818 Hz",
+   "lo": 350,
+   "hi": 11000,
+   "hits": [
+    {
+     "bar": 2,
+     "step": 1,
+     "len": 0.115
+    },
+    {
+     "bar": 1,
+     "step": 15,
+     "len": 0.115
+    }
+   ]
+  },
+  {
+   "name": "tomd",
+   "label": "Tuned drum D4",
+   "lo": 250,
+   "hi": 3000,
+   "hits": [
+    {
+     "bar": 2,
+     "step": 2,
+     "len": 0.17
+    },
+    {
+     "bar": 1,
+     "step": 14,
+     "len": 0.115
+    }
+   ]
+  },
+  {
+   "name": "ringa",
+   "label": "Ringing hand drum, high",
+   "lo": 330,
+   "hi": 3300,
+   "hits": [
+    {
+     "bar": 1,
+     "step": 9,
+     "len": 0.115
+    }
+   ]
+  },
+  {
+   "name": "ringb",
+   "label": "Ringing hand drum, mid",
+   "lo": 450,
+   "hi": 3300,
+   "hits": [
+    {
+     "bar": 2,
+     "step": 7,
+     "len": 0.17
+    }
+   ]
+  },
+  {
+   "name": "hat",
+   "label": "Metal tick (closed hat)",
+   "lo": 300,
+   "hi": 11000,
+   "algs": [
+    5,
+    32
+   ],
+   "hits": [
+    {
+     "bar": 1,
+     "step": 8,
+     "len": 0.11,
+     "lo": 300
+    },
+    {
+     "bar": 1,
+     "step": 2,
+     "len": 0.17,
+     "lo": 450
+    }
+   ]
+  }
+ ]
+}

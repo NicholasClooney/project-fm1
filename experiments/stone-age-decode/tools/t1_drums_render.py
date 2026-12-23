@@ -1,0 +1,150 @@
+"""Render t1's synthesized drum layer from the drum note list and the kit of FM1 voices.
+
+    python -I tools/t1_drums_render.py <t1_drums.mid> <kit.json> <out.wav> [--only name,name] [--fm1-core folder]
+
+Every drum sound is one FM1 (DX7) voice, played on the simulator one note at
+a time and summed at its start. The MIDI file has one track per voice: the
+track name is the voice, the velocity the loudness, the note length the time
+the key is held (the low hand drum is cut by its next hit, like one drum
+head). The kit gives each voice its file, pan and mixer gain. No game audio
+goes in or comes out. See docs/research/t1-synth-drums.md.
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import mido
+import numpy as np
+import soundfile as sf
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import t1_drums_lib as lib
+
+TAIL = 0.6  # seconds rendered after note off
+KVS = 4  # key velocity sensitivity written on every carrier
+
+
+def load_kit(path):
+    """Kit dict with each voice's parameters loaded from its JSON file."""
+    path = Path(path)
+    kit = json.loads(path.read_text())
+    for v in kit["voices"]:
+        v["params"] = json.loads((path.parent / v["file"]).read_text())
+    return kit
+
+
+def voice_dict(p):
+    """t1_drums_lib voice dict from stored search parameters."""
+    return dict(alg=p["alg"], fb=p["fb"], ops=p["ops"],
+                peg=[p["peg_r1"], p["peg_r2"], 99, 99, p["peg_l1"], 50, 50, p["peg_l4"]])
+
+
+def read_notes(path):
+    """Notes of a drum MIDI file: voice (track name), start sample, velocity, seconds held."""
+    mid = mido.MidiFile(str(path))
+    per_tick = lib.BAR / (4 * mid.ticks_per_beat)
+    notes = []
+    for track in mid.tracks:
+        tick, held, name = 0, {}, None
+        for msg in track:
+            tick += msg.time
+            if msg.type == "track_name":
+                name = msg.name
+            elif msg.type == "note_on" and msg.velocity > 0:
+                held[msg.note] = (tick, msg.velocity)
+            elif msg.type in ("note_off", "note_on") and msg.note in held:
+                start, velocity = held.pop(msg.note)
+                notes.append(dict(voice=name, tick=start, start=int(round(start * per_tick)), velocity=velocity,
+                                  gate=(tick - start) * per_tick / lib.SR))
+    return sorted(notes, key=lambda n: (n["start"], n["voice"]))
+
+
+def write_notes(path, kit, notes):
+    """One track per voice; notes carry tick, ticks (length) and velocity."""
+    mid = mido.MidiFile(ticks_per_beat=lib.TICKS)
+    meta = mido.MidiTrack()
+    meta.append(mido.MetaMessage("track_name", name="t1 drums, synthesized", time=0))
+    meta.append(mido.MetaMessage("set_tempo", tempo=int(round(60e6 / (60 * lib.SR * 4 / lib.BAR))), time=0))
+    meta.append(mido.MetaMessage("time_signature", numerator=4, denominator=4, time=0))
+    mid.tracks.append(meta)
+    for number, v in enumerate(kit["voices"]):
+        mine = sorted((n for n in notes if n["voice"] == v["name"]), key=lambda n: n["tick"])
+        if not mine:
+            continue
+        events = []
+        for n in mine:
+            events.append((n["tick"], 1, n["velocity"]))
+            events.append((n["tick"] + n["ticks"], 0, 0))
+        events.sort()
+        track, now = mido.MidiTrack(), 0
+        track.append(mido.MetaMessage("track_name", name=v["name"], time=0))
+        for tick, on, velocity in events:
+            track.append(mido.Message("note_on" if on else "note_off", channel=number % 16, note=v["params"]["note"],
+                                      velocity=velocity, time=tick - now))
+            now = tick
+        mid.tracks.append(track)
+    mid.save(str(path))
+
+
+class Player:
+    """Plays kit voices on the simulator and caches each distinct note."""
+
+    def __init__(self, emu, kit):
+        self.emu, self.cache = emu, {}
+        self.voices = {v["name"]: v for v in kit["voices"]}
+        self.bytes = {n: lib.voice_bytes(voice_dict(v["params"]), name=n.upper(), kvs=KVS)
+                      for n, v in self.voices.items()}
+
+    def note(self, name, velocity, gate):
+        """Mono samples of one note at mixer gain, starting at the note on."""
+        gate = round(gate, 4)
+        key = (name, velocity, gate)
+        if key not in self.cache:
+            v = self.voices[name]
+            x = lib.play(self.emu, self.bytes[name], v["params"]["note"], velocity, gate + TAIL, gate)
+            self.cache[key] = x * 10 ** (v.get("gain_db", 0.0) / 20)
+        return self.cache[key]
+
+    def offset(self, name):
+        """Samples a voice is placed after its grid position (found by the search)."""
+        return 16 * self.voices[name]["params"].get("shift", 0)
+
+    def layer(self, notes, length, only=None):
+        """Stereo drum layer. Pan is (L-R)/(L+R); the mono sum keeps the voice's level."""
+        out = np.zeros((length, 2))
+        for n in notes:
+            if only and n["voice"] not in only:
+                continue
+            x = self.note(n["voice"], n["velocity"], n["gate"])
+            start = n["start"] + self.offset(n["voice"])
+            if start < 0:
+                x, start = x[-start:], 0
+            end = min(length, start + len(x))
+            if end <= start:
+                continue
+            pan = self.voices[n["voice"]].get("pan", 0.0)
+            out[start:end, 0] += x[:end - start] * (1 + pan)
+            out[start:end, 1] += x[:end - start] * (1 - pan)
+        return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mid")
+    ap.add_argument("kit")
+    ap.add_argument("out")
+    ap.add_argument("--only")
+    ap.add_argument("--fm1-core")
+    a = ap.parse_args()
+    kit = load_kit(a.kit)
+    player = Player(lib.load_emu(a.fm1_core), kit)
+    notes = read_notes(a.mid)
+    layer = player.layer(notes, lib.BARS * lib.BAR + lib.SR, set(a.only.split(",")) if a.only else None)
+    peak = float(np.abs(layer).max())
+    print(len(notes), "notes, peak", round(peak, 3))
+    sf.write(a.out, layer, lib.SR, subtype="PCM_16")
+
+
+if __name__ == "__main__":
+    main()

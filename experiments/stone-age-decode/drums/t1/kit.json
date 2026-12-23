@@ -1,0 +1,61 @@
+{
+ "voices": [
+  {
+   "name": "low",
+   "file": "voices/low.json",
+   "pan": -0.5,
+   "gain_db": 0.0,
+   "choke": "lowdrum"
+  },
+  {
+   "name": "lowglide",
+   "file": "voices/lowglide.json",
+   "pan": -0.5,
+   "gain_db": 0.0,
+   "choke": "lowdrum"
+  },
+  {
+   "name": "swoop",
+   "file": "voices/swoop.json",
+   "pan": -0.5,
+   "gain_db": 0.0,
+   "choke": "lowdrum"
+  },
+  {
+   "name": "conga",
+   "file": "voices/conga.json",
+   "pan": 0.3,
+   "gain_db": 0.0
+  },
+  {
+   "name": "slap",
+   "file": "voices/slap.json",
+   "pan": -0.6,
+   "gain_db": 0.0
+  },
+  {
+   "name": "tomd",
+   "file": "voices/tomd.json",
+   "pan": -0.5,
+   "gain_db": 0.0
+  },
+  {
+   "name": "ringa",
+   "file": "voices/ringa.json",
+   "pan": 0.4,
+   "gain_db": 0.0
+  },
+  {
+   "name": "ringb",
+   "file": "voices/ringb.json",
+   "pan": 0.3,
+   "gain_db": 0.0
+  },
+  {
+   "name": "hat",
+   "file": "voices/hat.json",
+   "pan": 0.1,
+   "gain_db": 0.0
+  }
+ ]
+}
