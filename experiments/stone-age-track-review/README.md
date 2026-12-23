@@ -11,7 +11,7 @@ unzip -j ~/Downloads/track-review-source.zip 'track-review/site/data/t1/v3_4/*.m
 python3 -I -m http.server 8784 --bind 127.0.0.1 --directory site
 ```
 
-The page requests IBM Plex from Google Fonts and falls back to system fonts offline. Scripts, track data and audio are served locally.
+Fonts, scripts, track data and audio are served locally. Install Git LFS and run `git lfs pull` from the repository root if your checkout contains font pointers. IBM Plex Sans and Mono (400, 500 and 600) are bundled from Google Fonts under the [SIL Open Font License 1.1](site/fonts/OFL.txt).
 
 ## Add a local version
 
@@ -32,14 +32,13 @@ The builder updates the local catalog and measures MP3 lead-in. The last version
 
 ## Test changes
 
-Use Node.js, ffmpeg and the restored v3.4 files. The supplied tests assume a fixed Linux path and a centered playhead. Adapt a disposable copy to this checkout and the page's 40% playhead. Both checks run headlessly with a simulated audio clock.
+Use Node.js, ffmpeg and the restored v3.4 files. Both checks run headlessly with a simulated audio clock. Run them separately. The click check in run.js still targets 50% of the viewport while the playhead is at 40%, so that assertion currently fails.
 
 ```sh
 mkdir -p scratch
 npm install --prefix scratch --no-save jsdom@29 canvas@3
-sed "s|/home/user/track-review/site|$PWD/site|; s/W \\* 0.5/W * 0.4/" tests/run.js > scratch/run.js
-cp tests/scrub.js scratch/
-(cd scratch && node run.js && node scrub.js)
+(cd tests && NODE_PATH="$PWD/../scratch/node_modules" node run.js)
+(cd tests && NODE_PATH="$PWD/../scratch/node_modules" node scrub.js)
 ```
 
 See [experiment docs](docs/README.md) for the review workflow's status.

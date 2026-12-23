@@ -1,5 +1,12 @@
 # Changelog
 
+## Listen without external font requests
+
+`v0.110.1` · 2026-12-23 · Fix
+
+- Track review loads IBM Plex Sans and Mono from the checkout. Use Git LFS to retrieve the fonts.
+- Headless checks now locate the page relative to the tests. The existing click-position mismatch remains open.
+
 ## Review Stone Age Online rebuilds by ear
 
 `v0.110.0` · 2026-12-23 · Feature

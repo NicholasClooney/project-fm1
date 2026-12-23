@@ -1,6 +1,6 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path'), cp = require('child_process');
-const SITE = '/home/user/track-review/site';
+const SITE = path.resolve(__dirname, '../site');
 const mode = process.argv[2] || 'trim';      // trim | untrimmed
 const theme = process.argv[3] || 'light';
 const W = Number(process.argv[4] || 298);
