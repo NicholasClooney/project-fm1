@@ -93,6 +93,8 @@ canvas#cv { position: sticky; left: 0; display: block; cursor: pointer; }
 .btn:disabled { opacity: .45; cursor: default; }
 
 /* Composer */
+#dragTime { position: fixed; z-index: 7; pointer-events: none; padding: 6px 10px; border-radius: 8px; background: var(--flag); color: var(--flag-ink); font: 600 13px var(--mono); }
+#cDelete { color: var(--play); margin-left: auto; }
 .composer { position: fixed; z-index: 6; width: min(420px, 100vw - 24px); max-height: calc(100dvh - 24px); overflow: auto; box-shadow: 0 8px 28px rgba(10,14,25,.2); background: var(--surface); border: 1.5px solid var(--flag); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .composer .chead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 .composer .when { font: 600 14px/1.2 var(--mono); }
@@ -196,6 +198,7 @@ details.help li { margin: 3px 0; }
     <button class="btn quiet" id="selClear" type="button">Clear</button>
   </div>
 
+  <output id="dragTime" hidden></output>
   <section class="composer" id="composer" role="dialog" hidden aria-label="Write a note">
     <div class="chead">
       <span class="when" id="cWhen"></span>
@@ -207,6 +210,7 @@ details.help li { margin: 3px 0; }
     <div class="row-btns">
       <button class="btn primary" id="cSave" type="button">Save note</button>
       <button class="btn" id="cCancel" type="button">Cancel</button>
+      <button class="btn" id="cDelete" type="button" hidden>Delete</button>
     </div>
   </section>
 
@@ -242,7 +246,7 @@ details.help li { margin: 3px 0; }
       <li>Original, Rebuild and Both switch what you hear without losing your place. Each lane also has its own On and Solo button.</li>
       <li>Tap a note to jump to its start and see its pitch, timing and loudness. Use the plus and minus buttons at the top left to zoom.</li>
       <li>Loop repeats the bar you are in, or the next 2 or 4 bars.</li>
-      <li>Tap New part here or press M to flag a new sound without stopping playback. Use Edit to add text. Enter saves a note, Shift+Enter adds a line and Escape cancels.</li>
+      <li>Tap New part here or press M to flag a new sound without stopping playback. Tap a numbered flag to edit or delete it. Drag it to change its time. Enter saves a note, Shift+Enter adds a line and Escape cancels.</li>
       <li>Add note pins a comment to the playhead, with the lane or note you last tapped. On a keyboard: Space plays, the arrow keys step by 0.1 s (with Shift, by a bar), and N adds a note.</li>
     </ul>
   </details>

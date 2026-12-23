@@ -9,3 +9,4 @@ Listening requests and outcomes for Stone Age Online rebuilds.
 - **Improved** — smooth the jumpy playhead during long listening sessions. Smaller waveform batches reduced frame cost. The reported progressive slowdown remains unconfirmed.
 - **Implemented** — Space toggles playback once across controls and leaves typing alone. Add note opens at the playhead with Enter to save and Escape or an outside click to discard.
 - **Implemented** — listen to the ten shortlisted originals before rebuilds exist. Tap New part here or press M to mark an entrance without naming it. Edit, delete and exchange per-track notes as JSON, with seconds and bar numbers where known.
+- **Implemented** — tap a timeline flag to edit or delete it in place. Drag with a mouse or finger to preview the time and available bar, then release to save without seeking or snapping.

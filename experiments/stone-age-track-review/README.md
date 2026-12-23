@@ -43,7 +43,7 @@ python3 -I -m http.server 8792 --bind 127.0.0.1 --directory scratch/site
 
 Provide `sabgm_<id>.wav` for t0, t1, f0, f1, d0, d1, d2, b0, b1 and s1. Select Original under Version for a single waveform. Tracks without a grid use seconds only. Bar stepping and loops require a grid.
 
-Tap New part here or press M to mark an entrance while listening. Edit adds optional text. Add note (N) pauses and opens the editor at the playhead. Enter saves, Shift+Enter inserts a line, Escape or an outside click discards. Space toggles playback outside text fields.
+Tap New part here or press M to mark an entrance while listening. Tap a numbered flag to edit or delete it. Drag horizontally to move it without seeking or snapping. The time and available bar number appear while dragging. Release to save. Add note (N) pauses and opens the editor at the playhead. Enter saves, Shift+Enter inserts a line, Escape or an outside click discards. Space toggles playback outside text fields.
 
 Export all as JSON includes completed notes for the selected track. The file has a `track` ID and a `notes` array. Each item includes `seconds`, one-based `bar` (null without a grid), `kind` (`part` or `note`) and `text`. Import into the matching track to merge entries. Reimporting skips matching kind, time, text, lane and note. Browser storage is separate for each address, including the port.
 

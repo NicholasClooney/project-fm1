@@ -341,16 +341,85 @@
     requestDraw();
     armScrubEnd();
   }, { passive: true });
-  scroller.addEventListener('touchstart', () => { hold.touch = true; lastSL = scroller.scrollLeft; }, { passive: true });
+  // Reserve native scrolling for touches that did not start on a flag.
+  scroller.addEventListener('touchstart', (e) => {
+    if (flagDrag) { e.preventDefault(); return; }
+    hold.touch = true;
+    lastSL = scroller.scrollLeft;
+  }, { passive: false });
   const touchEnd = () => { hold.touch = false; if (scrub.active) armScrubEnd(); };
   scroller.addEventListener('touchend', touchEnd, { passive: true });
   scroller.addEventListener('touchcancel', touchEnd, { passive: true });
   scroller.addEventListener('wheel', () => { hold.wheel = performance.now(); }, { passive: true });
 
+  function flagAt(x, y) {
+    if (y < 0 || y >= 22) return null;
+    const cx = Math.round(viewW * PLAYHEAD_AT);
+    let best = null, distance = 15;
+    for (const c of trackComments()) {
+      const d = Math.abs(cx + (c.t - S.pos) * S.pps - x);
+      if (d < distance) { distance = d; best = c; }
+    }
+    return best;
+  }
+
+  let flagDrag = null, ignoreFlagClick = false;
+  const dragTime = $('#dragTime');
+  canvas.addEventListener('pointerdown', (e) => {
+    ignoreFlagClick = false;
+    if (!S.track || !e.isPrimary || e.button !== 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const c = flagAt(e.clientX - rect.left, e.clientY - rect.top);
+    if (!c) return;
+    if (composer) closeComposer();
+    flagDrag = { pointer: e.pointerId, c, x: e.clientX, origin: S.pos, start: c.t, t: c.t, moved: false };
+    canvas.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  function moveFlag(e) {
+    const f = flagDrag;
+    if (!f || f.pointer !== e.pointerId) return;
+    const dx = e.clientX - f.x;
+    if (!f.moved && Math.abs(dx) < 5) return;
+    f.moved = true;
+    f.t = clamp(f.start + dx / S.pps, 0, dur());
+    dragTime.textContent = fmtTime(f.t, 3) + (S.track.bars.length ? ' · ' + barBeatText(f.t) : '');
+    dragTime.hidden = false;
+    dragTime.style.left = clamp(e.clientX - dragTime.offsetWidth / 2, 4, innerWidth - dragTime.offsetWidth - 4) + 'px';
+    dragTime.style.top = Math.max(4, canvas.getBoundingClientRect().top - dragTime.offsetHeight - 6) + 'px';
+    requestDraw();
+  }
+  function cancelFlag() {
+    flagDrag = null;
+    dragTime.hidden = true;
+    requestDraw();
+  }
+  canvas.addEventListener('pointermove', moveFlag);
+  canvas.addEventListener('lostpointercapture', (e) => {
+    if (flagDrag && flagDrag.pointer === e.pointerId) cancelFlag();
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    const f = flagDrag;
+    if (!f || f.pointer !== e.pointerId) return;
+    moveFlag(e);
+    cancelFlag();
+    ignoreFlagClick = true;
+    const c = comments.find((item) => item.id === f.c.id);
+    if (!c) return;
+    if (!f.moved) { editFlag(c); return; }
+    c.t = Math.round(f.t * 1000) / 1000;
+    S.hotComment = c.id;
+    touch(c);
+  });
+  function editFlag(c) {
+    focusComment(c.id);
+    openComposer(c, true);
+  }
+
   // Mouse: drag the timeline to scrub; a plain click is handled below.
   let drag = null, suppressClick = false;
   scroller.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    if (flagDrag || e.pointerType !== 'mouse' || e.button !== 0) return;
     hold.mouse = true;
     lastSL = scroller.scrollLeft;
     drag = e.target === canvas ? { x: e.clientX, sl: scroller.scrollLeft, moved: false } : null;
@@ -530,7 +599,9 @@
   function draw() {
     if (!S.track) return;
     if (!colors) readColors();
-    const C = colors, W = viewW, H = totalH, pps = S.pps, pos = S.pos, D = dur();
+    // Keep the time scale under the finger stationary while audio advances.
+    const pos = flagDrag ? flagDrag.origin : S.pos;
+    const C = colors, W = viewW, H = totalH, pps = S.pps, D = dur();
     const cx = Math.round(W * PLAYHEAD_AT);
     const X = (t) => cx + (t - pos) * pps;
     const t0 = pos - cx / pps, t1 = pos + (W - cx) / pps;
@@ -650,7 +721,7 @@
     const list = trackComments();
     g.font = '600 10px ' + C.mono; g.textAlign = 'center';
     list.forEach((c, i) => {
-      const x = X(c.t);
+      const x = X(flagDrag && flagDrag.c.id === c.id ? flagDrag.t : c.t);
       if (x < -12 || x > W + 12) return;
       const hot = S.hotComment === c.id;
       g.globalAlpha = c.done ? 0.4 : 1;
@@ -666,8 +737,9 @@
 
     // playhead
     g.fillStyle = C.play;
-    g.fillRect(cx - 0.75, 14, 1.5, H - 14);
-    g.beginPath(); g.moveTo(cx - 6, 14); g.lineTo(cx + 6, 14); g.lineTo(cx, 23); g.closePath(); g.fill();
+    const playX = X(S.pos);
+    g.fillRect(playX - 0.75, 14, 1.5, H - 14);
+    g.beginPath(); g.moveTo(playX - 6, 14); g.lineTo(playX + 6, 14); g.lineTo(playX, 23); g.closePath(); g.fill();
   }
 
   /* ---------- taps on the timeline ---------- */
@@ -679,9 +751,8 @@
     const pos = curPos();
     const t = pos + (x - cx) / S.pps;
     if (y < RULER_H) {
-      let best = null, bd = 14;
-      if (y < 20) trackComments().forEach((c) => { const d = Math.abs(cx + (c.t - pos) * S.pps - x); if (d < bd) { bd = d; best = c; } });
-      if (best) { focusComment(best.id); seek(best.t); return; }
+      const flag = flagAt(x, y);
+      if (flag) { editFlag(flag); return; }
       S.selLane = null; S.selNote = null;
       syncSel(); seek(t);
       return;
@@ -962,13 +1033,13 @@
     try { document.querySelector('.stage').scrollIntoView({ block: 'nearest' }); } catch (e) { /* old browser */ }
   }
 
-  function openComposer(existing) {
+  function openComposer(existing, atFlag = false) {
     if (!S.track) return;
     if (S.playing) pause();
     if (existing && existing.id) {
       composer = { id: existing.id, kind: existing.kind, t: existing.t, part: existing.part, note: existing.note, noteOn: !!existing.note };
       $('#cText').value = existing.text;
-      seek(existing.t);
+      if (!atFlag) seek(existing.t);
     } else {
       $('#cText').value = '';
       const info = selNoteInfo();
@@ -989,7 +1060,7 @@
   function positionComposer() {
     if (!composer) return;
     const box = $('#composer'), rect = canvas.getBoundingClientRect();
-    const x = rect.left + Math.round(viewW * PLAYHEAD_AT);
+    const x = rect.left + Math.round(viewW * PLAYHEAD_AT) + (composer.t - S.pos) * S.pps;
     const viewport = window.visualViewport;
     const top = viewport ? viewport.offsetTop : 0;
     const height = viewport ? viewport.height : innerHeight;
@@ -1003,10 +1074,18 @@
     window.visualViewport.addEventListener('scroll', positionComposer);
   }
   document.addEventListener('click', (e) => {
+    // A pointer release already handled the flag. Discard its synthesized click
+    // before outside dismissal or the normal timeline seek handler sees it.
+    if (ignoreFlagClick && e.target === canvas) {
+      ignoreFlagClick = false;
+      e.stopPropagation();
+      return;
+    }
     if (composer && !$('#composer').contains(e.target)) closeComposer();
   }, true);
   function renderComposer() {
     if (!composer) return;
+    $('#cDelete').hidden = !composer.id;
     $('#cText').placeholder = composer.kind === 'part' ? 'Optional description' : 'What do you hear?';
     $('#cWhen').textContent = (composer.id ? 'Editing note at ' : 'Note at ') + fmtTime(composer.t) + ' \u00b7 ' + barBeatText(Math.min(composer.t, dur() - 1e-4));
     $('#cRetime').hidden = Math.abs(S.pos - composer.t) < 0.02;
@@ -1025,7 +1104,13 @@
     if (composer.note) { $('#cNoteName').textContent = composer.note.name + ' at ' + fmtTime(composer.note.start); $('#cNoteOn').checked = composer.noteOn; }
   }
   $('#cNoteOn').onchange = (e) => { if (composer) composer.noteOn = e.target.checked; };
-  $('#cRetime').onclick = () => { if (!composer) return; composer.t = S.pos; composer.note = null; composer.noteOn = false; renderComposer(); };
+  $('#cRetime').onclick = () => { if (!composer) return; composer.t = S.pos; composer.note = null; composer.noteOn = false; renderComposer(); positionComposer(); };
+  $('#cDelete').onclick = () => {
+    if (!composer || !composer.id) return;
+    const id = composer.id;
+    closeComposer();
+    deleteComment(id);
+  };
   $('#cCancel').onclick = closeComposer;
   function closeComposer() { composer = null; $('#composer').hidden = true; $('#cText').value = ''; }
   $('#cSave').onclick = () => {
@@ -1154,6 +1239,7 @@
     const v = t.versions.find((x) => x.id === versionId) || t.versions[t.versions.length - 1];
     const base = 'data/' + t.id + '/' + v.id + '/';
     haltAudio(); S.playing = false; S.ready = false; loadToken++;
+    if (flagDrag) cancelFlag();
     closeComposer();
     const r = await fetch(base + 'track.json', { cache: 'no-cache' });
     if (!r.ok) throw new Error('track ' + r.status);

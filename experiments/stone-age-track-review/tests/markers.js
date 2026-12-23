@@ -85,6 +85,84 @@ async function test(browser) {
     buffer: Buffer.from(JSON.stringify(exported)) });
   await page.getByText('Imported 1.').waitFor();
   assert.deepEqual(await download(), exported);
+  // A small wobble is a tap. The editor follows the flag, not the playhead.
+  await page.setViewportSize({ width: 1100, height: 850 });
+  await page.waitForFunction(() => document.querySelector('#cv').clientWidth === document.querySelector('#scroll').clientWidth);
+  const seek = t => page.evaluate(t => window.__trackReview.seek(t), t);
+  const pos = () => page.evaluate(() => window.__trackReview.S.pos);
+  const pps = await page.evaluate(() => window.__trackReview.S.pps);
+  const target = async t => {
+    await page.locator('#cv').evaluate(el => el.scrollIntoView({ block: 'start' }));
+    const r = await page.locator('#cv').boundingBox();
+    return { x: Math.round(r.x + Math.round(r.width * 0.4) + (t - await pos()) * pps), y: Math.round(r.y + 8) };
+  };
+  await seek(7);
+  const note = await target(8.25);
+  await page.mouse.move(note.x, note.y);
+  await page.mouse.down();
+  await page.mouse.move(note.x + 3, note.y);
+  await page.mouse.up();
+  assert.equal(await page.inputValue('#cText'), 'new sound');
+  assert(await page.isVisible('#cDelete'));
+  const editor = await page.locator('#composer').boundingBox();
+  assert(Math.abs(editor.x + editor.width / 2 - note.x) < 2);
+  await page.fill('#cText', 'changed');
+  await press('Escape');
+  assert.equal(await pos(), 7);
+  await page.mouse.click(note.x, note.y);
+  assert.equal(await page.inputValue('#cText'), 'new sound');
+  await page.fill('#cText', 'changed');
+  await page.click('#cSave');
+  await page.mouse.move(note.x, note.y);
+  await page.mouse.down();
+  await page.mouse.move(note.x + 37, note.y, { steps: 4 });
+  assert.match(await page.innerText('#dragTime'), /bar [0-9]/);
+  await page.mouse.up();
+  assert(!await page.isVisible('#composer'));
+  assert.equal(await pos(), 7);
+  const moved = Math.round((8.25 + 37 / pps) * 1000) / 1000;
+  assert.equal((await notes()).find(n => n.text === 'changed').t, moved);
+
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.waitForFunction(() => document.querySelector('#cv').clientWidth === document.querySelector('#scroll').clientWidth);
+  const before = exported.notes[0].seconds;
+  await seek(before);
+  const flag = await target(before);
+  await page.touchscreen.tap(flag.x, flag.y);
+  assert(await page.isVisible('#composer'));
+  assert.equal(await page.inputValue('#cText'), 'entry');
+  await press('Escape');
+  const session = await page.context().newCDPSession(page);
+  const finger = (type, dx) => session.send('Input.dispatchTouchEvent', {
+    type, touchPoints: type === 'touchEnd' ? [] : [{ x: flag.x + dx, y: flag.y }]
+  });
+  await page.click('#play');
+  await page.waitForFunction(() => window.__trackReview.S.playing);
+  const starts = await page.evaluate(() => window.starts);
+  await finger('touchStart', 0);
+  await page.evaluate(() => { window.clock = 0.5; });
+  await page.waitForFunction(t => window.__trackReview.S.pos > t, before);
+  const playingTime = await pos();
+  await finger('touchMove', -26);
+  await finger('touchMove', -43);
+  assert(await page.isVisible('#dragTime'));
+  await finger('touchEnd');
+  assert(!await page.isVisible('#composer'));
+  assert(!await page.isVisible('#dragTime'));
+  assert.equal(await pos(), playingTime);
+  assert(await page.evaluate(() => window.__trackReview.S.playing));
+  assert.equal(await page.evaluate(() => window.starts), starts);
+  await page.reload();
+  await ready();
+  const after = await download();
+  const markerTime = Math.round((before - 43 / pps) * 1000) / 1000;
+  assert.equal(after.notes[0].seconds, markerTime);
+  assert.equal(after.notes[1].seconds, moved);
+  await seek(markerTime);
+  const relocated = await target(markerTime);
+  await page.touchscreen.tap(relocated.x, relocated.y);
+  await page.tap('#cDelete');
+  assert.equal((await notes()).length, 1);
   if (process.argv[2]) {
     for (const id of 't0 t1 f0 f1 d0 d1 d2 b0 b1 s1'.split(' ')) {
       await page.selectOption('#trackSel', id);

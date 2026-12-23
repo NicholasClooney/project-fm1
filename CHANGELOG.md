@@ -1,5 +1,12 @@
 # Changelog
 
+## Edit and move timeline flags
+
+`v0.112.0` · 2026-12-23 · Feature
+
+- Tap a note or marker to edit or delete it in place. Escape cancels edits.
+- Drag a flag with a mouse or finger to preview its time and bar where available. Release to save without interrupting playback or snapping to the grid.
+
 ## Mark new parts while listening to original tracks
 
 `v0.111.0` · 2026-12-23 · Feature
