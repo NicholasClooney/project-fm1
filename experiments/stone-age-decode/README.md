@@ -8,7 +8,7 @@ Imported on 2026-12-23 from a one-day session in another Claude app. Ten tracks 
 
 | Track | State |
 |---|---|
-| t1 | v3.5, confirmed by ear as the base |
+| t1 | v3.5, confirmed by ear as the base. v3.6 (bass and low keyboard as one voice) is pending review by ear: [research](docs/research/t1-v3.6.md) |
 | t0 | v2, unfinished and not yet judged in detail |
 | f0, f1, d0, d1, d2, b0, b1, s1 | not started |
 
@@ -22,6 +22,7 @@ Imported 2026-12-25: a synthesized drum layer for t1 from a Claude Duet task (ro
 - [handover/RESEARCH_LOG.md](handover/RESEARCH_LOG.md): the full record, with listening feedback per version.
 - `handover/scripts/`, `handover/settings/`: every script and fitted setting, unchanged.
 - [drums/](drums/README.md): drum layers rebuilt without the recording; so far t1 from Claude Duet, round 3.
+- `settings/`, `midi/`, `tools/`: what was built after the import, such as t1 v3.6 (`tools/t1_v36.py`).
 - [docs/](docs/README.md): how to restore a working folder, what stays out of Git, the macOS check, ideas.
 
 ## Try it

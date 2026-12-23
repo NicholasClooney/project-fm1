@@ -1,5 +1,14 @@
 # Changelog
 
+## Stone Age t1 v3.6: one low voice
+
+`v0.120.0` · 2026-12-23 · Feature
+
+- t1's 16 bar-start bass notes now play on the low keyboard voice with measured pitch slides, as one part, in
+  experiments/stone-age-decode (`tools/t1_v36.py`, `settings/v36.json`, MIDI in Git LFS).
+- The tone score is unchanged at 98%. v3.6 is pending review by ear, so v3.5 remains the base; the FM1 scoop
+  voice is no longer used for t1.
+
 ## t1 drums rebuilt without the recording (Duet round 3)
 
 `v0.119.0` · 2026-12-25 · Feature

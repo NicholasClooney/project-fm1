@@ -2,6 +2,7 @@
 
 - [../../handover/HANDOVER.md](../../handover/HANDOVER.md): the handover guide. State per track, the workflow that worked for t1, how far to trust the score, t0 v2 in detail.
 - [../../handover/RESEARCH_LOG.md](../../handover/RESEARCH_LOG.md): the day's full record: timeline, what the user's ear caught, mistakes, scores per version, the survey of shared instruments.
+- [research-log.md](research-log.md): the record after the handover, newest entry last.
 - [mac-restore-check.md](mac-restore-check.md): first restore on macOS, with the scores and hashes it produced.
 - [t1-bass-from-syx.md](t1-bass-from-syx.md): t1 v3.5's FM1 bass rendered from the voice file with a fixed level, and how it measures against the cached render.
 - [ear-verdicts.md](ear-verdicts.md): the ledger of everything the user said after listening, per track, with sources and the list of work not yet heard.
@@ -9,3 +10,4 @@
 - [t1-duet-drums-r3.md](t1-duet-drums-r3.md): the synthesized t1 drum layer from Claude Duet, round 3: rebuild against Duet's listening files, the game-audio check, scores and check list against the M95 and M90 kits, and why the check list misses the Duet finding in bars 5 to 12.
 - [part-check-results.md](part-check-results.md): the check list per part, `tools/check_part.py` (missing and extra hits with bar and step, decay, level, partials, note count), how its limits were set and what it says of ten versions against the ear.
 - [t0-v2-vs-v3.md](t0-v2-vs-v3.md): why t0 v2 sounds better than v3, the mallet part's wrong notes and voice, a score ladder per part, and what to do next.
+- [t1-v3.6.md](t1-v3.6.md): t1 v3.6, the bar-start bass moved onto the low keyboard voice with measured slides; scores against v3.5; pending the user's ear.

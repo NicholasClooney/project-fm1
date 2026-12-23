@@ -34,6 +34,8 @@ Expected output is in the check doc. To restore only:
 
 Then work inside `scratch/work` with the commands in the guide's "Running it" section, using `../venv/bin/python -I` in place of `python3 -I`.
 
+t1 v3.6 is not part of the handover scripts: render and score it with `tools/t1_v36.py` ([../research/t1-v3.6.md](../research/t1-v3.6.md)).
+
 ## Things to know
 
 - The restored scripts contain the working folder's absolute path. Moving the folder breaks them: restore again.

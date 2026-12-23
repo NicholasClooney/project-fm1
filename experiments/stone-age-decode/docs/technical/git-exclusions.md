@@ -16,6 +16,8 @@ Publish hand-written and transcribed notes. Keep the game's recordings local, in
 | All other audio anywhere in this experiment | Local only | Prevent publishing recordings or mixes by mistake |
 | `settings/basstgt.pkl` and all pickles | Local only | Loading untrusted pickles can execute code. Rebuild with `scripts/basstgt.py` from t1. |
 
+Files built after the import sit beside `handover/` and follow the same rules: `settings/*.json` in Git, `midi/*.mid` and `midi/delivered/*.mid` in Git LFS (t1 v3.6: `settings/v36.json`, `midi/t1_notes14.mid`, `midi/delivered/sabgm_t1_transcription_v3_6.mid`).
+
 Keep `scratch/` and `work/` local. Run `git lfs pull` before [restoring](restore.md). Add LFS rules for new binary formats before staging them.
 
 ## Check before each commit
