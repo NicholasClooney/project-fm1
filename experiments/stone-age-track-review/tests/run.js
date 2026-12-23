@@ -99,7 +99,7 @@ const assert = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 
   T.seek(31.5); flush();
   const bass = T.lanes().find((l) => l.id === 'bass');
   const n = bass.part.notes.find((x) => x[0] > 31.3);
-  const cx = Math.round(W * 0.5);
+  const cx = Math.round(W * 0.4);  // Playhead at 40% of the visible timeline.
   const nx = cx + (n[0] + n[1] / 2 - 31.5) * S.pps, ny = bass.y + 7 + (bass.hi - n[2]) * bass.rowH + 2;
   click(nx, ny); flush();
   console.log('sel', $('#selText').textContent, '| pos', S.pos);

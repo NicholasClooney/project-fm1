@@ -32,7 +32,7 @@ The builder updates the local catalog and measures MP3 lead-in. The last version
 
 ## Test changes
 
-Use Node.js, ffmpeg and the restored v3.4 files. Both checks run headlessly with a simulated audio clock. Run them separately. The click check in run.js still targets 50% of the viewport while the playhead is at 40%, so that assertion currently fails.
+Use Node.js, ffmpeg and the restored v3.4 files. Both checks run headlessly with a simulated audio clock.
 
 ```sh
 mkdir -p scratch
