@@ -2,7 +2,7 @@
 
 What plays in `sabgm_t0`, for the user's ear before any t0 rebuild. Eight instruments: a deep tuned drum, a hand drum set, a triangle, a shaker, a flute-like lead, a pulsing struck melody, a plucked string and vocal-like whoops. The first inventory (2026-12-23, M91) listed ten; the user's 8 ear markers of the same day are the ground truth and two rows were merged into others ([marker check](#marker-check)).
 
-Everything here is measured, not heard: the agent cannot listen. Names are best guesses for the user to confirm or correct against the clips. Nothing in t0 v2 was changed.
+Everything here is measured, not heard: the agent cannot listen. Names are best guesses for the user to confirm or correct against the clips, except where a line says the user's ear confirmed it ([answers](#the-users-answers)). Nothing in t0 v2 was changed.
 
 ## Clips
 
@@ -39,14 +39,14 @@ The percussion is a four-bar phrase, not a one-bar loop: the hand drums play bar
 
 | # | Instrument (best guess) | Enters | Bars | Role | Evidence | Confidence |
 |---|---|---|---|---|---|---|
-| 1 | Deep tuned drum that works as the bass line (user: "deep" drum) | 0.00 s | all | bass | One note per beat, the same in bars 1 to 19: B1 (63 Hz), G1 (49), Bb1 (58), F1 (43), then a short D2 (72) pickup. Fundamental plus a 2nd overtone, upward pitch slides. Extra B1 hits in bars 4, 12, 20 and 28 (around beats 1.5 and 3). In bars 21 to 27 it adds B1 hits between its usual notes and is 1.3 dB louder below 120 Hz. | pitched low line: high; that the busier bars 21 to 27 are the same drum: medium |
+| 1 | Deep tuned drum that works as the bass line (user: "deep" drum) | 0.00 s | all | bass | One note per beat, the same in bars 1 to 19: B1 (63 Hz), G1 (49), Bb1 (58), F1 (43), then a short D2 (72) pickup. Fundamental plus a 2nd overtone, upward pitch slides. Extra B1 hits in bars 4, 12, 20 and 28 (around beats 1.5 and 3). In bars 21 to 27 the measurement shows added B1 hits between its usual notes and 1.3 dB more below 120 Hz; the user does not hear a change there, so it is treated as no change. | pitched low line: high; one drum, one part throughout: user's ear |
 | 2 | Hand drum set, conga and bongo type (user: hand drum) | 0.00 s | all | rhythm | 16 hits a bar on the swung 16ths, four-bar phrase A A B C. Ringing tones near 215, 300, 366 and 517 Hz, low thumps, a bright slap near 750 to 830 Hz and thin ticks. Bar 4 adds slap strokes at 7.67, 7.96, 8.57 and 9.65 s; their spectra match the slap on beats 3.5 and 4.5 of bar 1 at 0.8. | several drums played as one part: high; each drum's name: low |
-| 3 | Triangle or small bell (user: triangle) | 2.16 s | all, beat 4.5 | rhythm, colour | Thin steady partials at 3115, 5500 and 8550 Hz for about 0.3 s. A longer one rings from the start of bar 26. | that it exists: high |
-| 4 | Shaker (user: shaker) | 5.22 s | 3 to 28 | rhythm | Noise above 5 kHz with a slow start. Bars 3 to 12: between the beats (1.5, 2.5, 3.5, 4.5), loud on 2.5 and 4.5. First stroke 5.22 s, 9 to 15 dB over the same place in bar 1; first loud stroke 5.84 s, 28 dB over. Bars 1 to 2 have none. From bar 13 it also plays on every beat (10 to 15 dB up there) and keeps that to bar 28. From bar 21 its accents are 3 dB louder; the first inventory's "rattle bursts" are these. | shaker from bar 3: high; the on-beat strokes from bar 13 being the same shaker: medium |
-| 5 | Flute-like lead, whistle or ocarina type (user marker 5, unnamed) | 9.79 s | 5 to 12 | melody | G5 F5 E5 F5, E5 D5 E5, twice. 2nd overtone 6 to 13 dB above the fundamental. Slow start (about 100 ms), first note of a phrase slides in from a semitone above, vibrato 4.9 Hz of +-20 cents that starts late. Tuned +7 cents. At 28.16 s its E5 stops and a steady C5 starts in the same instant, held to 29.27 s: taken as its last note. That C5 has its 3rd partial strongest, which the higher notes do not, so the first inventory listed it as a separate "held C tone". | one blown-type voice: high; the held C5 belonging to it: medium |
-| 6 | Struck mallet with a pulse, vibraphone or soft marimba type (user marker 6, unnamed) | 29.38 s | 13 to 20; 25 to 26 | melody | C6 Bb5 G5 F5 E5 C5 in bars 13 to 14. Nearly a pure tone: 2nd overtone -20 dB. Starts in 15 ms with a 5 to 9 dB strike peak, then pulses about 4.8 times a second while fading about 12 dB/s. Bars 25 to 26: Eb6 held 1.2 s, C6 Bb5 and down to a long C5, same strike peak and pulse. | struck and pulsing: high; bars 25 to 26 being the same instrument: medium |
+| 3 | Triangle or small bell (user: triangle) | 2.16 s | all, beat 4.5 | rhythm, colour | Thin steady partials at 3115, 5500 and 8550 Hz for about 0.3 s. Bar 26 holds a steady tone near 3.1 kHz for the whole bar; whether that is the triangle is open ([answers](#the-users-answers)). | that it exists: high; the long tone in bar 26: open |
+| 4 | Shaker (user: shaker) | 5.22 s | 3 to 28 | rhythm | Noise above 5 kHz with a slow start. Bars 3 to 12: between the beats (1.5, 2.5, 3.5, 4.5), loud on 2.5 and 4.5. First stroke 5.22 s, 9 to 15 dB over the same place in bar 1; first loud stroke 5.84 s, 28 dB over. Bars 1 to 2 have none. From bar 13 it also plays on every beat (10 to 15 dB up there) and keeps that to bar 28: the same shaker (user's ear). From bar 21 its accents are 3 dB louder; the first inventory's "rattle bursts" are these. | shaker from bar 3: high; the on-beat strokes from bar 13 being the same shaker: user's ear |
+| 5 | Flute-like lead, whistle or ocarina type (user marker 5, unnamed) | 9.79 s | 5 to 12 | melody | G5 F5 E5 F5, E5 D5 E5, twice. 2nd overtone 6 to 13 dB above the fundamental. Slow start (about 100 ms), first note of a phrase slides in from a semitone above, vibrato 4.9 Hz of +-20 cents that starts late. Tuned +7 cents. At 28.16 s its E5 stops and a steady C5 starts in the same instant, held to 29.27 s: its last note (user's ear). That C5 has its 3rd partial strongest, which the higher notes do not, so the first inventory listed it as a separate "held C tone". | one blown-type voice: high; the held C5 belonging to it: user's ear |
+| 6 | Struck mallet with a pulse, vibraphone or soft marimba type (user marker 6, confirmed by ear as the mallet entering) | 29.38 s | 13 to 20; 25 to 26 | melody | C6 Bb5 G5 F5 E5 C5 in bars 13 to 14. Nearly a pure tone: 2nd overtone -20 dB. Starts in 15 ms with a 5 to 9 dB strike peak, then pulses about 4.8 times a second while fading about 12 dB/s. Bars 25 to 26: Eb6 held 1.2 s, C6 Bb5 and down to a long C5, same strike peak and pulse. | struck and pulsing: high; that it enters at 29.38 s: user's ear; bars 25 to 26 being the same instrument: medium |
 | 7 | Plucked string, bright guitar or harp type (user: a string being twanged, like fluffing cotton with a bow) | 29.38 s | 13 to 20 | chords (broken) | Straight eighth notes, not swung: Bb3 C4 F4 E4 C4 Bb3 F3 Ab3, then Bb3 C4 F4 E4 C4 F4 G5 Bb3. Overtones 1 to 7 all strong, each note fades 20 to 40 dB/s. Demucs puts it alone in its guitar stem. | plucked string: high; which one: low |
-| 8 | Vocal-like whoops (user: voice) | 48.97 s | 21 to 28 | rhythm, colour | See below. | where it is: high; what it is: low to medium |
+| 8 | Vocal-like whoops (user: voice) | 48.97 s | 21 to 28 | rhythm, colour | See below. | where it is: high; what it is: low to medium, the user has not decided |
 
 Drum hits were not sorted into single instruments; that needs the per-hit work M90 is doing for t1. `06_hand_drums_hits_one_by_one` plays bar 1's 16 hits apart so the user can name them.
 
@@ -61,18 +61,36 @@ The user marked t0 by ear on 2026-12-23 (`scratch/user-notes/t0-v2-markers-2026-
 | 3, 0:05.73 | shaker, "clicked a few seconds late" | shaker: first soft stroke 5.22 s (bar 3, beat 1.5), first loud stroke 5.84 s | new instrument. The click was not late: it is 0.1 s before the first loud stroke, 0.5 s after the first soft one. The first inventory wrongly had the shaker start at bar 13 |
 | 4, 0:07.71 | another hand drum, or the same? | bar 4, the fill bar: extra slap strokes from 7.67 s and two extra deep-drum hits | same hand drums, new phrase. No new instrument |
 | 5, 0:09.66 | (none) | a drum pickup at 9.65 s, then the flute-like lead at 9.79 s | new instrument: the lead |
-| 6, 0:29.18 | (none) | the struck melody's first note, C6 at 29.38 s. The held C5 ends at 29.27 s and a drum pickup sits at 29.1 s | new instrument: most likely the struck mallet; not certain which of these the click meant |
+| 6, 0:29.18 | (none) | the struck melody's first note, C6 at 29.38 s. The held C5 ends at 29.27 s and a drum pickup sits at 29.1 s | new instrument: the struck mallet (user's ear) |
 | 7, 0:29.61 | a twanged string | plucked string: first note 29.38 s, second 29.69 s | new instrument |
 | 8, 0:48.85 | voice | whoops from 48.97 s | new instrument |
 
-So the audio supports eight instruments: seven of the markers start one (marker 1 starts two) and marker 4 is a new phrase. Against the first inventory of ten: "rattle bursts" are the shaker's accents, the "held C tone" is taken as the lead's last note, and the shaker starts ten bars earlier than listed.
+So the audio supports eight instruments: seven of the markers start one (marker 1 starts two) and marker 4 is a new phrase. Against the first inventory of ten: "rattle bursts" are the shaker's accents, the "held C tone" is the lead's last note, and the shaker starts ten bars earlier than listed.
 
-Found beside the markers, none of them clearly a new instrument:
+### The user's answers
 
-- 28.16 s: the held C5 (above). Lead's last note or a pad: the user's ear decides.
-- 29.38 s: the shaker starts playing on the beats as well. Same shaker or a second high sound.
-- 48.97 s: the deep drum gets busier until bar 27. Same drum or a second low part.
-- 63.66 s: the longer triangle ring at the start of bar 26, carried over from the first inventory and not re-measured.
+The user listened to the doubtful spots on 2026-12-23. None of them is a new instrument.
+
+| Spot | Answer |
+|---|---|
+| 28.16 s, the held C5 | the flute's last note, not a pad |
+| 29.38 s, marker 6 | yes, the struck mallet enters there |
+| 29.38 s, strokes on the beat | the same shaker |
+| 48.97 s, deep drum busier | the user does not hear it: treated as no change, same drum and same part |
+| the long triangle ring | still open, see below |
+| the whoops | still undecided: what they are, and whether to build or drop them |
+
+Not asked yet: whether 5.22 s is where the user hears the shaker start, whether bar 4's fill is the same hand drum, whether marker 5 means the lead, and whether anything new sounds up high from bar 21.
+
+**The long triangle ring was listed at the wrong time.** The first inventory had it "from the start of bar 26 (63.66 s)", but 63.66 s is where bar 26 ends. Re-measured on the lossless file: the 3050 to 3180 Hz band holds a steady level of about -37 dB from 61.2 to 63.6 s, all of bar 26, 5 to 15 dB above its level in the bars around it. The triangle's other two partials (5500 and 8550 Hz) show only the usual short pings there. So it is one long tone near 3.1 kHz, and it may not be the triangle: the mallet's long C5 in the same bar has its 6th overtone at 3139 Hz. Not settled. The `1m03.7s_long_triangle_*` snippets start at 62.7 s and so hold only its last second.
+
+### Markers for the Track review page
+
+The whole check is also a note list the user can import into the Track review page (`experiments/stone-age-track-review`) on t0's Original version: 13 notes, one per marker and per doubtful spot, each starting with `[agent]`. The four the user settled start with `[agent] [settled]` and are ticked done. The instrument rides in the note's lane label, since the original has no part lanes; editing a note on the page clears that label.
+
+    python3 -I tools/t0_agent_markers.py <page data>/t0/original/track.json ~/Desktop/stone-age-listen/t0-marker-check
+
+writes `t0-agent-markers.json` (the page's "Export all as JSON" shape, for its import button) and `t0-agent-markers.txt` (its "Copy all" text). `<page data>` is the data folder of a page built with the originals; bar and beat come from its grid. `tools/t0_agent_markers_page_check.js` imports the file with the page's own code in a headless browser and compares the page's export and "Copy all" with both files (usage in its header). Rerun both when the page's format changes.
 
 Snippets for each doubtful spot are in `~/Desktop/stone-age-listen/t0-marker-check/` (18 m4a files and `index.md` with the question for each). Rebuild them with:
 
@@ -104,8 +122,10 @@ The user asked on 2026-12-23 how hard it is, and drops it if it is not easy. **V
 
 ## Open
 
-- The user's ear on the doubtful spots in the marker check, and on the whoop sketch.
+- The whoops: what they are to the user's ear, and whether the sketch is worth building or the vocal is dropped.
+- The long tone in bar 26: triangle, or an overtone of the mallet's long note.
+- The four spots not asked yet ([answers](#the-users-answers)).
 - The user's ear on every name above, starting with the mallet and the plucked string.
 - Whether the mallet's pulse is a vibraphone-style tremolo or two voices a few cents apart (the pulse rate per pitch would tell).
-- Whether the held C5 at 28.16 s is the lead's last note, and whether the long C5 in bar 26 is the mallet.
+- Whether the long C5 in bar 26 is the mallet.
 - A drum-by-drum list of the loop.

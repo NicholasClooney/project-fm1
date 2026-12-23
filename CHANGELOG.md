@@ -145,6 +145,18 @@
 
 ||||||| parent of 5f3b526 (feat(stone-age-decode): split t0 into instruments with listening clips)
 ||||||| parent of c3ff607 (feat(stone-age-decode): check the t0 ear markers and cut the doubtful spots)
+||||||| parent of b1561a2 (feat(stone-age-decode): write the t0 marker check as Track review notes)
+## t0 marker check as Track review notes
+
+`v0.113.0` · 2026-12-23 · Feature
+
+- `experiments/stone-age-decode/tools/t0_agent_markers.py` writes the t0 marker check as 13 notes the
+  Track review page imports on t0's Original version, plus the same list as its "Copy all" text.
+- The user's ear settled four doubtful spots: the held C is the flute's last note, marker 6 is the mallet,
+  the on-beat strokes are the same shaker and the deep drum does not change.
+- The long tone in bar 26 was listed at the wrong time and is re-measured; whether it is the triangle,
+  and what to do with the vocal, are still open.
+
 ## t0 marker check
 
 `v0.112.0` · 2026-12-23 · Feature
