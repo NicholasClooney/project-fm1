@@ -1,5 +1,11 @@
 # Changelog
 
+## Smoother track review playback
+
+`v0.110.2` · 2026-12-23 · Fix
+
+- Reduce waveform drawing time as the timeline scrolls. The reported slowdown over long sessions remains unconfirmed in headless tests.
+
 ## Listen without external font requests
 
 `v0.110.1` · 2026-12-23 · Fix

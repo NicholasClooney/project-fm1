@@ -587,6 +587,8 @@
         const mid = l.y + l.h / 2, half = (l.h - 10) / 2;
         g.globalAlpha = (l.kind === 'wave' ? 0.8 : 0.2) * dim;
         g.fillStyle = col;
+        // A single path with thousands of overlapping edges is expensive to rasterize.
+        // At fractional scale keep shared subpixel edges in one fill to avoid seams.
         g.beginPath();
         const binsPerPx = WAVE_BINS / pps;
         for (let x = Math.floor(xa); x < xb; x++) {
@@ -598,6 +600,10 @@
           for (let k = b0; k < b1; k++) if (l.peaks[k] > m) m = l.peaks[k];
           const hgt = Math.max(0.5, Math.pow(m / l.peakMax, 0.7) * half);
           g.rect(x, mid - hgt, 1, hgt * 2);
+          if ((x + 1) % 16 === 0 && Number.isInteger((x + 1) * dpr)) {
+            g.fill();
+            g.beginPath();
+          }
         }
         g.fill();
         g.globalAlpha = 1;
@@ -722,11 +728,16 @@
   $('#selClear').onclick = () => { S.selNote = null; syncSel(); };
 
   /* ---------- transport ---------- */
+  function setReadout(el, value) {
+    if (el.textContent === value) return;
+    if (el.firstChild && el.firstChild.nodeType === Node.TEXT_NODE) el.firstChild.data = value;
+    else el.textContent = value;
+  }
   function updateReadout() {
     if (!S.track) return;
-    $('#time').textContent = fmtTime(S.pos);
+    setReadout($('#time'), fmtTime(S.pos));
     const x = barBeat(Math.min(S.pos, dur() - 1e-4));
-    $('#barbeat').textContent = 'Bar ' + x.bar + ' \u00b7 beat ' + x.beat.toFixed(1);
+    setReadout($('#barbeat'), 'Bar ' + x.bar + ' \u00b7 beat ' + x.beat.toFixed(1));
     const rt = $('#cRetime');
     if (composer && !$('#composer').hidden) rt.hidden = Math.abs(S.pos - composer.t) < 0.02;
   }
