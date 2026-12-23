@@ -15,5 +15,6 @@ Ideas the user raised, taken from the handover's record of 2026-12-23 and added 
 | Find where the "vocal" in t0 v2 comes from | open | likeliest the built lead of bars 5 to 12; not checked against the user's ear |
 | Research notes, scripts and workflow in the repository | done | this experiment |
 | A blog post and social posts about the work | open | nothing written or published |
+| Hear t1 v3.5 with its bass rendered straight from the FM1 voice files on the simulator | done | `tools/t1_bass_from_syx.py`; matches the cached bass to 63 dB below the signal ([research](../research/t1-bass-from-syx.md)); not yet judged by ear |
 | Send the FM1 bass voice to the real FM1 | open | the user's call; SysEx safety limits were not read |
 | Rebuild the drums as notes instead of reusing slices of the recording | open | needed before any recreation can be published |

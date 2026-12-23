@@ -1,5 +1,13 @@
 # Changelog
 
+## t1 bass from the FM1 voice file
+
+`v0.109.0` · 2026-12-23 · Feature
+
+- `experiments/stone-age-decode/tools/t1_bass_from_syx.py` renders t1 v3.5's bar-start bass notes on the simulator from a `.syx` or `.vced` voice, the MIDI file and the committed fit, at a fixed level. The cached bass render and the lost reference stem are no longer needed.
+- `tools/t1_bass_compare.py` compares two bass renders note by note (level, overtones 1 to 3, onset, scoop). The new bass matches the cached one to 63 dB below the signal; figures are in `docs/research/t1-bass-from-syx.md`.
+- The level is a constant measured from the cached render, and the files have not been judged by ear yet.
+
 ## Stone Age decode experiment
 
 `v0.108.0` · 2026-12-23 · Feature

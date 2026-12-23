@@ -3,3 +3,4 @@
 - [../../handover/HANDOVER.md](../../handover/HANDOVER.md): the handover guide. State per track, the workflow that worked for t1, how far to trust the score, t0 v2 in detail.
 - [../../handover/RESEARCH_LOG.md](../../handover/RESEARCH_LOG.md): the day's full record: timeline, what the user's ear caught, mistakes, scores per version, the survey of shared instruments.
 - [mac-restore-check.md](mac-restore-check.md): first restore on macOS, with the scores and hashes it produced.
+- [t1-bass-from-syx.md](t1-bass-from-syx.md): t1 v3.5's FM1 bass rendered from the voice file with a fixed level, and how it measures against the cached render.
