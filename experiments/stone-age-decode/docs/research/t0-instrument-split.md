@@ -67,6 +67,7 @@ Drum hits were not sorted into single instruments; that needs the per-hit work M
 
 ## Open
 
+- The user thinks t0 has fewer instruments than the ten listed here (2026-12-23). Some rows may be one instrument heard twice; to be settled by listening.
 - The user's ear on every name above, starting with instruments 2, 3 and 5.
 - Whether instrument 2's pulse is a vibraphone-style tremolo or two voices a few cents apart (the pulse rate per pitch would tell).
 - Whether the held C in bar 12 and the long C5 in bar 26 are one instrument.
