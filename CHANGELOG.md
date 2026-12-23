@@ -1,5 +1,12 @@
 # Changelog
 
+## Review Stone Age Online rebuilds by ear
+
+`v0.110.0` · 2026-12-23 · Feature
+
+- Compare the original and individual instruments, loop bars and annotate notes in experiments/stone-age-track-review.
+- The t1 v3.4 catalog needs local audio. The README explains how to restore it and add private versions.
+
 ## t1 bass from the FM1 voice file
 
 `v0.109.0` · 2026-12-23 · Feature

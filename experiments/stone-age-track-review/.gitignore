@@ -1,0 +1,4 @@
+/site/data/**/*.mp3
+/site/data/**/track.json
+!/site/data/t1/v3_4/track.json
+/tests/out_*.png

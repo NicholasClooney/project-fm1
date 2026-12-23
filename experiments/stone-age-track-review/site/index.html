@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track review</title>
+<meta name="claude:search" content="A review page for rebuilt game music. Play the original recording against the rebuilt version with every track in sync, switch each instrument on or off or solo it, and see each instrument's notes on a piano-roll timeline with bar numbers and seconds. Pin timed comments to an exact moment, track and note, then send or copy them. A small multitrack player, like a DAW timeline for listening checks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one shared time axis. Lane names sit in a fixed left column, the timeline
+   slides under a fixed playhead in the middle, and the transport stays at the bottom. */
+:root {
+  --bg: #eceef3;
+  --surface: #ffffff;
+  --surface-2: #f4f5f9;
+  --ink: #171b24;
+  --ink-2: #485164;
+  --muted: #727c8f;
+  --line: #d3d8e2;
+  --line-soft: #e5e8ef;
+  --play: #d93a40;        /* playhead */
+  --flag: #a8660a;        /* comment markers */
+  --flag-ink: #ffffff;
+  --action: #1e2740;      /* primary buttons */
+  --action-ink: #ffffff;
+  --c-orig: #56617a;
+  --c-1: #c2500c; --c-2: #0f7a70; --c-3: #6d3fd6; --c-4: #b8256f; --c-5: #1f55c9; --c-6: #53790f;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --heads-w: 92px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11141b; --surface: #191d27; --surface-2: #202532; --ink: #e9ecf3; --ink-2: #b6bdcb;
+    --muted: #8690a3; --line: #343b4c; --line-soft: #272d3b; --play: #ff656b; --flag: #f2bb4b;
+    --flag-ink: #1a1405; --action: #e9ecf3; --action-ink: #11141b;
+    --c-orig: #9aa6bd; --c-1: #ff9a4d; --c-2: #34d3c1; --c-3: #a98bff; --c-4: #ff7ab8; --c-5: #6aa5ff; --c-6: #a9d94a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11141b; --surface: #191d27; --surface-2: #202532; --ink: #e9ecf3; --ink-2: #b6bdcb;
+  --muted: #8690a3; --line: #343b4c; --line-soft: #272d3b; --play: #ff656b; --flag: #f2bb4b;
+  --flag-ink: #1a1405; --action: #e9ecf3; --action-ink: #11141b;
+  --c-orig: #9aa6bd; --c-1: #ff9a4d; --c-2: #34d3c1; --c-3: #a98bff; --c-4: #ff7ab8; --c-5: #6aa5ff; --c-6: #a9d94a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.45 var(--font); -webkit-text-size-adjust: 100%; }
+button, select, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--c-5); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.app { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 0; }
+
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+.top h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.top .sub { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+.pick { display: flex; gap: 10px; }
+.pick label { display: flex; flex-direction: column; font-size: 11px; color: var(--muted); gap: 2px; }
+select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-height: 34px; font-size: 16px; }
+
+/* Timeline */
+.stage { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.heads { width: var(--heads-w); flex: none; border-right: 1px solid var(--line); background: var(--surface-2); }
+.head { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 4px 6px 4px 9px; border-bottom: 1px solid var(--line-soft); border-left: 3px solid var(--c); overflow: hidden; }
+.head.silent { border-left-color: var(--line); }
+.head.silent .nm, .head.silent .rg { color: var(--muted); }
+.head.sel { background: var(--surface); }
+.head .nm { font-size: 12.5px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.head .rg { font: 400 10.5px/1.1 var(--mono); color: var(--muted); }
+.head .hb { display: flex; gap: 4px; margin-top: 2px; }
+.head .hb button { flex: 1; min-width: 0; height: 28px; padding: 0; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
+.head .tog[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--surface); font-weight: 600; }
+.head .solo[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); font-weight: 600; }
+.rulerhead { display: flex; align-items: center; gap: 4px; padding: 0 6px; border-bottom: 1px solid var(--line); }
+.rulerhead button { flex: 1; height: 30px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); font: 600 16px/1 var(--mono); color: var(--ink-2); padding: 0; }
+.rulerhead button:disabled { opacity: .4; }
+.scroll { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; outline-offset: -2px; }
+.spacer { position: relative; }
+canvas#cv { position: sticky; left: 0; display: block; cursor: pointer; }
+
+/* Selected note strip */
+.selinfo { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px 8px 12px; font-size: 13px; }
+.selinfo .txt { flex: 1; min-width: 0; font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
+.selinfo .txt b { color: var(--ink); font-weight: 600; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 12px; min-height: 36px; font-weight: 500; }
+.btn.primary { background: var(--action); border-color: var(--action); color: var(--action-ink); font-weight: 600; }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
+.btn:disabled { opacity: .45; cursor: default; }
+
+/* Composer */
+.composer { background: var(--surface); border: 1.5px solid var(--flag); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.composer .chead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.composer .when { font: 600 14px/1.2 var(--mono); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 5px 11px; min-height: 32px; font-size: 13px; color: var(--ink-2); }
+.chip[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); font-weight: 600; }
+.noteref { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.noteref input { width: 18px; height: 18px; }
+.noteref b { font-family: var(--mono); color: var(--ink); }
+textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font-size: 16px; line-height: 1.4; resize: vertical; }
+.row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Notes list */
+.notes { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.notes h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.nhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.nhead .save { font-size: 12px; color: var(--muted); }
+.nlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.nlist li { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.nlist li.done .body { color: var(--muted); text-decoration: line-through; }
+.nlist li.hot { background: var(--surface-2); box-shadow: -8px 0 0 var(--surface-2), 8px 0 0 var(--surface-2); }
+.num { grid-row: span 3; width: 26px; height: 26px; border-radius: 13px; background: var(--flag); color: var(--flag-ink); border: 0; font: 600 12px/26px var(--mono); padding: 0; text-align: center; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 500 12.5px/1.3 var(--mono); }
+.meta .go { border: 0; background: none; padding: 0; font: 600 13px/1.3 var(--mono); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.meta .tag { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-family: var(--font); font-size: 11.5px; color: var(--ink-2); }
+.meta .dim { color: var(--muted); font-weight: 400; }
+.nlist .body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12.5px; color: var(--ink-2); }
+.acts button { border: 0; background: none; padding: 4px 0; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.acts label { display: inline-flex; align-items: center; gap: 5px; }
+.empty { margin: 0; color: var(--muted); font-size: 14px; }
+.export { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.export h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.export p { margin: 0; font-size: 13px; color: var(--ink-2); max-width: 65ch; }
+.export textarea { font: 400 12.5px/1.45 var(--mono); }
+.msg { font-size: 13px; color: var(--ink-2); }
+
+details.help { font-size: 13px; color: var(--ink-2); padding: 0 2px; }
+details.help summary { cursor: pointer; font-weight: 500; }
+details.help ul { margin: 8px 0 0; padding-left: 18px; max-width: 70ch; }
+details.help li { margin: 3px 0; }
+
+/* Transport */
+.transport { position: sticky; bottom: 0; z-index: 5; margin: 0 -16px; padding: 8px 12px 10px; background: var(--surface); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; box-shadow: 0 -6px 18px rgba(10, 14, 25, .08); }
+.transport .row { display: flex; align-items: center; gap: 8px; }
+.ib { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; padding: 0; flex: none; }
+.ib svg, .playbtn svg { width: 18px; height: 18px; fill: currentColor; }
+.playbtn { width: 52px; height: 44px; border-radius: 12px; border: 0; background: var(--play); color: #fff; display: grid; place-items: center; padding: 0; flex: none; }
+.playbtn:disabled { background: var(--line); color: var(--muted); cursor: default; }
+.read { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; padding-left: 2px; }
+.read output { font: 600 20px/1.1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.read span { font: 400 11.5px/1.3 var(--mono); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg { display: flex; flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+.seg button { flex: 1; min-width: 0; border: 0; border-right: 1px solid var(--line); background: none; height: 36px; padding: 0 4px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.loop { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); flex: none; }
+.loop select { min-height: 36px; }
+.loadline { font-size: 12.5px; color: var(--ink-2); }
+.loadline.err { color: var(--play); }
+
+@media (min-width: 760px) {
+  :root { --heads-w: 132px; }
+  .transport { margin: 0; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 14px; }
+  .transport .row.r1 { flex: 1 1 380px; }
+  .transport .row.r2 { flex: 1 1 340px; }
+  .loadline { flex-basis: 100%; }
+  .head .nm { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Track review</h1>
+      <p class="sub" id="sub">Loading the track list</p>
+    </div>
+    <div class="pick">
+      <label for="trackSel">Track<select id="trackSel"></select></label>
+      <label for="verSel">Rebuild<select id="verSel"></select></label>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="Timeline">
+    <div class="heads" id="heads"></div>
+    <div class="scroll" id="scroll" tabindex="0" aria-label="Timeline, drag sideways to move through the track">
+      <div class="spacer" id="spacer"><canvas id="cv"></canvas></div>
+    </div>
+  </section>
+
+  <div class="selinfo" id="selinfo" hidden>
+    <span class="txt" id="selText"></span>
+    <button class="btn quiet" id="selClear" type="button">Clear</button>
+  </div>
+
+  <section class="composer" id="composer" hidden aria-label="Write a note">
+    <div class="chead">
+      <span class="when" id="cWhen"></span>
+      <button class="btn" id="cRetime" type="button" hidden>Move to playhead</button>
+    </div>
+    <div class="chips" id="cParts" role="radiogroup" aria-label="Which track the note is about"></div>
+    <label class="noteref" id="cNoteRow" hidden><input type="checkbox" id="cNoteOn" checked><span>About the note <b id="cNoteName"></b></span></label>
+    <textarea id="cText" rows="3" placeholder="What do you hear? For example: this note sounds a bit low"></textarea>
+    <div class="row-btns">
+      <button class="btn primary" id="cSave" type="button">Save note</button>
+      <button class="btn" id="cCancel" type="button">Cancel</button>
+    </div>
+  </section>
+
+  <section class="notes" aria-label="Your notes">
+    <div class="nhead">
+      <h2 id="nTitle">Your notes</h2>
+      <span class="save" id="saveState"></span>
+    </div>
+    <ol class="nlist" id="nlist"></ol>
+    <p class="empty" id="nEmpty">No notes yet. Move the timeline to a moment, then press Add note.</p>
+    <div class="export">
+      <h3>Send your notes back</h3>
+      <p>Notes are saved on this page. To have Claude act on them, send them, or copy them and paste them into the chat. Notes marked done are left out.</p>
+      <div class="row-btns">
+        <button class="btn primary" id="sendBtn" type="button" hidden>Send to Claude</button>
+        <button class="btn" id="copyBtn" type="button">Copy notes</button>
+        <span class="msg" id="exportMsg" role="status"></span>
+      </div>
+      <textarea id="exportText" readonly rows="5" aria-label="Your open notes as text"></textarea>
+    </div>
+  </section>
+
+  <details class="help">
+    <summary>How this page works</summary>
+    <ul>
+      <li>Drag any lane sideways to move through the track. Every lane shares one time axis, and the red line in the middle is where you are.</li>
+      <li>Original, Rebuild and Both switch what you hear without losing your place. Each lane also has its own On and Solo button.</li>
+      <li>Tap a note to jump to its start and see its pitch, timing and loudness. Use the plus and minus buttons at the top left to zoom.</li>
+      <li>Loop repeats the bar you are in, or the next 2 or 4 bars.</li>
+      <li>Add note pins a comment to the playhead, with the lane or note you last tapped. On a keyboard: Space plays, the arrow keys step by 0.1 s (with Shift, by a bar), and N adds a note.</li>
+    </ul>
+  </details>
+
+  <div class="transport" id="transport">
+    <div class="row r1">
+      <button class="ib" id="prevBar" type="button" aria-label="Back one bar"><svg viewBox="0 0 20 20"><path d="M4 3h2v14H4zM17 3v14L7 10z"/></svg></button>
+      <button class="playbtn" id="play" type="button" aria-label="Play" disabled><svg viewBox="0 0 20 20" id="playIcon"><path d="M5 3l12 7-12 7z"/></svg></button>
+      <button class="ib" id="nextBar" type="button" aria-label="Forward one bar"><svg viewBox="0 0 20 20"><path d="M14 3h2v14h-2zM3 3v14l10-7z"/></svg></button>
+      <div class="read"><output id="time">0:00.00</output><span id="barbeat">Bar 1 · beat 1.0</span></div>
+      <button class="btn primary" id="addNote" type="button">Add note</button>
+    </div>
+    <div class="row r2">
+      <div class="seg" role="group" aria-label="What you hear">
+        <button type="button" data-listen="original" aria-pressed="false">Original</button>
+        <button type="button" data-listen="rebuild" aria-pressed="true">Rebuild</button>
+        <button type="button" data-listen="both" aria-pressed="false">Both</button>
+      </div>
+      <label class="loop" for="loopSel">Loop
+        <select id="loopSel">
+          <option value="0">Off</option>
+          <option value="1">1 bar</option>
+          <option value="2">2 bars</option>
+          <option value="4">4 bars</option>
+        </select>
+      </label>
+    </div>
+    <div class="loadline" id="loadline" role="status">Loading</div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
