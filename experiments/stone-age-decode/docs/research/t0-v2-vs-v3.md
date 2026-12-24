@@ -1,11 +1,13 @@
 # t0 v2 against v3
 
-Measured on 2026-12-24 after the user's ear preferred v2 to v3 as a whole and named the struck metal mallet part from bar 13 as v2's weak spot. No new version came out of this: it is an investigation with listening files. Short answers:
+Measured on 2026-12-24 after the user's ear preferred v2 to v3 as a whole and named the struck metal mallet part from bar 13 as v2's weak spot. No new version came out of this: it is an investigation with listening files.
 
-1. **v2 sounds better mainly because of its drum layer, not its notes.** v2 plays the original itself in bars 1 to 4 and 21 to 24 and keeps the real deep drum everywhere. v3 loops bars 1 to 4 for the whole track, swaps the deep drum for a synthesized one, and is 4 to 8 dB short from 430 Hz to 6 kHz in bars 21 to 28. v3's mallet also cuts every short note off, where the original lets it ring.
+**Ear verdict, 2026-12-24, after the measurements:** v3's mallet and plucked string over v2's drum layer still sounds worse than v2, although it scored higher (103.4% against 102.4%). So the drum layer is not the whole story: v3's two voices themselves sound worse than v2's, and the score misses it. See [Ear verdict](#ear-verdict). The answers below are corrected for it:
+
+1. **v2 sounds better for two reasons: its drum layer, and its voices.** The measurements showed the first; the ear showed the second. v2 plays the original itself in bars 1 to 4 and 21 to 24 and keeps the real deep drum everywhere. v3 loops bars 1 to 4 for the whole track, swaps the deep drum for a synthesized one, and is 4 to 8 dB short from 430 Hz to 6 kHz in bars 21 to 28. v3's mallet also cuts every short note off, where the original lets it ring.
 2. **The mallet melody is 23 notes; v3 has all 23 pitches, v2 has one outright wrong note and a cloud of semitone neighbours.** Four notes are struck below pitch and slide up in the original; v3 plays them flat, v2 fakes each with two notes. The voice is two detuned voices beating, not one tone with a tremolo.
-3. **Of v3's changes, the plucked string helped; the drum layer hurt most; the mallet is right in pitch and wrong in ring; lead and deep drum barely move the score.**
-4. **Next: v3's notes on v2's kind of drum layer, with the mallet voice rebuilt from the measurements here.** See [What to do next](#what-to-do-next).
+3. **By the score, v3's plucked string helped, the drum layer hurt most, the mallet is right in pitch and wrong in ring, and lead and deep drum barely move.** By the ear, v3's mallet and plucked string together are a loss against v2's, whatever the score says.
+4. **Next: find by ear which of the two v3 voices loses and why, then rebuild them, on v2's kind of drum layer.** No t0 v4 work starts before the user says so. See [What to do next](#what-to-do-next).
 
 The tone score does not hear what the user hears. Every score below is a description, not proof. Wherever a score is printed: **higher is closer, 100% = original against its own repeat**.
 
@@ -223,16 +225,31 @@ Each change on its own:
 
 v3's parts over v2's drum layer score 79.7% in bars 13 to 20 and 103.4% overall, above both versions. That mix is in the listening folder for bars 13 to 20.
 
+## Ear verdict
+
+The user heard `experiment_bars13-20_v3_parts_over_v2_drum_layer` on 2026-12-24: **it still sounds worse than v2**, with the higher score (103.4% against 102.4% overall, 79.7% against 77.1% in bars 13 to 20).
+
+What this changes:
+
+- **The drum layer is not the whole story.** With the drum layer made equal, v3's mallet and plucked string still lose to v2's mallet and bell. The verdicts "helped" for the plucked string and "mixed" for the mallet in the table above are the score's, not the ear's.
+- **The score is a weak guide for these two voices.** It rewarded v3 for filling 1.15 to 3 kHz with the plucked string and did not charge for how the voices sound. Do not rank mallet or plucked string variants by it; use it only to catch gross level or band errors.
+- **Which voice loses, and why, is not yet known.** The ear judged both together. The measured faults that the score does not hear are the likeliest causes, in this order: the mallet's short notes cut off at the next note, the tremolo in place of two beating voices, the missing slides, and a plucked string of which only 24 of 64 notes are confirmed, played at one level on every eighth. v2's wrong C#5 and its semitone neighbours evidently cost less to the ear than these.
+- The other two experiment files have no verdict yet.
+
 ## What to do next
 
 To bring t0 to the level of t1 v3.5, best first:
 
-1. **Ask the ear about the three swap files** (`experiment_*` in the listening folder): v3's parts over v2's drum layer, v2's parts over v3's drum layer, and v2 with v3's plucked string added. They tell whether the drum layer or the parts make v2 the better one, before anything is rebuilt.
-2. **Keep the recorded deep drum and the full drum layer of bars 1 to 4 as the base**, as v2 and t1 v3.5 do. Use the synthesized deep drum only for the fill strokes of bars 12, 20 and 28, or leave it for the later drum rebuild.
-3. **Rebuild the mallet voice from the table above**, on v3's 23 notes: two voices about 6 cents flat and 3 cents sharp at equal level, slightly apart in stereo; no tremolo; every note rings at 15 to 18 dB a second and is not cut by the next one; attack 18 ms at the top and about 30 ms from C5 to G5; the four slides; every note starting about 15 cents flat for 40 ms.
-4. **Drop v2's fitted notes for good.** Its C#5, F#5, B4 and the low stand-ins are artefacts of the fit, and v3's mallet and plucked string together already score higher over the same drums.
-5. **Confirm the plucked string note by note**, by its overtones instead of the fundamental, starting with beat 2 and beat 4.5 of the even bars.
-6. **Fix the highs of bars 13 to 20 without the whoops.** v3's copied stroke is 2.2 dB short from 3 to 6 kHz and costs about 12 points. Shape it against bars 13 to 20 themselves, band by band.
+Nothing here starts before the user asks for it: no t0 v4 work yet.
+
+The first step of the earlier list, asking the ear about v3's parts over v2's drum layer, is answered: it sounds worse than v2. The order below follows from that.
+
+1. **Split the two v3 voices by ear.** Two short files over v2's drum layer: v3's mallet alone with v2's low notes kept, and v2's mallet with v3's plucked string (the second exists: `experiment_bars13-20_v2_plus_v3_plucked_string`). This tells which voice loses before either is rebuilt.
+2. **Rebuild the mallet voice from the table above and judge every step by ear**, on v3's 23 notes: every note rings at 15 to 18 dB a second and is not cut by the next one; two voices about 6 cents flat and 3 cents sharp at equal level, slightly apart in stereo, no tremolo; the four slides, and every note starting about 15 cents flat for 40 ms; attack 18 ms at the top and about 30 ms from C5 to G5; a brighter strike on the lower notes. One change per listening file, since the score cannot rank them.
+3. **Confirm the plucked string note by note**, by its overtones instead of the fundamental, starting with beat 2 and beat 4.5 of the even bars, then measure its voice (attack, fade, level per note) the way the mallet was measured here. Until then it is the least proven part of v3.
+4. **Keep v2's fitted notes as the reference to beat, not as the goal.** They carry one wrong note and semitone neighbours, but the ear prefers them to v3's voices today. Replace them only when a rebuilt voice wins by ear.
+5. **Keep the recorded deep drum and the full drum layer of bars 1 to 4 as the base**, as v2 and t1 v3.5 do. Use the synthesized deep drum only for the fill strokes of bars 12, 20 and 28, or leave it for the later drum rebuild.
+6. **Fix the highs of bars 13 to 20 without the whoops.** v3's copied stroke is 2.2 dB short from 3 to 6 kHz. Shape it against bars 13 to 20 themselves, band by band.
 7. **Decide bars 21 to 28 with the user.** With the whoops gone, those eight bars are 4 to 8 dB short in the middle of the spectrum and no part fills them. Either a replacement part is written, or the section stays thin on purpose.
 
 ## Files
