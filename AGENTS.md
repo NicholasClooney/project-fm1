@@ -9,6 +9,7 @@ Real-time generative music engine for the M-VAVE FM1 FM synthesizer, controlled 
 - Keep docs concise and practical. Open each doc with a short summary. When agents are likely to repeat a mistake, add a short note in the doc they will read for that task.
 - Record every idea the user raises in the matching experiment's `docs/product/ideas.md`, with its status and outcome.
 - Track source and docs only: build output, generated files, screenshots and secrets stay out of Git.
+- **Memory-heavy jobs (audio, sample matching, rendering, models): at most 2 processes at once.** Run one first and measure its peak memory (`/usr/bin/time -l`); keep peak × parallel jobs under 16 GB. Throttle with `xargs -P 2` or similar, never a `for` loop with `&` that starts them all at once. On 2026-12-24, 13 sample-matching jobs started together used about 39 GB and crashed the Mac.
 - Run tests in the background, without opening windows or taking focus. Tests advance an injected clock instead of waiting on wall time, and wait for conditions with a generous deadline.
 
 ## Decisions
