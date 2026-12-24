@@ -5,8 +5,9 @@ Usage, from experiments/stone-age-decode:
     scratch/venv/bin/python -I tools/t0_v3_score.py score <originals dir> <render.wav> [more.wav]
     scratch/venv/bin/python -I tools/t0_v3_score.py fit <originals dir> <lossless sabgm_t0.wav> <section> '<json [[setting, [values]], ...]>' [rounds]
 
-<originals dir> holds the ten `sabgm_*.wav` at 44.1 kHz. 100% is the original
-against its own repeated bars, 0% the original against other tracks. `fit`
+<originals dir> holds the ten `sabgm_*.wav` at 44.1 kHz. Higher is closer: 100% is
+the original against its own repeated bars, 0% the original against other tracks,
+and the original itself scores about 135%. `fit`
 tries one setting at a time on the v3 render and prints the best values; it
 does not write settings.json. Let it set only `*_gain` and `*_send`: the score
 does not hear what the user hears.

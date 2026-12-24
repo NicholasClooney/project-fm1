@@ -13,7 +13,7 @@ Imported on 2026-12-23 from a one-day session in another Claude app. Ten tracks 
 | t1 | v3.5, confirmed by ear as the base |
 | t0 | v2, unfinished and not yet judged in detail |
 | t1 | v3.5, confirmed by ear as the base |
-| t0 | v3 pending review by ear ([research](docs/research/t0-v3.md)); v2 was unfinished |
+| t0 | v3 pending review by ear ([research](docs/research/t0-v3.md)); it scores below v2 in every section (higher is closer, 100 % = original against its own repeat). v2 was unfinished |
 | f0, f1, d0, d1, d2, b0, b1, s1 | not started |
 
 Drums and percussion are not rebuilt yet in an accepted version: both versions lay slices of the original recording under the recomposed pitched parts. Full recreations therefore stay local.

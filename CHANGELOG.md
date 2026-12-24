@@ -158,6 +158,8 @@
   `tools/t0_vocal_check.py` measures them at chance level in v3 (v2: full level).
 - `tools/t0_v3.py`, `t0_v3_export.py` and `t0_v3_score.py` render, export and score it; the note list and
   MIDI are in `t0/v3/`. v3 is pending review by ear.
+- On the handover score (higher is closer, 100 % = the original against its own repeat) v3 is below v2 in
+  every section: 70.5 % against 102.4 % overall.
 
 ## Stone Age t0 long-triangle snippets start in the right place
 
