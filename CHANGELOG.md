@@ -148,6 +148,18 @@
 ||||||| parent of b1561a2 (feat(stone-age-decode): write the t0 marker check as Track review notes)
 ||||||| parent of 54836cd (fix(stone-age-decode): cut the long-triangle snippets from the start of bar 26)
 ||||||| parent of 8ecabe7 (feat(stone-age-decode): rebuild t0 as v3 without the whoops)
+||||||| parent of 0f41161 (feat(stone-age-decode): extract the t0 whoops three ways and measure the leak)
+## Stone Age t0: whoops extracted from the original, with leak numbers
+
+`v0.115.0` · 2026-12-24 · Feature
+
+- `tools/t0_whoops_extract.py` cuts the vocal-like whoops of bars 21 to 28 from the original three ways
+  (Demucs vocals stem, the stem with a band limit and a gate, the stem cleaned with v3's drums as a model)
+  and writes listening files, including v3 with the cleanest whoops added.
+- Each method gets one leak number: what is left of the drums and the mallet against the whoops' own
+  level. The stem cleaned with v3's drums is cleanest at -22.4 dB (plain stem -14.1 dB).
+- Pending the user's ear; t0 v3 itself is unchanged and no audio is committed.
+
 ## Stone Age t0 v3: right instruments, no whoops
 
 `v0.114.0` · 2026-12-24 · Feature
