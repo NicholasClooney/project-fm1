@@ -4,9 +4,11 @@
                                           [--evals 6000] [--restarts 6] [--background layer.wav]
 
 A class names its isolated hits (bar, step, length, pitch band). The search
-starts from the loudest spectral peaks of the first hit and changes one DX7
-parameter at a time, keeping what lowers the mel distance to the hits inside
-the band. The distance is blind to level: loudness is set later, per note,
+starts from the loudest spectral peaks of the first hit (for a class marked
+`"fixed"`, every other restart puts the operators on fixed pitches, for metal
+and noise) and changes one DX7 parameter at a time, keeping what lowers the mel distance to the hits inside
+the band, and what keeps the voice from ringing on after the hit. The
+distance is blind to level: loudness is set later, per note,
 by t1_drums_transcribe.py. --background names a render of the voices fitted
 so far; it is added to the candidate before comparing, for sounds that never
 play alone. Writes <out>/<name>.json (parameters, distance) and <name>.syx.
@@ -26,6 +28,9 @@ import t1_drums_lib as lib
 
 OUTSIDE_WEIGHT = 1.0  # distance added per dB of energy outside the class's band
 PEAK_WEIGHT = 8.0  # dB of distance for a peak distance of 1
+TAIL_WEIGHT = 0.3  # distance added per dB a voice rings on above the limits below
+TAIL = ((0.08, 25.0), (0.25, 45.0))  # (seconds after the compared stretch or the key-up, dB below the peak)
+FREE_GATE = 0.25  # seconds the key of a free-ringing voice is held, as in the kit
 FINE = (4096, 256, 240)  # window, hop and band count of the peak comparison
 PRE = 384  # samples of the original kept before the grid position of a hit
 OP_RANGE = dict(ol=(0, 99), mode=(0, 1), coarse=(0, 31), fine=(0, 99), det=(0, 14), r1=(45, 99), r2=(15, 99),
@@ -91,6 +96,28 @@ def seed(alg, partials, rng, sustain):
                 ops=ops)
 
 
+def fixed_op(f):
+    """Fixed-mode coarse and fine closest to f Hz: 10**coarse * 10**(fine / 100), in steps of 2.3 %."""
+    coarse = int(np.clip(np.floor(np.log10(max(f, 1.0))), 0, 3))
+    return coarse, int(np.clip(round(100 * np.log10(f / 10 ** coarse)), 0, 99))
+
+
+def fixed_seed(alg, partials, rng):
+    """A starting voice for metal and noise: carriers at fixed pitches on the measured partials,
+    modulators at low fixed pitches, so each carrier grows a cluster of lines around it."""
+    p = seed(alg, partials, rng, False)
+    carriers = lib.CARRIERS[alg]
+    for k, number in enumerate(carriers):
+        coarse, fine = fixed_op(partials[k % len(partials)][0])
+        p["ops"][number - 1].update(mode=1, coarse=coarse, fine=fine)
+    for number in range(1, 7):
+        if number not in carriers:
+            coarse, fine = fixed_op(float(rng.uniform(40, 400)))
+            p["ops"][number - 1].update(mode=1, coarse=coarse, fine=fine, ol=int(rng.integers(50, 85)),
+                                        r2=int(rng.integers(40, 70)), l2=int(rng.integers(30, 80)))
+    return p
+
+
 def as_voice(p):
     """The voice dict t1_drums_lib.voice_bytes reads."""
     return dict(alg=p["alg"], fb=p["fb"], ops=p["ops"],
@@ -107,7 +134,9 @@ def setup(wav, cls, background):
         start = lib.hit_pos(e["bar"], e["step"]) - PRE
         n = PRE + int(e["len"] * lib.SR)
         seg = mono[start:start + n]
-        item = dict(n=n, gate=e.get("gate", e["len"]), seg=seg, feats=[], rows=[], bg=[])
+        # a drum head that is cut (sustain) holds its key as long as the hit; the others ring free
+        gate = e.get("gate", e["len"] if cls.get("sustain") else cls.get("gate", FREE_GATE))
+        item = dict(n=n, gate=gate, seg=seg, feats=[], rows=[], bg=[])
         for nfft, hop in lib.RES:
             item["feats"].append(lib.melpow(seg, nfft, hop))
             item["rows"].append(lib.band_rows(nfft, e.get("lo", cls["lo"]), e.get("hi", cls["hi"])))
@@ -132,12 +161,36 @@ def loss(p):
         at = PRE + 16 * p["shift"]
         buf[at:] = x[:h["n"] - at]
         # what the voice plays outside its own band was not compared with anything: keep it small
-        total += len(lib.RES) * OUTSIDE_WEIGHT * max(0.0, lib.outside_db(x, *STATE["band"]) - 0.3)
+        total += len(lib.RES) * STATE["cls"].get("outside_weight", OUTSIDE_WEIGHT) * max(
+            0.0, lib.outside_db(x, *STATE["band"]) - STATE["cls"].get("outside_free_db", 0.3))
         total += len(lib.RES) * PEAK_WEIGHT * lib.peak_distance(h["fine"], lib.melpow(buf, *FINE)[h["fine_rows"]], h["fine_bg"])
         for k, (nfft, hop) in enumerate(lib.RES):
             d, _ = lib.spectral_distance(h["feats"][k], lib.melpow(buf, nfft, hop), h["bg"][k], h["rows"][k])
             total += d
     return total / (len(STATE["hits"]) * len(lib.RES))
+
+
+def tail_excess(p):
+    """dB by which the voice still rings after the stretch that was compared with the original.
+
+    The original cannot say how a hit ends once the next hit covers it, so
+    the search would be free to leave a voice ringing, or to let it swell
+    again while its key is still down. Every drum of t1 is down 25 dB within
+    80 ms and 45 dB within 250 ms of its end or its cut, and none grows.
+    """
+    voice = lib.voice_bytes(as_voice(p))
+    worst = 0.0
+    for h in STATE["hits"]:
+        end = (h["n"] - PRE) / lib.SR  # a cut drum head: the key goes up here; the others ring on with the key down
+        x = lib.play(STATE["emu"], voice, p["note"], 100, max(end, h["gate"]) + TAIL[-1][0] + 0.1, h["gate"])
+        level = lambda t: 10 * np.log10(float((x[int(t * lib.SR):int((t + 0.03) * lib.SR)] ** 2).mean()) + 1e-14)
+        peak = max(level(t) for t in np.arange(0.0, min(end, 0.09), 0.01))
+        for after, down in TAIL:
+            worst = max(worst, level(end + after) - (peak - down))
+        last = level(end - 0.03)
+        for t in np.arange(end, max(end, h["gate"]) + TAIL[-1][0], 0.03):
+            worst = max(worst, level(t) - (last + 2.0))
+    return worst
 
 
 def search(args):
@@ -151,8 +204,11 @@ def search(args):
                         first.get("lo", cls["lo"]), first.get("hi", cls["hi"]), 6)
     if cls.get("partials"):
         partials = [tuple(x) for x in cls["partials"]]
-    p = seed(alg, partials, rng, cls.get("sustain", False))
-    cur = best = loss(p)
+    if cls.get("fixed") and (seed_number // 1000) % 2:  # every other restart starts from fixed pitches
+        p = fixed_seed(alg, partials, rng)
+    else:
+        p = seed(alg, partials, rng, cls.get("sustain", False))
+    cur = best = loss(p) + TAIL_WEIGHT * tail_excess(p)
     best_p = json.loads(json.dumps(p))
     keys = [("g", k) for k in GLOBAL_RANGE] + [(i, k) for i in range(6) for k in OP_RANGE]
     if not cls.get("glide", False):
@@ -168,7 +224,10 @@ def search(args):
             continue
         holder[key] = new
         val = loss(p)
-        if val < cur or rng.random() < np.exp(-(val - cur) / max(temp, 1e-6)):
+        chance = rng.random()
+        if val < cur or chance < np.exp(-(val - cur) / max(temp, 1e-6)):
+            val += TAIL_WEIGHT * tail_excess(p)  # the longer render, only for a change that would be kept
+        if val < cur or chance < np.exp(-(val - cur) / max(temp, 1e-6)):
             cur = val
             if val < best:
                 best, best_p = val, json.loads(json.dumps(p))

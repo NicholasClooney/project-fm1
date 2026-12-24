@@ -63,7 +63,9 @@ def pair(mono_stereo, cls, player, seconds=None):
     if not alone:
         original = band(original, lo, hi)
     name = cls["name"]
-    x = player.note(name, 100, hit.get("gate", hit["len"]))
+    # a cut drum head holds its key as long as the hit; the others ring free, as in the kit
+    held = hit["len"] if cls.get("sustain") else player.voices[name].get("gate", 0.25)
+    x = player.note(name, 100, hit.get("gate", held))
     at = int(PRE * lib.SR) + player.offset(name)
     ours = np.zeros(n)
     if at < 0:
@@ -100,7 +102,7 @@ def main():
     gap = np.zeros((int(GAP * lib.SR), 2))
     rows = []
     known = {v["name"] for v in kit["voices"]}
-    for number, cls in enumerate([c for c in json.loads(Path(a.classes).read_text())["classes"] if c["name"] in known], 1):
+    for number, cls in enumerate([c for c in json.loads(Path(a.classes).read_text())["classes"] if c["name"] in known and "voice" not in c], 1):
         original, ours, facts = pair(y, cls, player)
         peak = max(np.abs(original).max(), np.abs(ours).max(), 1e-9)
         scale = min(0.7 / peak, 8.0)  # quiet hits are raised, both halves alike

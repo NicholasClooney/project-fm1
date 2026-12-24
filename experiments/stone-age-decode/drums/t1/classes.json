@@ -133,7 +133,8 @@
      "step": 9,
      "len": 0.115
     }
-   ]
+   ],
+   "floor_db": 18
   },
   {
    "name": "ringb",
@@ -170,7 +171,9 @@
      "len": 0.17,
      "lo": 450
     }
-   ]
+   ],
+   "fixed": true,
+   "noise_lo": 1400
   },
   {
    "name": "kick",
@@ -200,7 +203,6 @@
    "label": "Drum on C4 (261 Hz), bars 21-28",
    "lo": 200,
    "hi": 800,
-   "sustain": true,
    "hits": [
     {
      "bar": 21,
@@ -259,7 +261,8 @@
      "hi": 1400
     }
    ],
-   "alone": false
+   "alone": false,
+   "fixed": true
   },
   {
    "name": "hat2",
@@ -282,7 +285,8 @@
     5,
     32
    ],
-   "alone": false
+   "alone": false,
+   "fixed": true
   },
   {
    "name": "shaker",
@@ -313,7 +317,8 @@
     5,
     32
    ],
-   "alone": false
+   "alone": false,
+   "fixed": true
   },
   {
    "name": "tone240",
@@ -334,7 +339,46 @@
     }
    ],
    "alone": false,
-   "floor_db": 10
+   "floor_db": 10,
+   "outside_weight": 30,
+   "outside_free_db": 0.01,
+   "algs": [
+    32
+   ]
+  },
+  {
+   "name": "ruff2",
+   "label": "Ringing hand drum, roll stroke 42 ms after the step",
+   "lo": 330,
+   "hi": 3300,
+   "delay": 0.042,
+   "window": 0.03,
+   "voice": "ringa",
+   "floor_db": 8,
+   "hits": [
+    {
+     "bar": 2,
+     "step": 9,
+     "len": 0.035
+    }
+   ]
+  },
+  {
+   "name": "ruff3",
+   "label": "Ringing hand drum, roll stroke 80 ms after the step",
+   "lo": 330,
+   "hi": 3300,
+   "delay": 0.08,
+   "window": 0.03,
+   "voice": "ringa",
+   "floor_db": 8,
+   "hits": [
+    {
+     "bar": 2,
+     "step": 9,
+     "len": 0.035
+    }
+   ]
   }
  ]
 }

@@ -42,27 +42,37 @@ def magnitude(mono, start, seconds):
     return np.sqrt(m @ spectrum)
 
 
-def added(mono, bar, step):
-    """What a strike on this step adds: spectrum after the step minus spectrum before it, never negative."""
-    at = lib.hit_pos(bar, step) - int(LEAD * lib.SR)
-    return np.maximum(magnitude(mono, at, AFTER) - magnitude(mono, at - int(BEFORE * lib.SR), BEFORE), 0)
+def added(mono, bar, step, delay=0.0, after=AFTER):
+    """What a strike adds: spectrum after it minus spectrum before it, never negative.
+
+    delay moves the strike that many seconds after the step (strokes of a roll).
+    """
+    at = lib.hit_pos(bar, step) + int((delay - LEAD) * lib.SR)
+    return np.maximum(magnitude(mono, at, after) - magnitude(mono, at - int(BEFORE * lib.SR), BEFORE), 0)
 
 
 def reference(cls, mono):
     """The class's catalogued hit as an added spectrum, zero outside the class's band."""
     hit = cls["hits"][0]
-    ref = added(mono, hit["bar"], hit["step"])
+    ref = added(mono, hit["bar"], hit["step"], cls.get("delay", 0.0), cls.get("window", AFTER))
     ref[~lib.band_rows(NFFT, hit.get("lo", cls["lo"]), hit.get("hi", cls["hi"]), NMEL)] = 0
     return ref
 
 
-def shares(mono, refs, first_bar, last_bar):
+def shares(mono, refs, first_bar, last_bar, delays=None, windows=None):
     """Array (bars, 16, classes): each class's share of every step, 1.0 = as loud as its catalogued hit."""
-    a = np.array(refs).T
+    delays = delays or [0.0] * len(refs)
+    windows = windows or [AFTER] * len(refs)
     out = np.zeros((last_bar - first_bar + 1, 16, len(refs)))
+    on_step = [k for k, d in enumerate(delays) if not d]
+    a = np.array([refs[k] for k in on_step]).T
     for bar in range(first_bar, last_bar + 1):
         for step in range(16):
-            out[bar - first_bar, step], _ = nnls(a, added(mono, bar, step))
+            out[bar - first_bar, step, on_step], _ = nnls(a, added(mono, bar, step))
+            for k, d in enumerate(delays):
+                if d:  # a later stroke is compared with its own reference alone, in a short window
+                    got = added(mono, bar, step, d, windows[k])
+                    out[bar - first_bar, step, k] = float(refs[k] @ got / (refs[k] @ refs[k] + 1e-20))
     return out
 
 
@@ -81,7 +91,8 @@ def main():
     assert sr == lib.SR
     mono = y.mean(1)
     classes = json.loads(Path(a.classes).read_text())["classes"]
-    share = shares(mono, [reference(c, mono) for c in classes], first_bar, last_bar)
+    share = shares(mono, [reference(c, mono) for c in classes], first_bar, last_bar,
+                   [c.get("delay", 0.0) for c in classes], [c.get("window", AFTER) for c in classes])
     voices = {}
     for k, cls in enumerate(classes):
         floor = 10 ** (-cls.get("floor_db", a.floor_db) / 20)

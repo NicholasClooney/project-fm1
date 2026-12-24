@@ -16,3 +16,4 @@
 - [t0-v3.md](t0-v3.md): t0 v3, pending review: four pitched parts with new mallet, plucked string and deep drum voices, a drum layer from bars 1 to 4 only, the measurement that no whoops remain, scores (higher is closer, 100 % = original against its own repeat; v3 is below v2 in every section) and what is still open.
 - [t0-whoops-extract.md](t0-whoops-extract.md): the whoops of bars 21 to 28 cut from the original three ways (Demucs stem, band limit and gate, stem cleaned with v3's drums), what leaks in each as one number, and the listening files; pending the user's ear.
 - [t1-synth-drums.md](t1-synth-drums.md): t1's drums rebuilt as 16 FM1 voices and a note list instead of slices of the recording; in progress, first render rejected by ear.
+- [t1-synth-drums.md](t1-synth-drums.md): t1's drums rebuilt as 13 FM1 voices, 3 noise voices and a note list instead of slices of the recording; first render rejected by ear, round 14 (65%) not yet heard.

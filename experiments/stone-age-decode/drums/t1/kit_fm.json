@@ -1,0 +1,120 @@
+{
+ "voices": [
+  {
+   "name": "low",
+   "file": "voices/low.json",
+   "pan": -0.5,
+   "gain_db": 16.35,
+   "choke": "lowdrum"
+  },
+  {
+   "name": "lowglide",
+   "file": "voices/lowglide.json",
+   "pan": -0.5,
+   "gain_db": 3.98,
+   "choke": "lowdrum"
+  },
+  {
+   "name": "swoop",
+   "file": "voices/swoop.json",
+   "pan": -0.5,
+   "gain_db": 3.03,
+   "choke": "lowdrum"
+  },
+  {
+   "name": "conga",
+   "file": "voices/conga.json",
+   "pan": 0.3,
+   "gain_db": 6.42
+  },
+  {
+   "name": "slap",
+   "file": "voices/slap.json",
+   "pan": -0.6,
+   "gain_db": 8.2
+  },
+  {
+   "name": "tomd",
+   "file": "voices/tomd.json",
+   "pan": -0.5,
+   "gain_db": -4.42
+  },
+  {
+   "name": "ringa",
+   "file": "voices/ringa.json",
+   "pan": 0.4,
+   "gain_db": 6.88
+  },
+  {
+   "name": "ringb",
+   "file": "voices/ringb.json",
+   "pan": 0.3,
+   "gain_db": -22.5
+  },
+  {
+   "name": "hat",
+   "file": "voices/hat.json",
+   "pan": 0.1,
+   "gain_db": 0.1
+  },
+  {
+   "name": "kick",
+   "file": "voices/kick.json",
+   "pan": 0.0,
+   "gain_db": 24.0
+  },
+  {
+   "name": "cdrum",
+   "file": "voices/cdrum.json",
+   "pan": -0.6,
+   "gain_db": -0.6
+  },
+  {
+   "name": "adrum",
+   "file": "voices/adrum.json",
+   "pan": 0.4,
+   "gain_db": 1.77
+  },
+  {
+   "name": "clave",
+   "file": "voices/clave.json",
+   "pan": 0.0,
+   "gain_db": -5.13
+  },
+  {
+   "name": "hat2",
+   "file": "voices/hat2.json",
+   "pan": -0.3,
+   "gain_db": -3.75
+  },
+  {
+   "name": "shaker",
+   "file": "voices/shaker.json",
+   "pan": 0.0,
+   "gain_db": -0.96
+  },
+  {
+   "name": "tone240",
+   "file": "voices/tone240.json",
+   "pan": 0.4,
+   "gain_db": 3.53,
+   "gate": 0.45
+  },
+  {
+   "name": "ruff2",
+   "file": "voices/ringa.json",
+   "pan": 0.4,
+   "gain_db": -3.09,
+   "delay": 0.042,
+   "gate": 0.12
+  },
+  {
+   "name": "ruff3",
+   "file": "voices/ringa.json",
+   "pan": 0.4,
+   "gain_db": 7.58,
+   "delay": 0.08,
+   "gate": 0.12
+  }
+ ]
+}

@@ -21,6 +21,7 @@ from scipy.signal import butter, ellip, sosfilt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import t1_drums_lib as lib
+import t1_drums_noise as noise
 
 TAIL = 0.6  # seconds rendered after note off
 KVS = 4  # key velocity sensitivity written on every carrier
@@ -95,6 +96,14 @@ def write_notes(path, kit, notes):
     mid.save(str(path))
 
 
+def velocity_curve(emu):
+    """dB of every velocity 1..127 against velocity 100, for carriers with KVS as rendered."""
+    probe = dict(alg=32, fb=0, ops=[dict(lib.OP_OFF, ol=99)] + [dict(lib.OP_OFF) for _ in range(5)])
+    voice = lib.voice_bytes(probe, kvs=KVS)
+    peak = [np.abs(lib.play(emu, voice, 60, v, 0.1, 0.1)[2000:4000]).max() for v in range(1, 128)]
+    return 20 * np.log10(np.array(peak) / peak[99])
+
+
 class Player:
     """Plays kit voices on the simulator and caches each distinct note."""
 
@@ -102,7 +111,8 @@ class Player:
         self.emu, self.cache = emu, {}
         self.voices = {v["name"]: v for v in kit["voices"]}
         self.bytes = {n: lib.voice_bytes(voice_dict(v["params"]), name=n.upper(), kvs=KVS)
-                      for n, v in self.voices.items()}
+                      for n, v in self.voices.items() if v["params"].get("type") != "noise"}
+        self.curve = None
 
     def note(self, name, velocity, gate):
         """Mono samples of one note at mixer gain, starting at the note on."""
@@ -110,7 +120,12 @@ class Player:
         key = (name, velocity, gate)
         if key not in self.cache:
             v = self.voices[name]
-            x = lib.play(self.emu, self.bytes[name], v["params"]["note"], velocity, gate + TAIL, gate)
+            if v["params"].get("type") == "noise":  # the code synth follows the FM voices' velocity curve
+                if self.curve is None:
+                    self.curve = velocity_curve(self.emu)
+                x = noise.note(v["params"], float(self.curve[velocity - 1]))
+            else:
+                x = lib.play(self.emu, self.bytes[name], v["params"]["note"], velocity, gate + TAIL, gate)
             x = sosfilt(BAND, x)
             self.cache[key] = x * 10 ** (v.get("gain_db", 0.0) / 20)
         return self.cache[key]
@@ -118,6 +133,10 @@ class Player:
     def offset(self, name):
         """Samples a voice is placed after its grid position (found by the search)."""
         return 16 * self.voices[name]["params"].get("shift", 0)
+
+    def delay(self, name):
+        """Samples a voice is struck after the step (strokes of a roll); written into the note's tick."""
+        return int(round(self.voices[name].get("delay", 0.0) * lib.SR))
 
     def layer(self, notes, length, only=None):
         """Stereo drum layer. Pan is (L-R)/(L+R); the mono sum keeps the voice's level."""

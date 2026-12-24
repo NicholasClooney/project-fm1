@@ -13,6 +13,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import t1_drums_hits as hits
 import t1_drums_lib as lib
+import t1_drums_noise as noise
 import t1_drums_onsets as onsets
 import t1_drums_render as rend
 import t1_drums_trim as trim
@@ -32,7 +33,7 @@ class FakeEmu:
         self.calls.append((parts[0]["voice"], events, seconds))
         n = int(round(seconds * lib.SR))
         velocity = events[0][3]
-        held = int(round(events[1][0] * lib.SR))
+        held = int(round(events[1][0] * lib.SR)) if len(events) > 1 else n
         x = np.sin(2 * np.pi * 1000 * np.arange(n) / lib.SR) * velocity / 127
         x[held:] = 0
         return np.stack([x, x], 1).astype(np.float32)
@@ -191,6 +192,45 @@ class Hits(unittest.TestCase):
         t = np.arange(8192) / lib.SR
         x = np.sin(2 * np.pi * 820 * t) + 0.3 * np.sin(2 * np.pi * 1900 * t)
         self.assertAlmostEqual(hits.main_peak(x, 300, 4000), 820, delta=12)
+
+
+class Noise(unittest.TestCase):
+    PARAMS = dict(type="noise", name="n", seed=3, shift=0, knots=[0.0, 0.01, 0.05],
+                  bands=[dict(lo=4000, hi=5000, levels_db=[-90.0, 0.0, -20.0], decay_db_s=400),
+                         dict(lo=8000, hi=9000, levels_db=[-90.0, -10.0, -40.0], decay_db_s=400)])
+
+    def test_noise_stays_inside_its_bands_and_follows_its_curve(self):
+        x = noise.note(self.PARAMS)
+        spectrum = np.abs(np.fft.rfft(x)) ** 2
+        freq = np.fft.rfftfreq(len(x), 1 / lib.SR)
+        inside = ((freq >= 3900) & (freq <= 5100)) | ((freq >= 7900) & (freq <= 9100))
+        self.assertLess(spectrum[~inside].sum() / spectrum.sum(), 1e-2)
+        level = lambda t: 10 * np.log10((x[int(t * lib.SR):int(t * lib.SR) + 220] ** 2).mean() + 1e-20)
+        self.assertAlmostEqual(level(0.008) - level(0.048), 18, delta=5)
+        self.assertLess(level(0.3), level(0.008) - 80)
+        self.assertAlmostEqual(20 * np.log10(np.abs(noise.note(self.PARAMS, -6.0)).max() / np.abs(x).max()), -6, delta=0.01)
+
+    def test_a_measured_hit_gives_its_bands_and_decay(self):
+        mono = 1e-4 * np.random.default_rng(1).standard_normal(2 * lib.BAR)
+        hit = noise.note(self.PARAMS)
+        at = lib.hit_pos(1, 4)
+        mono[at:at + len(hit)] += hit
+        cls = dict(name="n", lo=3500, hi=10800, hits=[dict(bar=1, step=4, len=0.17)])
+        p = noise.measure(mono, cls)
+        loud = max(p["bands"], key=lambda b: max(b["levels_db"]))
+        self.assertTrue(loud["lo"] <= 4500 <= loud["hi"])
+        self.assertEqual(max(loud["levels_db"]), 0.0)
+        quiet = next(b for b in p["bands"] if b["lo"] <= 6500 <= b["hi"])
+        self.assertLess(max(quiet["levels_db"]), -30)
+
+    def test_the_layer_plays_a_noise_voice(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "n.noise.json").write_text(json.dumps(dict(self.PARAMS, note=96)))
+            (Path(d) / "kit.json").write_text(json.dumps(dict(voices=[dict(name="n", file="n.noise.json", pan=0.0, gain_db=0.0)])))
+            player = rend.Player(FakeEmu(), rend.load_kit(Path(d) / "kit.json"))
+            layer = player.layer([dict(voice="n", start=1000, velocity=100, gate=0.1)], 20000)
+            self.assertEqual(float(np.abs(layer[:990]).max()), 0.0)
+            self.assertGreater(float(np.abs(layer[1000:3000]).max()), 0.0)
 
 
 class Trim(unittest.TestCase):

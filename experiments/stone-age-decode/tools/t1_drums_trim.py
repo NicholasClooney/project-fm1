@@ -5,10 +5,11 @@
 t1_drums_transcribe.py fits note loudness on spectral magnitudes, which leaves
 the layer too quiet wherever a voice's shape differs from the hit it stands
 for. This step keeps the notes and their velocities and changes only
-`gain_db` of each voice in the kit: energy per mel band and 16th step of the
+`gain_db` of each voice in the kit: energy per mel band and whole bar of the
 target is explained as a sum of the voices' energies (non-negative least
 squares, every band weighted by its own mean), and each voice moves by at
-most --limit-db. Tone is not touched. See docs/research/t1-synth-drums.md.
+most --limit-db. Whole bars, because a cell shorter than a hit favours a
+voice whose decay matches and shrinks the others again. Tone is not touched. See docs/research/t1-synth-drums.md.
 """
 import argparse
 import json
@@ -24,12 +25,13 @@ import t1_drums_lib as lib
 import t1_drums_render as rend
 
 NFFT, HOP = 2048, 512
-STEP_FRAMES = 6  # frames averaged into one time cell (about 70 ms)
+STEP_FRAMES = lib.BAR // HOP  # frames summed into one time cell: a whole bar
+NMEL = 24
 
 
 def cells(x, frames):
     """Energy per mel band and time cell of a mono signal."""
-    p = lib.melpow(x, NFFT, HOP)[:, :frames]
+    p = lib.melpow(x, NFFT, HOP, NMEL)[:, :frames]
     n = p.shape[1] // STEP_FRAMES
     return p[:, :n * STEP_FRAMES].reshape(p.shape[0], n, STEP_FRAMES).mean(2)
 

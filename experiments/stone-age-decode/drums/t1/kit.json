@@ -4,101 +4,117 @@
    "name": "low",
    "file": "voices/low.json",
    "pan": -0.5,
-   "gain_db": 11.59,
+   "gain_db": 17.27,
    "choke": "lowdrum"
   },
   {
    "name": "lowglide",
    "file": "voices/lowglide.json",
    "pan": -0.5,
-   "gain_db": 7.9,
+   "gain_db": -2.02,
    "choke": "lowdrum"
   },
   {
    "name": "swoop",
    "file": "voices/swoop.json",
    "pan": -0.5,
-   "gain_db": 2.89,
+   "gain_db": 2.17,
    "choke": "lowdrum"
   },
   {
    "name": "conga",
    "file": "voices/conga.json",
    "pan": 0.3,
-   "gain_db": 12.54
+   "gain_db": 5.96
   },
   {
    "name": "slap",
    "file": "voices/slap.json",
    "pan": -0.6,
-   "gain_db": -9.29
+   "gain_db": 7.66
   },
   {
    "name": "tomd",
    "file": "voices/tomd.json",
    "pan": -0.5,
-   "gain_db": 1.31
+   "gain_db": -3.95
   },
   {
    "name": "ringa",
    "file": "voices/ringa.json",
    "pan": 0.4,
-   "gain_db": 6.11
+   "gain_db": 6.91
   },
   {
    "name": "ringb",
    "file": "voices/ringb.json",
    "pan": 0.3,
-   "gain_db": -1.23
+   "gain_db": -16.5
   },
   {
    "name": "hat",
-   "file": "voices/hat.json",
+   "file": "voices/hat.noise.json",
    "pan": 0.1,
-   "gain_db": -10.65
+   "gain_db": -11.22
   },
   {
    "name": "kick",
    "file": "voices/kick.json",
    "pan": 0.0,
-   "gain_db": 23.23
+   "gain_db": 25.55
   },
   {
    "name": "cdrum",
    "file": "voices/cdrum.json",
    "pan": -0.6,
-   "gain_db": 1.98
+   "gain_db": -0.4
   },
   {
    "name": "adrum",
    "file": "voices/adrum.json",
    "pan": 0.4,
-   "gain_db": -0.69
+   "gain_db": 1.53
   },
   {
    "name": "clave",
    "file": "voices/clave.json",
    "pan": 0.0,
-   "gain_db": -7.6
+   "gain_db": -5.19
   },
   {
    "name": "hat2",
-   "file": "voices/hat2.json",
+   "file": "voices/hat2.noise.json",
    "pan": -0.3,
-   "gain_db": -8.14
+   "gain_db": -12.94
   },
   {
    "name": "shaker",
-   "file": "voices/shaker.json",
+   "file": "voices/shaker.noise.json",
    "pan": 0.0,
-   "gain_db": -2.78
+   "gain_db": -10.38
   },
   {
    "name": "tone240",
    "file": "voices/tone240.json",
    "pan": 0.4,
-   "gain_db": 20.01,
+   "gain_db": 4.06,
    "gate": 0.45
+  },
+  {
+   "name": "ruff2",
+   "file": "voices/ringa.json",
+   "pan": 0.4,
+   "gain_db": 2.91,
+   "delay": 0.042,
+   "gate": 0.12
+  },
+  {
+   "name": "ruff3",
+   "file": "voices/ringa.json",
+   "pan": 0.4,
+   "gain_db": 5.63,
+   "delay": 0.08,
+   "gate": 0.12
   }
  ]
 }

@@ -7,8 +7,8 @@ The voices are fixed; only loudness is fitted. Two stages per run:
 
 1. The low hand drum is one drum head: a new hit cuts the old one. A
    shortest-path search over the steps picks, below 215 Hz, the sequence of
-   hits (plain, slow bend, swoop) and how long each is held. (When the
-   pattern file lists all three, its steps are used instead.)
+   hits (plain, slow bend, swoop) and how long each is held. The pattern
+   file is not used for these three.
 2. Every other voice may sound on the steps the pattern file allows it
    (t1_drums_onsets.py writes that file from the original's onsets), or on
    every step without one. A non-negative least squares fit of mel band
@@ -34,17 +34,11 @@ import t1_drums_lib as lib
 import t1_drums_render as rend
 
 NFFT, HOP = 2048, 256
+NMEL = 16  # wide bands: a voice whose lines sit a little off the original's still gets the hit's energy
 TOP_VELOCITY = 118  # a voice's loudest hit lands here
 MAX_HOLD = 8  # steps a low drum note is held when nothing cuts it
 LOW_HZ = 215.0
-
-
-def velocity_curve(emu):
-    """dB of every velocity 1..127 against velocity 100, for carriers with KVS as rendered."""
-    probe = dict(alg=32, fb=0, ops=[dict(lib.OP_OFF, ol=99)] + [dict(lib.OP_OFF) for _ in range(5)])
-    voice = lib.voice_bytes(probe, kvs=rend.KVS)
-    peak = [np.abs(lib.play(emu, voice, 60, v, 0.1, 0.1)[2000:4000]).max() for v in range(1, 128)]
-    return 20 * np.log10(np.array(peak) / peak[99])
+COMPRESS = 0.3  # exponent on magnitudes in the low drum search
 
 
 class Templates:
@@ -55,7 +49,7 @@ class Templates:
 
     def get(self, name, pos, gate):
         """(first frame, magnitudes[bands, frames]) of the note starting at sample pos."""
-        pos = pos + self.player.offset(name)
+        pos = pos + self.player.offset(name) + self.player.delay(name)
         first = max(0, (pos - NFFT) // HOP + 1)
         key = (name, pos - first * HOP, round(gate, 4))
         if key not in self.cache:
@@ -65,7 +59,7 @@ class Templates:
                 x, lead = x[-lead:], 0
             buf = np.zeros(lead + len(x) + NFFT)
             buf[lead:lead + len(x)] = x
-            self.cache[key] = np.sqrt(lib.melpow(buf, NFFT, HOP))
+            self.cache[key] = np.sqrt(lib.melpow(buf, NFFT, HOP, NMEL))
         mag = self.cache[key]
         return first, mag[:, :max(0, self.frames - first)]
 
@@ -73,14 +67,15 @@ class Templates:
 def low_drum_path(target, tmpl, family, positions, rows, weight, penalty):
     """Shortest path over the steps: which low drum voice starts where, and how long it is held.
 
-    cost of a note = weighted squared error of the best non-negative loudness
-    for it over its own time span, plus the target's energy in any silence
+    cost of a note = squared error, on compressed magnitudes, of the best
+    non-negative loudness for it over its own time span, plus the target's energy in any silence
     after MAX_HOLD steps, plus a fixed penalty per note.
     """
     n = len(positions)
     t = target[rows] * weight[rows, None]
     frame_of = [min(t.shape[1], max(0, int(round((p - NFFT / 2) / HOP)))) for p in positions] + [t.shape[1]]
-    energy = np.concatenate([[0.0], np.cumsum((t ** 2).sum(0))])
+    soft = t ** COMPRESS  # compared like loudness: ringing on where the original is silent costs as much as a missed hit
+    energy = np.concatenate([[0.0], np.cumsum((soft ** 2).sum(0))])
     best = np.full(n + 1, np.inf)
     back = [None] * (n + 1)
     best[0] = 0.0
@@ -105,7 +100,7 @@ def low_drum_path(target, tmpl, family, positions, rows, weight, penalty):
                     m[:, lo - a:hi - a] = (mag[rows] * weight[rows, None])[:, lo - first:hi - first]
                 seg = t[:, a:b]
                 gain = max(0.0, float((m * seg).sum() / ((m * m).sum() + 1e-20)))
-                c = best[i] + float(((seg - gain * m) ** 2).sum()) + penalty
+                c = best[i] + float(((soft[:, a:b] - (gain * m) ** COMPRESS) ** 2).sum()) + penalty
                 if c < best[j]:
                     best[j], back[j] = c, (i, name, gain, hold)
     notes, j = [], n
@@ -140,7 +135,7 @@ def main():
     player = rend.Player(emu, kit)
     y, _ = sf.read(a.target)
     mono = y.mean(1)[:lib.BARS * lib.BAR + lib.SR]
-    target = np.sqrt(lib.melpow(mono, NFFT, HOP))
+    target = np.sqrt(lib.melpow(mono, NFFT, HOP, NMEL))
     frames = target.shape[1]
     weight = 1.0 / np.maximum(target.mean(1), target.mean(1).max() * 0.03)  # bands 30 dB down count no more than that
     tmpl = Templates(player, frames)
@@ -158,19 +153,12 @@ def main():
 
     # stage 1: the low drum head
     held = []
-    if family and allowed is not None and all(name in allowed for name in family):
-        # the pattern file names the low drum hits: each is held until the next one
-        hits = sorted((i, name) for i, bs in enumerate(steps) for name in family if bs in allowed[name])
-        for k, (i, name) in enumerate(hits):
-            stop = min(hits[k + 1][0] if k + 1 < len(hits) else len(steps), i + MAX_HOLD)
-            end = positions[stop] if stop < len(positions) else positions[-1] + lib.SWING
-            held.append(dict(index=i, voice=name, gate=(end - positions[i]) / lib.SR))
-    elif family:
+    if family:
         # the path search sees only the stretch asked for
-        lo_rows = lib.band_rows(NFFT, 20, LOW_HZ)
+        lo_rows = lib.band_rows(NFFT, 20, LOW_HZ, NMEL)
         clip = target.copy()
         clip[:, :max(0, int(round((positions[0] - NFFT / 2) / HOP)))] = 0
-        total = float(((clip[lo_rows] * weight[lo_rows, None]) ** 2).sum())
+        total = float(((clip[lo_rows] * weight[lo_rows, None]) ** (2 * COMPRESS)).sum())
         path = low_drum_path(clip, tmpl, family, positions, lo_rows, weight, a.penalty * total / len(positions))
         for i, name, gain, hold in path:
             end = positions[i + hold] if i + hold < len(positions) else positions[-1] + lib.SWING
@@ -240,7 +228,7 @@ def main():
     gains, match = fit(keep)
 
     # loudness to mixer gain and velocity
-    curve = velocity_curve(emu)
+    curve = rend.velocity_curve(emu)
     top = {}
     for c, g in zip(keep, gains):
         top[c["voice"]] = max(top.get(c["voice"], 0.0), g)
@@ -251,7 +239,7 @@ def main():
         mixer = 20 * np.log10(top[c["voice"]]) - curve[TOP_VELOCITY - 1]
         velocity = int(np.argmin(np.abs(curve - (20 * np.log10(g) - mixer)))) + 1
         bar, s = steps[c["index"]]
-        tick = (bar - 1) * 4 * lib.TICKS + lib.step_tick(s)
+        tick = (bar - 1) * 4 * lib.TICKS + lib.step_tick(s) + int(round(player.delay(c["voice"]) * 4 * lib.TICKS / lib.BAR))
         ticks = max(1, int(round(c["gate"] * lib.SR / (lib.BAR / (4 * lib.TICKS)))))
         notes.append(dict(bar=bar, step=s, voice=c["voice"], velocity=velocity, level_db=round(20 * np.log10(g), 1),
                           tick=tick, ticks=ticks, gate=round(c["gate"], 4), match=round(float(q), 2)))
