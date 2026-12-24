@@ -83,6 +83,16 @@
 - Still a filter, not proof: five ordered pairs are too few to validate a score, one of the versions is a
   reconstruction, and no measure here checks a single part.
 
+## t1 drums from free samples
+
+`v0.114.0` · 2026-12-24 · Feature
+
+- t1's drum layer can be played from two freely licensed SoundFonts instead of slices of the
+  recording: `experiments/stone-age-decode/tools/t1_sample_drums.py` with the kit and note list in
+  `drums/t1-samples/`. The layer holds no game audio.
+- In the t1 v3.6 mix it reaches 67% on the tone score, against 98% for the slice layer. Nobody has
+  judged it by ear yet, and only t1 has a kit.
+
 ## Review and copy notes beside the timeline
 
 `v0.113.0` · 2026-12-23 · Feature

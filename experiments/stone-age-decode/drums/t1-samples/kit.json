@@ -1,0 +1,185 @@
+{
+ "banks": {
+  "musescore-general": {
+   "file": "MuseScore_General.sf3",
+   "sha256": "5b85b6c2c61d10b2b91cddd41efcce7b25cd31c8271d511c73afafbef20b6fa3"
+  },
+  "generaluser-gs": {
+   "file": "GeneralUser-GS.sf2",
+   "sha256": "9575028c7a1f589f5770fccc8cff2734566af40cd26ed836944e9a5152688cfe"
+  }
+ },
+ "voices": [
+  {
+   "name": "low",
+   "bank": "generaluser-gs",
+   "sample": "Standard Tom 3",
+   "shift_st": -5.3,
+   "pan": -0.5,
+   "choke": true,
+   "gain_db": -12.8,
+   "lowpass": 160
+  },
+  {
+   "name": "lowglide",
+   "bank": "generaluser-gs",
+   "sample": "Standard Tom 3",
+   "shift_st": -5.3,
+   "glide": [0, 8.7, 0.2, 0.25],
+   "release": [0.25, 0.058],
+   "pan": -0.5,
+   "choke": true,
+   "gain_db": -12.56,
+   "lowpass": 160
+  },
+  {
+   "name": "swoop",
+   "bank": "generaluser-gs",
+   "sample": "Standard Tom 3",
+   "shift_st": 3.2,
+   "glide": [0, 5.15, 0.1],
+   "pan": -0.5,
+   "choke": true,
+   "gain_db": -11.77,
+   "lowpass": 160,
+   "decay": 0.07
+  },
+  {
+   "name": "conga",
+   "bank": "generaluser-gs",
+   "sample": "Standard Tom 2",
+   "shift_st": 11.8,
+   "pan": 0.3,
+   "gain_db": -22.53,
+   "offset_ms": 1.0
+  },
+  {
+   "name": "slap",
+   "bank": "musescore-general",
+   "sample": "55_28_TNR4_SHELL",
+   "shift_st": -7.4,
+   "pan": -0.6,
+   "gain_db": -2.55,
+   "offset_ms": 2.0,
+   "decay": 0.06
+  },
+  {
+   "name": "tomd",
+   "bank": "musescore-general",
+   "sample": "MTnr-3 mute 1",
+   "shift_st": -4.4,
+   "pan": -0.5,
+   "gain_db": -9.07,
+   "offset_ms": 3.0
+  },
+  {
+   "name": "ringa",
+   "bank": "musescore-general",
+   "sample": "Closed Slap",
+   "shift_st": -2.8,
+   "pan": 0.4,
+   "gain_db": -10.52
+  },
+  {
+   "name": "ringb",
+   "bank": "musescore-general",
+   "sample": "MTnr-sp2 hit 3",
+   "shift_st": -5.4,
+   "pan": 0.3,
+   "gain_db": -21.06,
+   "offset_ms": 1.0,
+   "decay": 0.06
+  },
+  {
+   "name": "hat",
+   "bank": "musescore-general",
+   "sample": "58_74_HALFCRASH1",
+   "shift_st": 0.3,
+   "pan": 0.1,
+   "gain_db": -14.87,
+   "offset_ms": 1.0,
+   "decay": 0.02
+  },
+  {
+   "name": "tone240",
+   "bank": "generaluser-gs",
+   "sample": "Standard Tom 1",
+   "shift_st": 6.6,
+   "lowpass": 500,
+   "pan": 0.4,
+   "gain_db": -14.41,
+   "fixed_level": true
+  },
+  {
+   "name": "kick",
+   "bank": "musescore-general",
+   "sample": "Power Bass Drum 2",
+   "shift_st": 0.8,
+   "pan": 0.0,
+   "gain_db": -9.3
+  },
+  {
+   "name": "cdrum",
+   "bank": "generaluser-gs",
+   "sample": "Conga High Open",
+   "shift_st": -0.6,
+   "pan": -0.6,
+   "gain_db": -21.63,
+   "offset_ms": 3.0
+  },
+  {
+   "name": "adrum",
+   "bank": "generaluser-gs",
+   "sample": "Electric Tom",
+   "shift_st": 3.1,
+   "pan": 0.4,
+   "gain_db": -16.27,
+   "offset_ms": -1.0
+  },
+  {
+   "name": "clave",
+   "bank": "musescore-general",
+   "sample": "Low Woodblock",
+   "shift_st": -0.1,
+   "pan": 0.0,
+   "gain_db": -20.2
+  },
+  {
+   "name": "hat2",
+   "bank": "musescore-general",
+   "sample": "Tambourine",
+   "shift_st": 5.0,
+   "pan": -0.3,
+   "gain_db": -9.57,
+   "offset_ms": -2.0
+  },
+  {
+   "name": "shaker",
+   "bank": "musescore-general",
+   "sample": "China Crash",
+   "shift_st": 0.9,
+   "pan": 0.0,
+   "gain_db": -19.68,
+   "offset_ms": 1.0,
+   "decay": 0.06
+  },
+  {
+   "name": "ruff2",
+   "bank": "musescore-general",
+   "sample": "Closed Slap",
+   "shift_st": -2.8,
+   "delay": 0.042,
+   "pan": 0.4,
+   "gain_db": -22.08
+  },
+  {
+   "name": "ruff3",
+   "bank": "musescore-general",
+   "sample": "Closed Slap",
+   "shift_st": -2.8,
+   "delay": 0.08,
+   "pan": 0.4,
+   "gain_db": -9.56
+  }
+ ]
+}

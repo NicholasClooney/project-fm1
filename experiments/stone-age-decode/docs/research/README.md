@@ -11,3 +11,4 @@
 - [part-check-results.md](part-check-results.md): the check list per part, `tools/check_part.py` (missing and extra hits with bar and step, decay, level, partials, note count), how its limits were set and what it says of ten versions against the ear.
 - [t0-v2-vs-v3.md](t0-v2-vs-v3.md): why t0 v2 sounds better than v3, the mallet part's wrong notes and voice, a score ladder per part, and what to do next.
 - [t1-v3.6.md](t1-v3.6.md): t1 v3.6, the bar-start bass moved onto the low keyboard voice with measured slides; scores against v3.5; pending the user's ear.
+- [t1-sample-drums.md](t1-sample-drums.md): t1's drum layer from two freely licensed SoundFonts: the sample per sound, how it was chosen, scores, licenses, and the two-process memory limit.

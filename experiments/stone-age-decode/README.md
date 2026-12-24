@@ -15,6 +15,7 @@ Imported on 2026-12-23 from a one-day session in another Claude app. Ten tracks 
 Drums and percussion are not rebuilt yet in an accepted version: both versions lay slices of the original recording under the recomposed pitched parts. Full recreations therefore stay local.
 
 Imported 2026-12-25: a synthesized drum layer for t1 from a Claude Duet task (round 3, 127 voices and a note list, no recording in it). It scores above the two earlier kits and fails the check list in the low end; it is on the listening queue and **not yet judged by ear** ([research](docs/research/t1-duet-drums-r3.md)).
+Drums and percussion are not rebuilt yet: both versions lay slices of the original recording under the recomposed pitched parts. Full recreations therefore stay local. A first rebuilt drum layer exists for t1, played from freely licensed samples and not yet judged by ear: [docs/research/t1-sample-drums.md](docs/research/t1-sample-drums.md).
 
 ## What is here
 
@@ -23,6 +24,7 @@ Imported 2026-12-25: a synthesized drum layer for t1 from a Claude Duet task (ro
 - `handover/scripts/`, `handover/settings/`: every script and fitted setting, unchanged.
 - [drums/](drums/README.md): drum layers rebuilt without the recording; so far t1 from Claude Duet, round 3.
 - `settings/`, `midi/`, `tools/`: what was built after the import, such as t1 v3.6 (`tools/t1_v36.py`).
+- `drums/t1-samples/`, `tools/t1_sample_drums.py`: t1's drum layer as a sample kit and note list, with the tool that plays it.
 - [docs/](docs/README.md): how to restore a working folder, what stays out of Git, the macOS check, ideas.
 
 ## Try it
