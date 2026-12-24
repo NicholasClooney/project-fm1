@@ -1,0 +1,209 @@
+[
+ {
+  "bar": 13,
+  "beat": 1.0,
+  "note": "C6",
+  "start_cents": -5,
+  "start_lvl": 2.0,
+  "strike_ms": 37.5,
+  "settle_ms": 37.5
+ },
+ {
+  "bar": 13,
+  "beat": 3.0,
+  "note": "Bb5",
+  "start_cents": -21,
+  "start_lvl": 1.8,
+  "strike_ms": 25.0,
+  "settle_ms": 25.0
+ },
+ {
+  "bar": 13,
+  "beat": 3.5,
+  "note": "G5",
+  "start_cents": -3,
+  "start_lvl": -0.4,
+  "strike_ms": 37.5,
+  "settle_ms": 37.5
+ },
+ {
+  "bar": 13,
+  "beat": 4.0,
+  "note": "F5",
+  "start_cents": -121,
+  "start_lvl": -1.0,
+  "strike_ms": 37.5,
+  "settle_ms": 125.0
+ },
+ {
+  "bar": 13,
+  "beat": 4.5,
+  "note": "E5",
+  "start_cents": -15,
+  "start_lvl": -0.3,
+  "strike_ms": 50.0,
+  "settle_ms": 187.5
+ },
+ {
+  "bar": 14,
+  "beat": 1.0,
+  "note": "C5",
+  "start_cents": -10,
+  "start_lvl": -1.7,
+  "strike_ms": 62.5,
+  "settle_ms": 62.5
+ },
+ {
+  "bar": 15,
+  "beat": 1.0,
+  "note": "E5",
+  "start_cents": -17,
+  "start_lvl": -0.9,
+  "strike_ms": 37.5,
+  "settle_ms": 37.5
+ },
+ {
+  "bar": 15,
+  "beat": 3.0,
+  "note": "F5",
+  "start_cents": -12,
+  "start_lvl": -0.7,
+  "strike_ms": 37.5,
+  "settle_ms": 37.5
+ },
+ {
+  "bar": 15,
+  "beat": 3.5,
+  "note": "D5",
+  "start_cents": -20,
+  "start_lvl": -4.7,
+  "strike_ms": 50.0,
+  "settle_ms": 50.0
+ },
+ {
+  "bar": 15,
+  "beat": 4.0,
+  "note": "Bb4",
+  "start_cents": -27,
+  "start_lvl": -3.0,
+  "strike_ms": 25.0,
+  "settle_ms": 37.5
+ },
+ {
+  "bar": 16,
+  "beat": 1.0,
+  "note": "C5",
+  "start_cents": -255,
+  "start_lvl": -4.0,
+  "strike_ms": 25.0,
+  "settle_ms": 100.0
+ },
+ {
+  "bar": 17,
+  "beat": 1.0,
+  "note": "C6",
+  "start_cents": -7,
+  "start_lvl": -0.0,
+  "strike_ms": 37.5,
+  "settle_ms": 37.5
+ },
+ {
+  "bar": 17,
+  "beat": 3.0,
+  "note": "Bb5",
+  "start_cents": -4,
+  "start_lvl": 1.8,
+  "strike_ms": 37.5,
+  "settle_ms": 37.5
+ },
+ {
+  "bar": 17,
+  "beat": 3.5,
+  "note": "G5",
+  "start_cents": -5,
+  "start_lvl": 0.6,
+  "strike_ms": 37.5,
+  "settle_ms": 37.5
+ },
+ {
+  "bar": 17,
+  "beat": 4.0,
+  "note": "F5",
+  "start_cents": -10,
+  "start_lvl": 1.9,
+  "strike_ms": 50.0,
+  "settle_ms": 50.0
+ },
+ {
+  "bar": 17,
+  "beat": 4.5,
+  "note": "G5",
+  "start_cents": -6,
+  "start_lvl": -2.9,
+  "strike_ms": 37.5,
+  "settle_ms": 37.5
+ },
+ {
+  "bar": 18,
+  "beat": 1.0,
+  "note": "E5",
+  "start_cents": -204,
+  "start_lvl": 2.8,
+  "strike_ms": 62.5,
+  "settle_ms": 137.5
+ },
+ {
+  "bar": 19,
+  "beat": 1.0,
+  "note": "C5",
+  "start_cents": -12,
+  "start_lvl": -2.4,
+  "strike_ms": 50.0,
+  "settle_ms": 50.0
+ },
+ {
+  "bar": 19,
+  "beat": 3.0,
+  "note": "Bb4",
+  "start_cents": -2,
+  "start_lvl": -5.1,
+  "strike_ms": 50.0,
+  "settle_ms": 50.0
+ },
+ {
+  "bar": 19,
+  "beat": 3.5,
+  "note": "D5",
+  "start_cents": -16,
+  "start_lvl": 3.7,
+  "strike_ms": 50.0,
+  "settle_ms": 50.0
+ },
+ {
+  "bar": 19,
+  "beat": 4.0,
+  "note": "F5",
+  "start_cents": -12,
+  "start_lvl": 0.9,
+  "strike_ms": 50.0,
+  "settle_ms": 50.0
+ },
+ {
+  "bar": 19,
+  "beat": 4.5,
+  "note": "Bb4",
+  "start_cents": -19,
+  "start_lvl": -4.3,
+  "strike_ms": 25.0,
+  "settle_ms": 25.0
+ },
+ {
+  "bar": 20,
+  "beat": 1.0,
+  "note": "C5",
+  "start_cents": -172,
+  "start_lvl": -3.7,
+  "strike_ms": 87.5,
+  "settle_ms": 200.0
+ }
+]

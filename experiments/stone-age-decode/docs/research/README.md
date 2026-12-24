@@ -8,3 +8,4 @@
 - [score-calibration.md](score-calibration.md): 22 measures tested on the six pairs the ear has ranked; which ones were dropped, the combined score, and the scorer `tools/ear_score.py` (higher is closer, recording bars left out).
 - [t1-duet-drums-r3.md](t1-duet-drums-r3.md): the synthesized t1 drum layer from Claude Duet, round 3: rebuild against Duet's listening files, the game-audio check, scores and check list against the M95 and M90 kits, and why the check list misses the Duet finding in bars 5 to 12.
 - [part-check-results.md](part-check-results.md): the check list per part, `tools/check_part.py` (missing and extra hits with bar and step, decay, level, partials, note count), how its limits were set and what it says of ten versions against the ear.
+- [t0-v2-vs-v3.md](t0-v2-vs-v3.md): why t0 v2 sounds better than v3, the mallet part's wrong notes and voice, a score ladder per part, and what to do next.
