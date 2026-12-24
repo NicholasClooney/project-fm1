@@ -10,12 +10,17 @@ Imported on 2026-12-23 from a one-day session in another Claude app. Ten tracks 
 |---|---|
 | t1 | v3.5, confirmed by ear as the base. v3.6 (bass and low keyboard as one voice) is pending review by ear: [research](docs/research/t1-v3.6.md) |
 | t0 | v2, unfinished and not yet judged in detail |
+| t1 | v3.5, confirmed by ear as the base |
+| t0 | v2, unfinished and not yet judged in detail |
+| t1 | v3.5, confirmed by ear as the base |
+| t0 | v3 pending review by ear ([research](docs/research/t0-v3.md)); v2 was unfinished |
 | f0, f1, d0, d1, d2, b0, b1, s1 | not started |
 
 Drums and percussion are not rebuilt yet in an accepted version: both versions lay slices of the original recording under the recomposed pitched parts. Full recreations therefore stay local.
 
 Imported 2026-12-25: a synthesized drum layer for t1 from a Claude Duet task (round 3, 127 voices and a note list, no recording in it). It scores above the two earlier kits and fails the check list in the low end; it is on the listening queue and **not yet judged by ear** ([research](docs/research/t1-duet-drums-r3.md)).
 Drums and percussion are not rebuilt yet: both versions lay slices of the original recording under the recomposed pitched parts. Full recreations therefore stay local. A first rebuilt drum layer exists for t1, played from freely licensed samples and not yet judged by ear: [docs/research/t1-sample-drums.md](docs/research/t1-sample-drums.md).
+Drums and percussion are not rebuilt yet: every version lays slices of the original recording under the recomposed pitched parts. Full recreations therefore stay local.
 
 ## What is here
 

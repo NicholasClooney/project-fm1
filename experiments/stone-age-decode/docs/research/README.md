@@ -19,3 +19,4 @@
 ||||||| parent of b1561a2 (feat(stone-age-decode): write the t0 marker check as Track review notes)
 - [t0-instrument-split.md](t0-instrument-split.md): the eight instruments in t0 with entry times, evidence and confidence, the check of the user's 8 ear markers, the whoops and whether they can be synthesized, what t0 v2 got wrong, and how the listening clips were cut.
 - [t0-instrument-split.md](t0-instrument-split.md): the eight instruments in t0 with entry times, evidence and confidence, the check of the user's 8 ear markers with the user's answers and the note list for the Track review page, the whoops and whether they can be synthesized, what t0 v2 got wrong, and how the listening clips were cut.
+- [t0-v3.md](t0-v3.md): t0 v3, pending review: four pitched parts with new mallet, plucked string and deep drum voices, a drum layer from bars 1 to 4 only, the measurement that no whoops remain, scores against v2 and what is still open.

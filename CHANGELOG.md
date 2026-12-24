@@ -147,6 +147,18 @@
 ||||||| parent of c3ff607 (feat(stone-age-decode): check the t0 ear markers and cut the doubtful spots)
 ||||||| parent of b1561a2 (feat(stone-age-decode): write the t0 marker check as Track review notes)
 ||||||| parent of 54836cd (fix(stone-age-decode): cut the long-triangle snippets from the start of bar 26)
+||||||| parent of 8ecabe7 (feat(stone-age-decode): rebuild t0 as v3 without the whoops)
+## Stone Age t0 v3: right instruments, no whoops
+
+`v0.114.0` · 2026-12-24 · Feature
+
+- t0 v3 has four pitched parts with their own voices: the flute-like lead, a new struck mallet (near pure
+  tone with a pulse), a new plucked string part and the deep tuned drum as a bass line.
+- The drum layer is cut only from the original's bars 1 to 4, so the vocal-like whoops are gone everywhere;
+  `tools/t0_vocal_check.py` measures them at chance level in v3 (v2: full level).
+- `tools/t0_v3.py`, `t0_v3_export.py` and `t0_v3_score.py` render, export and score it; the note list and
+  MIDI are in `t0/v3/`. v3 is pending review by ear.
+
 ## Stone Age t0 long-triangle snippets start in the right place
 
 `v0.113.1` · 2026-12-23 · Fix
