@@ -205,6 +205,14 @@
 - Add note opens at the playhead. Enter saves, Escape cancels, and Space controls playback outside text fields.
 - Build the ten original recordings locally from private WAV files. Tracks without a bar grid show seconds only.
 
+## t1 drums as FM1 voices and notes (in progress)
+
+`v0.111.0` · 2026-12-24 · Feature
+
+- t1's drum layer can be rendered from 16 FM1 (DX7) voices and a drum MIDI file instead of slices of the original recording.
+- The drum pattern is detected from the original's onsets, and each sound can be compared alone with the original hit.
+- Not accepted yet: the first full render was rejected by ear, see the research doc.
+
 ## Smoother track review playback
 
 `v0.110.2` · 2026-12-23 · Fix

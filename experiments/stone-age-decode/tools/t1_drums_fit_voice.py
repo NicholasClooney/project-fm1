@@ -24,6 +24,9 @@ import soundfile as sf
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import t1_drums_lib as lib
 
+OUTSIDE_WEIGHT = 1.0  # distance added per dB of energy outside the class's band
+PEAK_WEIGHT = 8.0  # dB of distance for a peak distance of 1
+FINE = (4096, 256, 240)  # window, hop and band count of the peak comparison
 PRE = 384  # samples of the original kept before the grid position of a hit
 OP_RANGE = dict(ol=(0, 99), mode=(0, 1), coarse=(0, 31), fine=(0, 99), det=(0, 14), r1=(45, 99), r2=(15, 99),
                 r3=(15, 99), r4=(30, 99), l2=(0, 99), l3=(0, 99))
@@ -109,8 +112,14 @@ def setup(wav, cls, background):
             item["feats"].append(lib.melpow(seg, nfft, hop))
             item["rows"].append(lib.band_rows(nfft, e.get("lo", cls["lo"]), e.get("hi", cls["hi"])))
             item["bg"].append(lib.melpow(bg[start:start + n], nfft, hop) if bg is not None else None)
+        fine = lib.band_rows(FINE[0], e.get("lo", cls["lo"]), e.get("hi", cls["hi"]), FINE[2])
+        item["fine_rows"] = fine
+        item["fine"] = lib.melpow(seg, *FINE)[fine]
+        item["fine_bg"] = lib.melpow(bg[start:start + n], *FINE)[fine] if bg is not None else None
         hits.append(item)
-    STATE.update(hits=hits, emu=lib.load_emu(), cls=cls, mono=mono)
+    band = (max(28.0, 0.8 * min(e.get("lo", cls["lo"]) for e in cls["hits"])),
+            min(10800.0, 1.25 * max(e.get("hi", cls["hi"]) for e in cls["hits"])))
+    STATE.update(hits=hits, emu=lib.load_emu(), cls=cls, mono=mono, band=band)
 
 
 def loss(p):
@@ -122,6 +131,9 @@ def loss(p):
         buf = np.zeros(h["n"])
         at = PRE + 16 * p["shift"]
         buf[at:] = x[:h["n"] - at]
+        # what the voice plays outside its own band was not compared with anything: keep it small
+        total += len(lib.RES) * OUTSIDE_WEIGHT * max(0.0, lib.outside_db(x, *STATE["band"]) - 0.3)
+        total += len(lib.RES) * PEAK_WEIGHT * lib.peak_distance(h["fine"], lib.melpow(buf, *FINE)[h["fine_rows"]], h["fine_bg"])
         for k, (nfft, hop) in enumerate(lib.RES):
             d, _ = lib.spectral_distance(h["feats"][k], lib.melpow(buf, nfft, hop), h["bg"][k], h["rows"][k])
             total += d
@@ -136,7 +148,7 @@ def search(args):
     first = cls["hits"][0]
     start = lib.hit_pos(first["bar"], first["step"])
     partials = peaks_of(STATE["mono"][start:start + int(first["len"] * lib.SR)],
-                        first.get("lo", cls["lo"]), first.get("hi", cls["hi"]), 5)
+                        first.get("lo", cls["lo"]), first.get("hi", cls["hi"]), 6)
     if cls.get("partials"):
         partials = [tuple(x) for x in cls["partials"]]
     p = seed(alg, partials, rng, cls.get("sustain", False))

@@ -171,6 +171,170 @@
      "lo": 450
     }
    ]
+  },
+  {
+   "name": "kick",
+   "label": "Kick, bars 21-28",
+   "lo": 30,
+   "hi": 88,
+   "hits": [
+    {
+     "bar": 21,
+     "step": 0,
+     "len": 0.17
+    },
+    {
+     "bar": 22,
+     "step": 0,
+     "len": 0.17
+    }
+   ],
+   "algs": [
+    32
+   ],
+   "alone": false,
+   "floor_db": 8
+  },
+  {
+   "name": "cdrum",
+   "label": "Drum on C4 (261 Hz), bars 21-28",
+   "lo": 200,
+   "hi": 800,
+   "sustain": true,
+   "hits": [
+    {
+     "bar": 21,
+     "step": 5,
+     "len": 0.17
+    },
+    {
+     "bar": 21,
+     "step": 13,
+     "len": 0.115
+    },
+    {
+     "bar": 21,
+     "step": 4,
+     "len": 0.17,
+     "hi": 330
+    }
+   ],
+   "alone": false
+  },
+  {
+   "name": "adrum",
+   "label": "Drum on A3 (222 Hz), bars 21-28",
+   "lo": 180,
+   "hi": 520,
+   "hits": [
+    {
+     "bar": 21,
+     "step": 8,
+     "len": 0.17
+    },
+    {
+     "bar": 22,
+     "step": 8,
+     "len": 0.17
+    }
+   ],
+   "alone": false
+  },
+  {
+   "name": "clave",
+   "label": "Clave-like hit (546 Hz), bars 21-28",
+   "lo": 480,
+   "hi": 4200,
+   "hits": [
+    {
+     "bar": 21,
+     "step": 3,
+     "len": 0.115
+    },
+    {
+     "bar": 21,
+     "step": 4,
+     "len": 0.115,
+     "lo": 500,
+     "hi": 1400
+    }
+   ],
+   "alone": false
+  },
+  {
+   "name": "hat2",
+   "label": "Second hat (7.6 to 8.7 kHz), bars 21-28",
+   "lo": 7000,
+   "hi": 11000,
+   "hits": [
+    {
+     "bar": 21,
+     "step": 2,
+     "len": 0.17
+    },
+    {
+     "bar": 21,
+     "step": 6,
+     "len": 0.17
+    }
+   ],
+   "algs": [
+    5,
+    32
+   ],
+   "alone": false
+  },
+  {
+   "name": "shaker",
+   "label": "Shaker (broadband), bars 21-28",
+   "lo": 1500,
+   "hi": 11000,
+   "hits": [
+    {
+     "bar": 21,
+     "step": 4,
+     "len": 0.17,
+     "lo": 3900
+    },
+    {
+     "bar": 21,
+     "step": 8,
+     "len": 0.17,
+     "lo": 3900
+    },
+    {
+     "bar": 21,
+     "step": 0,
+     "len": 0.17,
+     "lo": 3900
+    }
+   ],
+   "algs": [
+    5,
+    32
+   ],
+   "alone": false
+  },
+  {
+   "name": "tone240",
+   "label": "Held 240 Hz tone after step 1",
+   "lo": 205,
+   "hi": 285,
+   "sustain": true,
+   "hits": [
+    {
+     "bar": 1,
+     "step": 1,
+     "len": 0.3
+    },
+    {
+     "bar": 21,
+     "step": 1,
+     "len": 0.3
+    }
+   ],
+   "alone": false,
+   "floor_db": 10
   }
  ]
 }

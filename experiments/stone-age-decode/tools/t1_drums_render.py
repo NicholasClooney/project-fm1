@@ -17,12 +17,17 @@ from pathlib import Path
 import mido
 import numpy as np
 import soundfile as sf
+from scipy.signal import butter, ellip, sosfilt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import t1_drums_lib as lib
 
 TAIL = 0.6  # seconds rendered after note off
 KVS = 4  # key velocity sensitivity written on every carrier
+# Every note passes this band: the original holds nothing above 11.025 kHz, and
+# the voices were fitted inside it, so what they do outside it was never judged.
+BAND = np.vstack([butter(2, 28, btype="high", fs=lib.SR, output="sos"),
+                  ellip(8, 0.1, 60, 10600, btype="low", fs=lib.SR, output="sos")])  # 60 dB down from 11.5 kHz
 
 
 def load_kit(path):
@@ -73,9 +78,12 @@ def write_notes(path, kit, notes):
         if not mine:
             continue
         events = []
-        for n in mine:
+        for n, following in zip(mine, mine[1:] + [None]):
+            end = n["tick"] + n["ticks"]
+            if following is not None:  # one key per voice: it is up before it goes down again
+                end = min(end, following["tick"])
             events.append((n["tick"], 1, n["velocity"]))
-            events.append((n["tick"] + n["ticks"], 0, 0))
+            events.append((end, 0, 0))
         events.sort()
         track, now = mido.MidiTrack(), 0
         track.append(mido.MetaMessage("track_name", name=v["name"], time=0))
@@ -103,6 +111,7 @@ class Player:
         if key not in self.cache:
             v = self.voices[name]
             x = lib.play(self.emu, self.bytes[name], v["params"]["note"], velocity, gate + TAIL, gate)
+            x = sosfilt(BAND, x)
             self.cache[key] = x * 10 ** (v.get("gain_db", 0.0) / 20)
         return self.cache[key]
 

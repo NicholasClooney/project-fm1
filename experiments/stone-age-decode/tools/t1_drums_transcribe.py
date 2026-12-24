@@ -1,21 +1,24 @@
 """Write t1's drum note list: which voice plays on which 16th step, and how loud.
 
     python -I tools/t1_drums_transcribe.py <target.wav> <kit.json> <out notes.json> <out.mid>
-                                           [--bars 1-28] [--floor-db 22] [--write-kit]
+                                           [--pattern pattern.json] [--bars 1-28] [--floor-db 30] [--write-kit]
 
 The voices are fixed; only loudness is fitted. Two stages per run:
 
 1. The low hand drum is one drum head: a new hit cuts the old one. A
    shortest-path search over the steps picks, below 215 Hz, the sequence of
-   hits (plain, slow bend, swoop) and how long each is held.
-2. Every other voice may sound on every step. A non-negative least squares
-   fit of mel magnitudes, bar by bar, sets one loudness per voice and step;
-   whatever stays more than --floor-db below that voice's loudest hit is
-   dropped and the rest is fitted again.
+   hits (plain, slow bend, swoop) and how long each is held. (When the
+   pattern file lists all three, its steps are used instead.)
+2. Every other voice may sound on the steps the pattern file allows it
+   (t1_drums_onsets.py writes that file from the original's onsets), or on
+   every step without one. A non-negative least squares fit of mel band
+   energies, bar by bar, sets one loudness per voice and step; whatever stays
+   more than --floor-db below that voice's loudest hit is dropped and the
+   rest is fitted again. A key is released when its voice is struck again.
 
 Loudness becomes MIDI velocity through the voices' velocity curve, with one
-mixer gain per voice (--write-kit stores it in the kit).
-See docs/research/t1-synth-drums.md.
+mixer gain per voice (--write-kit stores it in the kit); t1_drums_trim.py
+then settles the mixer gains. See docs/research/t1-synth-drums.md.
 """
 import argparse
 import json
@@ -121,9 +124,9 @@ def main():
     ap.add_argument("out_json")
     ap.add_argument("out_mid")
     ap.add_argument("--bars", default="1-28")
-    ap.add_argument("--floor-db", type=float, default=22.0)
+    ap.add_argument("--floor-db", type=float, default=30.0)
     ap.add_argument("--penalty", type=float, default=0.02)
-    ap.add_argument("--min-match", type=float, default=0.5)
+    ap.add_argument("--min-match", type=float, default=0.0)
     ap.add_argument("--pattern", help="JSON: per voice, the bars and steps it may play on")
     ap.add_argument("--write-kit", action="store_true")
     ap.add_argument("--fm1-core")
@@ -139,7 +142,7 @@ def main():
     mono = y.mean(1)[:lib.BARS * lib.BAR + lib.SR]
     target = np.sqrt(lib.melpow(mono, NFFT, HOP))
     frames = target.shape[1]
-    weight = 1.0 / np.maximum(target.mean(1), target.mean(1).max() * 1e-3)
+    weight = 1.0 / np.maximum(target.mean(1), target.mean(1).max() * 0.03)  # bands 30 dB down count no more than that
     tmpl = Templates(player, frames)
     family = [v["name"] for v in kit["voices"] if v.get("choke")]
     others = [v["name"] for v in kit["voices"] if not v.get("choke")]
@@ -175,7 +178,12 @@ def main():
 
     # stage 2: loudness of every candidate, bar by bar
     def fit(candidates):
-        """Loudness per candidate, and how well each fits what the others leave (cosine, 0..1)."""
+        """Loudness per candidate, and how well each fits what the others leave (cosine, 0..1).
+
+        Fitted on band energies, not magnitudes: a voice whose shape differs from
+        the hit then still carries the hit's energy instead of shrinking.
+        """
+        power, wide = target ** 2, weight ** 2
         gains = np.zeros(len(candidates))
         match = np.zeros(len(candidates))
         spill = np.zeros_like(target)
@@ -190,15 +198,15 @@ def main():
                 c = candidates[k]
                 first, mag = tmpl.get(c["voice"], positions[c["index"]], c["gate"])
                 m = np.zeros_like(target)
-                m[:, first:first + mag.shape[1]] = mag
+                m[:, first:first + mag.shape[1]] = mag ** 2
                 full.append(m)
-                cols.append((m[:, a0:b0] * weight[:, None]).ravel())
-            rhs = (np.maximum(target[:, a0:b0] - spill[:, a0:b0], 0) * weight[:, None]).ravel()
+                cols.append((m[:, a0:b0] * wide[:, None]).ravel())
+            rhs = (np.maximum(power[:, a0:b0] - spill[:, a0:b0], 0) * wide[:, None]).ravel()
             cols = np.array(cols).T
             sol, _ = nnls(cols, rhs, maxiter=20 * cols.shape[1])
             model = cols @ sol
             for n, (k, g, m) in enumerate(zip(mine, sol, full)):
-                gains[k] = g
+                gains[k] = np.sqrt(g)
                 spill[:, b0:] += g * m[:, b0:]
                 rest = np.maximum(rhs - (model - g * cols[:, n]), 0)
                 on = cols[:, n] > 0
@@ -208,7 +216,16 @@ def main():
     candidates = held + [dict(index=i, voice=name, gate=kit_gate(kit, name)) for i in range(len(steps)) for name in others]
     if allowed is not None:
         candidates = [c for c in candidates if c["voice"] not in allowed or steps[c["index"]] in allowed[c["voice"]]]
+    def clip_gates(cands):
+        """A key is released at the latest when the same voice is struck again."""
+        last = {}
+        for c in sorted(cands, key=lambda c: -c["index"]):
+            if c["voice"] in last:
+                c["gate"] = min(c["gate"], (positions[last[c["voice"]]] - positions[c["index"]]) / lib.SR)
+            last[c["voice"]] = c["index"]
+
     for _ in range(3):  # drop the faint and the badly fitting, then fit the rest again
+        clip_gates(candidates)
         gains, match = fit(candidates)
         top = {}
         for c, g in zip(candidates, gains):
@@ -219,6 +236,7 @@ def main():
             break
         candidates = keep
     keep = candidates
+    clip_gates(keep)
     gains, match = fit(keep)
 
     # loudness to mixer gain and velocity
@@ -241,9 +259,10 @@ def main():
         if v["name"] in top and top[v["name"]] > 0:
             v["gain_db"] = round(float(20 * np.log10(top[v["name"]]) - curve[TOP_VELOCITY - 1]), 2)
     rend.write_notes(a.out_mid, kit, notes)
-    Path(a.out_json).write_text(json.dumps(dict(track="sabgm_t1", bar_samples=lib.BAR, ticks_per_beat=lib.TICKS,
-                                                gains_db={v["name"]: v["gain_db"] for v in kit["voices"]},
-                                                notes=notes), indent=0))
+    head = json.dumps(dict(track="sabgm_t1", bar_samples=lib.BAR, ticks_per_beat=lib.TICKS,
+                           gains_db={v["name"]: v["gain_db"] for v in kit["voices"]}))
+    lines = ",\n".join(json.dumps(n) for n in notes)  # one note per line
+    Path(a.out_json).write_text(head[:-1] + ', "notes": [\n' + lines + "\n]}\n")
     if a.write_kit:
         raw = json.loads(kit_path.read_text())
         for v, fitted in zip(raw["voices"], kit["voices"]):

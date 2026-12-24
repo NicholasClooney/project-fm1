@@ -111,9 +111,9 @@ def mel_matrix(nfft, nmel=72, fmin=30.0, fmax=11000.0):
     return _MEL[key]
 
 
-def melpow(x, nfft, hop):
+def melpow(x, nfft, hop, nmel=72):
     """Mel power (bands, frames) of a mono signal; frames lie fully inside x."""
-    m, _ = mel_matrix(nfft)
+    m, _ = mel_matrix(nfft, nmel)
     if len(x) < nfft:
         x = np.pad(x, (0, nfft - len(x)))
     n = 1 + (len(x) - nfft) // hop
@@ -122,8 +122,8 @@ def melpow(x, nfft, hop):
     return m @ spec.T
 
 
-def band_rows(nfft, lo, hi):
-    _, centres = mel_matrix(nfft)
+def band_rows(nfft, lo, hi, nmel=72):
+    _, centres = mel_matrix(nfft, nmel)
     return (centres >= lo) & (centres <= hi)
 
 
@@ -133,6 +133,29 @@ FLOOR_DB = 50.0
 
 def db(p):
     return 10 * np.log10(p + 1e-14)
+
+
+def peak_distance(target, synth, background=None):
+    """How far apart two fine-band magnitude arrays are, 0 (same) to about 2, blind to level.
+
+    Unlike the dB distance this is dominated by the loudest partials, so a
+    voice whose strongest pitch sits in the wrong place scores badly.
+    """
+    n = min(target.shape[1], synth.shape[1])
+    t, s = np.sqrt(target[:, :n]), np.sqrt(synth[:, :n])
+    scale = float((t * s).sum() / ((s * s).sum() + 1e-20))
+    mix = synth[:, :n] * scale ** 2
+    if background is not None:
+        mix = mix + background[:, :n]
+    return float(np.abs(t - np.sqrt(mix)).sum() / (t.sum() + 1e-20))
+
+
+def outside_db(x, lo, hi):
+    """By how many dB the energy of x outside lo..hi Hz raises its total energy."""
+    spectrum = np.abs(np.fft.rfft(x)) ** 2
+    freq = np.fft.rfftfreq(len(x), 1 / SR)
+    inside = spectrum[(freq >= lo) & (freq <= hi)].sum()
+    return float(10 * np.log10(spectrum.sum() / (inside + 1e-20) + 1e-20))
 
 
 def spectral_distance(target, synth, background=None, rows=None):

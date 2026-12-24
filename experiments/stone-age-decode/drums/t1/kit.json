@@ -4,58 +4,101 @@
    "name": "low",
    "file": "voices/low.json",
    "pan": -0.5,
-   "gain_db": 0.0,
+   "gain_db": 11.59,
    "choke": "lowdrum"
   },
   {
    "name": "lowglide",
    "file": "voices/lowglide.json",
    "pan": -0.5,
-   "gain_db": 0.0,
+   "gain_db": 7.9,
    "choke": "lowdrum"
   },
   {
    "name": "swoop",
    "file": "voices/swoop.json",
    "pan": -0.5,
-   "gain_db": 0.0,
+   "gain_db": 2.89,
    "choke": "lowdrum"
   },
   {
    "name": "conga",
    "file": "voices/conga.json",
    "pan": 0.3,
-   "gain_db": 0.0
+   "gain_db": 12.54
   },
   {
    "name": "slap",
    "file": "voices/slap.json",
    "pan": -0.6,
-   "gain_db": 0.0
+   "gain_db": -9.29
   },
   {
    "name": "tomd",
    "file": "voices/tomd.json",
    "pan": -0.5,
-   "gain_db": 0.0
+   "gain_db": 1.31
   },
   {
    "name": "ringa",
    "file": "voices/ringa.json",
    "pan": 0.4,
-   "gain_db": 0.0
+   "gain_db": 6.11
   },
   {
    "name": "ringb",
    "file": "voices/ringb.json",
    "pan": 0.3,
-   "gain_db": 0.0
+   "gain_db": -1.23
   },
   {
    "name": "hat",
    "file": "voices/hat.json",
    "pan": 0.1,
-   "gain_db": 0.0
+   "gain_db": -10.65
+  },
+  {
+   "name": "kick",
+   "file": "voices/kick.json",
+   "pan": 0.0,
+   "gain_db": 23.23
+  },
+  {
+   "name": "cdrum",
+   "file": "voices/cdrum.json",
+   "pan": -0.6,
+   "gain_db": 1.98
+  },
+  {
+   "name": "adrum",
+   "file": "voices/adrum.json",
+   "pan": 0.4,
+   "gain_db": -0.69
+  },
+  {
+   "name": "clave",
+   "file": "voices/clave.json",
+   "pan": 0.0,
+   "gain_db": -7.6
+  },
+  {
+   "name": "hat2",
+   "file": "voices/hat2.json",
+   "pan": -0.3,
+   "gain_db": -8.14
+  },
+  {
+   "name": "shaker",
+   "file": "voices/shaker.json",
+   "pan": 0.0,
+   "gain_db": -2.78
+  },
+  {
+   "name": "tone240",
+   "file": "voices/tone240.json",
+   "pan": 0.4,
+   "gain_db": 20.01,
+   "gate": 0.45
   }
  ]
 }
