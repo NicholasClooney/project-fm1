@@ -19,3 +19,4 @@ Ideas the user raised, taken from the handover's record of 2026-12-23 and added 
 | Send the FM1 bass voice to the real FM1 | open | the user's call; SysEx safety limits were not read |
 | Rebuild the drums as notes instead of reusing slices of the recording | open | needed before any recreation can be published |
 | Publish transcriptions and the t1 v3.5 simulator bass | done | JSON in Git, binaries in LFS, recordings and pickles kept local |
+| Turn the music reverse-engineering into its own project, with this video as a demo to learn from: https://youtu.be/Ct6BUPvE2sM | idea | raised by the user 2026-12-24; not started, the video was not watched by an agent |
