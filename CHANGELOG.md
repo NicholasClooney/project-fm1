@@ -83,6 +83,17 @@
 - Still a filter, not proof: five ordered pairs are too few to validate a score, one of the versions is a
   reconstruction, and no measure here checks a single part.
 
+## Missing hits in t1's sample drums
+
+`v0.116.1` · 2026-12-25 · Fix
+
+- The user heard fewer hits in our drums than in the original. Most of it was the review clip, which
+  played one voice against a band that holds several drums; the clips now play the whole kit through
+  the same filter as the original.
+- `tools/t1_sample_onsets.py` counts hits per band and bar against the original. The note list gained
+  second strokes 92 ms after the beat and other missing hits (1372 to 1713 notes). Missing hits went
+  from 147 to 96; the thump under 88 Hz and hat strokes above 1.5 kHz are still short.
+
 ## Two-bar clips on the sample drum review page
 
 `v0.116.0` · 2026-12-25 · Feature

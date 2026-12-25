@@ -25,8 +25,16 @@
    "bank": "generaluser-gs",
    "sample": "Standard Tom 3",
    "shift_st": -5.3,
-   "glide": [0, 8.7, 0.2, 0.25],
-   "release": [0.25, 0.058],
+   "glide": [
+    0,
+    8.7,
+    0.2,
+    0.25
+   ],
+   "release": [
+    0.25,
+    0.058
+   ],
    "pan": -0.5,
    "choke": true,
    "gain_db": -12.56,
@@ -37,7 +45,11 @@
    "bank": "generaluser-gs",
    "sample": "Standard Tom 3",
    "shift_st": 3.2,
-   "glide": [0, 5.15, 0.1],
+   "glide": [
+    0,
+    5.15,
+    0.1
+   ],
    "pan": -0.5,
    "choke": true,
    "gain_db": -11.77,
@@ -50,7 +62,7 @@
    "sample": "Standard Tom 2",
    "shift_st": 11.8,
    "pan": 0.3,
-   "gain_db": -22.53,
+   "gain_db": -24.53,
    "offset_ms": 1.0
   },
   {
@@ -59,7 +71,7 @@
    "sample": "55_28_TNR4_SHELL",
    "shift_st": -7.4,
    "pan": -0.6,
-   "gain_db": -2.55,
+   "gain_db": -4.55,
    "offset_ms": 2.0,
    "decay": 0.06
   },
@@ -78,7 +90,7 @@
    "sample": "Closed Slap",
    "shift_st": -2.8,
    "pan": 0.4,
-   "gain_db": -10.52
+   "gain_db": -23.02
   },
   {
    "name": "ringb",
@@ -96,7 +108,7 @@
    "sample": "58_74_HALFCRASH1",
    "shift_st": 0.3,
    "pan": 0.1,
-   "gain_db": -14.87,
+   "gain_db": -16.37,
    "offset_ms": 1.0,
    "decay": 0.02
   },
@@ -116,7 +128,7 @@
    "sample": "Power Bass Drum 2",
    "shift_st": 0.8,
    "pan": 0.0,
-   "gain_db": -9.3
+   "gain_db": -21.3
   },
   {
    "name": "cdrum",
@@ -124,7 +136,7 @@
    "sample": "Conga High Open",
    "shift_st": -0.6,
    "pan": -0.6,
-   "gain_db": -21.63,
+   "gain_db": -22.63,
    "offset_ms": 3.0
   },
   {
@@ -133,7 +145,7 @@
    "sample": "Electric Tom",
    "shift_st": 3.1,
    "pan": 0.4,
-   "gain_db": -16.27,
+   "gain_db": -16.77,
    "offset_ms": -1.0
   },
   {
@@ -142,7 +154,7 @@
    "sample": "Low Woodblock",
    "shift_st": -0.1,
    "pan": 0.0,
-   "gain_db": -20.2
+   "gain_db": -21.4
   },
   {
    "name": "hat2",
@@ -150,7 +162,7 @@
    "sample": "Tambourine",
    "shift_st": 5.0,
    "pan": -0.3,
-   "gain_db": -9.57,
+   "gain_db": -10.07,
    "offset_ms": -2.0
   },
   {
@@ -170,7 +182,7 @@
    "shift_st": -2.8,
    "delay": 0.042,
    "pan": 0.4,
-   "gain_db": -22.08
+   "gain_db": -22.58
   },
   {
    "name": "ruff3",
@@ -180,6 +192,50 @@
    "delay": 0.08,
    "pan": 0.4,
    "gain_db": -9.56
+  },
+  {
+   "name": "latelow",
+   "bank": "generaluser-gs",
+   "sample": "Standard Tom 3",
+   "shift_st": -5.3,
+   "pan": -0.5,
+   "gain_db": -31.8,
+   "lowpass": 160,
+   "like": "low",
+   "delay": 0.092,
+   "gate": 0.25
+  },
+  {
+   "name": "latedrum",
+   "bank": "generaluser-gs",
+   "sample": "Electric Tom",
+   "shift_st": 3.1,
+   "pan": 0.4,
+   "gain_db": -23.27,
+   "offset_ms": -1.0,
+   "like": "adrum",
+   "delay": 0.092
+  },
+  {
+   "name": "lateslap",
+   "bank": "musescore-general",
+   "sample": "Closed Slap",
+   "shift_st": -2.8,
+   "pan": 0.4,
+   "gain_db": -24.02,
+   "like": "ringa",
+   "delay": 0.092
+  },
+  {
+   "name": "latehat",
+   "bank": "musescore-general",
+   "sample": "Tambourine",
+   "shift_st": 5.0,
+   "pan": -0.3,
+   "gain_db": -25.57,
+   "offset_ms": -2.0,
+   "like": "hat2",
+   "delay": 0.092
   }
  ]
 }

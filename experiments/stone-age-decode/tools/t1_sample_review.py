@@ -3,9 +3,10 @@
     python -I tools/t1_sample_review.py <original.wav> <classes.json> <kit.json> <notes.json> <templates folder> <matches.json> <out folder>
 
 Per sound: the two bars where it plays most, as the original filtered to the
-sound's band, as our sample alone on the same notes, and as an A/B file
-(original, ours, original); the same bars for up to two other ranked
-candidates from <matches.json> (`match` output); and single hits. Verdicts
+sound's band, as our whole kit filtered the same way (like for like: the
+band holds other drums too), and as an A/B file (original, ours, original);
+the same bars with up to two other ranked candidates from <matches.json>
+(`match` output) in the sound's place; the sound alone; and single hits. Verdicts
 and notes are kept in the browser and exported as plain text. The folder
 holds game audio: keep it out of the repository. Serve it with
 
@@ -76,12 +77,21 @@ def best_bars(notes, name):
     return best
 
 
+def in_band(x, cls):
+    from scipy import signal
+    sos = signal.butter(4, [cls["lo"], min(cls["hi"], 10800)], btype="band", fs=SR, output="sos")
+    return signal.sosfiltfilt(sos, x, axis=0)
+
+
 def original_bars(orig, cls, pair):
     """The original over two bars, stereo, filtered to the sound's band."""
-    from scipy import signal
-    x = orig[(pair[0] - 1) * drums.BAR:pair[1] * drums.BAR]
-    sos = signal.butter(4, [cls["lo"], min(cls["hi"], 10800)], btype="band", fs=SR, output="sos")
-    return ends(signal.sosfiltfilt(sos, x, axis=0))
+    return ends(in_band(orig[(pair[0] - 1) * drums.BAR:pair[1] * drums.BAR], cls))
+
+
+def kit_bars(kit, notes, cls, pair):
+    """Every voice of our kit over the same two bars, filtered to the sound's band like the original."""
+    mine = [dict(n, bar=n["bar"] - pair[0] + 1) for n in notes if n["bar"] in pair]
+    return ends(in_band(kit.layer(mine, 2 * drums.BAR), cls))
 
 
 def our_bars(kit, notes, name, pair):
@@ -156,12 +166,13 @@ def build(original, classes_path, kit_path, notes_path, templates_dir, matches_p
                    ours=write(out, stem + "_ours", ours * scale),
                    ab=write(out, stem + "_ab", np.concatenate([o, gap, ours, gap, gap, o, gap, ours]) * scale))
         pair = best_bars(notes, name)
-        ob, mb = original_bars(orig, cls, pair), our_bars(kit, notes, name, pair)
-        bar_scale = 0.8 / max(np.abs(ob).max(), np.abs(mb).max(), 1e-9)
+        ob, mb, solo = original_bars(orig, cls, pair), kit_bars(kit, notes, cls, pair), our_bars(kit, notes, name, pair)
+        bar_scale = 0.8 / max(np.abs(ob).max(), np.abs(mb).max(), np.abs(solo).max(), 1e-9)
         row.update(bars="%d-%d" % pair, hits=sum(1 for n in notes if n["voice"] == name and n["bar"] in pair),
                    band="%d-%d Hz" % (cls["lo"], min(cls["hi"], 10800)),
                    bars_original=write(out, stem + "_bars_original", ob * bar_scale),
                    bars_ours=write(out, stem + "_bars_ours", mb * bar_scale),
+                   bars_solo=write(out, stem + "_bars_solo", solo * bar_scale),
                    bars_ab=write(out, stem + "_bars_ab", np.concatenate([ob, gap2, mb, gap2, ob]) * bar_scale))
         usual = v.get("gain_db", 0.0)  # the note levels are written against this gain
         drums.level_voice(kit, orig, classes, name)
@@ -179,7 +190,7 @@ def build(original, classes_path, kit_path, notes_path, templates_dir, matches_p
             drums.level_voice(kit, orig, classes, name)  # same loudness rule as the chosen sample, same note levels
             v["gain_db"] = round(v["gain_db"] + usual, 2)
             kit._notes.clear()
-            tb = our_bars(kit, notes, name, pair)
+            tb = kit_bars(kit, notes, cls, pair)
             tb = tb * min(bar_scale, 0.95 / max(np.abs(tb).max(), 1e-9))
             row["alts"].append(dict(sample=r["sample"], bank=r["bank"], settings=describe(v), distance=r["distance_db"],
                                     file=write(out, "%s_alt%d" % (stem, k), theirs),
@@ -203,10 +214,11 @@ def page(rows):
         dist = "template distance %.1f dB" % r["distance"] if r["distance"] is not None else "no template"
         choice = ['<label><input type="radio" name="pick-%s" value="" checked> keep %s</label>' % (r["name"], html.escape(r["sample"]))]
         alts = []
-        single = [player("Original hit", r["original"]), player("Our hit", r["ours"]), player("Original hit, ours, twice", r["ab"])]
+        single = [player("This voice only, same bars (%d hits)" % r["hits"], r["bars_solo"]),
+                  player("Original hit", r["original"]), player("Our hit", r["ours"]), player("Original hit, ours, twice", r["ab"])]
         for a in r["alts"]:
             title = "%s (%s, %s, %.1f dB)" % (a["sample"], a["bank"], a["settings"], a["distance"])
-            alts.append(player("Other, same bars: " + title, a["bars"]))
+            alts.append(player("Our kit with another sample here: " + title, a["bars"]))
             single.append(player("Hit of " + a["sample"], a["file"]))
             choice.append('<label><input type="radio" name="pick-%s" value="%s"> use %s</label>' % (
                 r["name"], html.escape(a["sample"] + " / " + a["bank"], quote=True), html.escape(a["sample"])))
@@ -214,7 +226,7 @@ def page(rows):
 <h2>%s <small>%s</small></h2>
 <p class="m">%s, %s, %s. %s.</p>
 %s%s%s%s
-<details><summary>single hits</summary>%s</details>
+<details><summary>this voice only, single hits</summary>%s</details>
 <div class="v">%s</div>
 %s
 <textarea placeholder="note" rows="2"></textarea>
@@ -222,7 +234,7 @@ def page(rows):
             r["name"], r["name"], html.escape(r["label"]), html.escape(r["sample"]), html.escape(r["bank"]),
             html.escape(r["settings"]), dist,
             player("Original, bars %s, filtered to %s" % (r["bars"], r["band"]), r["bars_original"]),
-            player("Ours alone, same bars (%d hits)" % r["hits"], r["bars_ours"]),
+            player("Our kit, same bars, same filter", r["bars_ours"]),
             player("Original, ours, original", r["bars_ab"]), "".join(alts), "".join(single),
             "".join('<label><input type="radio" name="verdict-%s" value="%s"> %s</label>' % (r["name"], w, w)
                     for w in ("good", "close", "wrong")),
@@ -247,7 +259,7 @@ button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:#2f6
 #out{width:100%;box-sizing:border-box;display:none;margin-top:10px} #count{color:#aaa;font-size:14px}
 </style></head><body>
 <h1>t1 sample drums: review by ear</h1>
-<p class="m">Each row: two bars of the original filtered to the sound's band (other sounds in that band stay audible), then our sample alone on the same notes. Mark it, add a note, pick another sample if one is closer, then press "Copy all" and paste the text back.</p>
+<p class="m">Each row: two bars of the original filtered to the sound's band, then our whole kit on the same bars through the same filter, so both hold every drum of that band. The row's own voice alone is under the fold. Mark it, add a note, pick another sample if one is closer, then press "Copy all" and paste the text back.</p>
 @CARDS@
 <textarea id="out" rows="10" readonly></textarea>
 <div id="bar"><span id="count"></span><button id="copy">Copy all</button><button id="clear">Clear</button></div>

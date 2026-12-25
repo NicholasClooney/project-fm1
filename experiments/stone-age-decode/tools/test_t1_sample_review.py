@@ -17,13 +17,13 @@ ROWS = [
     dict(name="low", label="Low hand drum <plain>", sample="Tom 3", bank="bank-a", settings="-5.3 st", distance=6.3,
          original="01_low_original.m4a", ours="01_low_ours.m4a", ab="01_low_ab.m4a",
          bars="1-2", hits=7, band="30-300 Hz", bars_original="01_low_bars_original.m4a", bars_ours="01_low_bars_ours.m4a",
-         bars_ab="01_low_bars_ab.m4a",
+         bars_ab="01_low_bars_ab.m4a", bars_solo="01_low_bars_solo.m4a",
          alts=[dict(sample="808 Tom", bank="bank-b", settings="-13.3 st", distance=4.6, file="01_low_alt1.m4a",
                     bars="01_low_bars_alt1.m4a")]),
     dict(name="swoop", label="Rising drum", sample="Tom 3", bank="bank-a", settings="+3.2 st", distance=None,
          original="03_swoop_original.m4a", ours="03_swoop_ours.m4a", ab="03_swoop_ab.m4a",
          bars="21-22", hits=4, band="30-300 Hz", bars_original="03_swoop_bars_original.m4a",
-         bars_ours="03_swoop_bars_ours.m4a", bars_ab="03_swoop_bars_ab.m4a", alts=[]),
+         bars_ours="03_swoop_bars_ours.m4a", bars_ab="03_swoop_bars_ab.m4a", bars_solo="03_swoop_bars_solo.m4a", alts=[]),
 ]
 
 
@@ -32,7 +32,7 @@ class Page(unittest.TestCase):
         page = review.page(ROWS)
         self.assertEqual(page.count("<section data-sound="), 2)
         for row in ROWS:
-            for key in ("bars_original", "bars_ours", "bars_ab", "original", "ours", "ab"):
+            for key in ("bars_original", "bars_ours", "bars_ab", "bars_solo", "original", "ours", "ab"):
                 self.assertIn('src="%s"' % row[key], page)
             for verdict in ("good", "close", "wrong"):
                 self.assertIn('name="verdict-%s" value="%s"' % (row["name"], verdict), page)
@@ -51,7 +51,7 @@ class Page(unittest.TestCase):
         fold = row.index("<details>")
         for name in ("01_low_bars_original.m4a", "01_low_bars_ours.m4a", "01_low_bars_ab.m4a", "01_low_bars_alt1.m4a"):
             self.assertLess(row.index(name), fold)
-        for name in ("01_low_original.m4a", "01_low_ours.m4a", "01_low_ab.m4a", "01_low_alt1.m4a"):
+        for name in ("01_low_bars_solo.m4a", "01_low_original.m4a", "01_low_ours.m4a", "01_low_ab.m4a", "01_low_alt1.m4a"):
             self.assertGreater(row.index(name), fold)
 
     def test_the_page_shows_the_distance_or_says_there_is_no_template(self):

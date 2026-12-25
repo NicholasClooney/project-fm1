@@ -550,6 +550,12 @@ def cmd_notes(a):
     target, sr = sf.read(a.target)
     assert sr == SR, "target must be 44.1 kHz"
     source = source_notes(kit, src)
+    if a.extra:  # strikes the pattern lacks; the fit leaves out those that do not help
+        have = {(n["bar"], n["step"], n["voice"]) for n in source}
+        extra = [dict(bar=n["bar"], step=n["step"], voice=n["voice"]) for n in json.loads(Path(a.extra).read_text())["strikes"]
+                 if n["voice"] in kit.voices and (n["bar"], n["step"], n["voice"]) not in have]
+        print(len(extra), "extra strikes offered")
+        source = source + extra
     notes = note_levels(kit, source, target)
     for voice, v in kit.voices.items():  # the voice's gain becomes its usual note level
         mine = [n for n in notes if n["voice"] == voice]
@@ -562,12 +568,13 @@ def cmd_notes(a):
     notes = [dict(bar=n["bar"], step=n["step"], voice=n["voice"], level_db=n["level_db"],
                   **({"hold": n["hold"]} if "hold" in n else {})) for n in notes]
     doc = dict(track=src["track"], bar_samples=BAR,
-               source="strikes of the M90 note list; level_db is fitted for this kit, against the voice's usual level (its gain_db)",
+               source="strikes of the M90 note list" + (" and of extra_strikes.json" if a.extra else "")
+               + "; level_db is fitted for this kit, against the voice's usual level (its gain_db)",
                notes=notes)
     text = json.dumps(doc, indent=1)
     text = re.sub(r"\{\s+([^{}]+?)\s+\}", lambda m: "{" + re.sub(r"\s*\n\s*", " ", m.group(1)) + "}", text)
     Path(a.out).write_text(text + "\n")
-    print(len(src["notes"]), "notes in,", len(notes), "out")
+    print(len(source), "notes in,", len(notes), "out")
     for voice in kit.voices:
         mine = np.array([n["level_db"] for n in notes if n["voice"] == voice])
         if len(mine):
@@ -717,8 +724,13 @@ def cmd_level(a):
     assert sr == SR, "original must be 44.1 kHz"
     classes = load_classes(a.classes)
     for name, v in kit.voices.items():
+        if "like" in v:
+            continue
         h, lo, hi = level_voice(kit, orig, classes, name)
         print("  %-9s bar %2d step %2d, %5d-%5d Hz: %+6.2f dB" % (name, h["bar"], h["step"] + 1, lo, hi, v["gain_db"]))
+    for name, v in kit.voices.items():
+        if "like" in v:  # a voice without a catalogued hit plays as loud as the voice it copies
+            v["gain_db"] = kit.voices[v["like"]]["gain_db"]
     kit.save()
 
 
@@ -777,6 +789,7 @@ def main():
     p.add_argument("templates"), p.add_argument("kit"), p.add_argument("out"), p.add_argument("sounds", nargs="*")
     p = sub.add_parser("notes")
     p.add_argument("source"), p.add_argument("kit"), p.add_argument("target"), p.add_argument("out")
+    p.add_argument("--extra", help="JSON with more strikes to offer to the fit (t1_sample_onsets.py candidates)")
     p = sub.add_parser("check")
     p.add_argument("templates"), p.add_argument("kit")
     p = sub.add_parser("choose")

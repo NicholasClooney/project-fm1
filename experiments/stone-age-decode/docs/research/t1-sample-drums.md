@@ -10,9 +10,10 @@ Tone score (`scripts/tone.py`) of the t1 v3.6 mix with only the drum layer swapp
 |---|---|---|---|---|---|---|
 | Slices of the original (v3.6 as delivered) | 117% | 104% | 85% | 78% | 113% | 98% |
 | FM drums, main kit (other task, same day) | 80% | 61% | 57% | 73% | 55% | 65% |
-| **Sample kit (this work)** | 78% | 62% | 59% | 72% | 61% | 67% |
+| Sample kit, first note list (2026-12-24) | 78% | 62% | 59% | 72% | 61% | 67% |
+| **Sample kit with the added hits (2026-12-25)** | 74% | 60% | 60% | 70% | 61% | 65% |
 
-Mix peak 0.90, so the soft limiter of `t1_v36.py` did not act. Whole bars are within about 2 dB of the drum target in each of eight bands; the low band is 2 to 3 dB short in bars 13 and 21.
+The added hits cost two points of tone score and were kept because the user heard hits missing ([ear verdicts](#ear-verdicts), [hit count](#hit-count-against-the-original)). Mix peak 0.94 (0.90 before), so the soft limiter of `t1_v36.py` did not act. Whole bars are within about 2 dB of the drum target in each of eight bands; the low band is 2 to 3 dB short in bars 13 and 21.
 
 ## The kit
 
@@ -36,6 +37,7 @@ One sample per drum sound, pitch shifted, some with an extra decay or a low-pass
 | clave | Low Woodblock | MuseScore General | -0.1 | | 21.1 dB |
 | hat2 | Tambourine | MuseScore General | +5.0 | | 11.8 dB |
 | shaker | China Crash | MuseScore General | +0.9 | decay 60 ms | 5.5 dB |
+| latelow, latedrum, lateslap, latehat (second strokes) | the samples of low, adrum, ringa and hat2 | | as those | 92 ms late | none |
 
 Choices that went against a ranking:
 
@@ -68,18 +70,57 @@ From `experiments/stone-age-decode`, with the FM drum task's inputs at hand (its
 
     scratch/venv/bin/python -I tools/t1_sample_fetch.py
     scratch/venv/bin/python -I tools/t1_sample_drums.py level <original.wav> <classes.json> drums/t1-samples/kit.json
-    scratch/venv/bin/python -I tools/t1_sample_drums.py notes <M90 notes.json> drums/t1-samples/kit.json <target.wav> drums/t1-samples/t1_drums_notes.json
+    scratch/venv/bin/python -I tools/t1_sample_drums.py notes <M90 notes.json> drums/t1-samples/kit.json <target.wav> drums/t1-samples/t1_drums_notes.json --extra drums/t1-samples/extra_strikes.json
     scratch/venv/bin/python -I tools/t1_sample_drums.py render drums/t1-samples/kit.json drums/t1-samples/t1_drums_notes.json scratch/out/layer.wav
 
 `render` alone needs only the banks and the two JSON files. Tests: `scratch/venv/bin/python -I -m unittest discover -s tools -p 'test_t1_sample*.py'`.
 
 **Each run loads both banks and uses 1.4 to 2.2 GB. Never start more than two at once.** Thirteen `match` runs started together took about 39 GB and crashed the Mac on 2026-12-24. `match` for all sounds in one process takes about 2 minutes, `choose` for all sounds about 20.
 
+## Ear verdicts
+
+Everything the user said after listening, oldest first, in the form of `docs/research/ear-verdicts.md` on `main`. Times are UTC.
+
+| Date | Heard | The user's words or verdict | What followed | Source |
+|---|---|---|---|---|
+| 2026-12-25, about 08:00 | review page, single hits per sound | one isolated hit is too hard to judge; each row needs 1 to 2 bars of the sound in its real rhythm | two-bar clips per row | main relay |
+| 2026-12-25, about 08:19 | review page, row "low", bars 1-2: original filtered to 30-260 Hz, then our low voice alone | our sample version has fewer hits than the original | hit count below; clips now play the whole kit in the band; hits added to the note list | main relay |
+
+## Hit count against the original
+
+`tools/t1_sample_onsets.py` counts hits (peaks of the spectral flux) in six bands over the drum-only bars, in the original and in our layer on the original's scale, and lists what is missing or extra by bar and step. The count moves by about 3 hits per two bars with the threshold: it finds candidates, it does not prove a hit is heard.
+
+What the first note list lacked, 2026-12-25:
+
+- **Mostly the clip, not the layer.** The row "low" played our plain low hits alone (6 to 7 in bars 1-2) against a band that also holds the bending and the rising low drum and the bottom of the congas (about 20 hits). With every voice of the kit the band had 23 hits and no hit on a step was missing.
+- **Second strokes about 92 ms after an 8th note**, which the pattern cannot hold: after steps 2 and 6 in every bar from 21 on, after steps 8, 12 and 14 in the even ones, and after step 14 in bars 2 and 4. Some are a low drum (the 88-260 Hz band rises by about 30 dB), some a mid drum, some a tick.
+- **Steps without a note**, mostly hat strokes above 7 kHz from bar 21 on.
+- **The thump under 60 Hz of every low drum hit.** Our tom has the 93 Hz fundamental at the right level and 12 to 27 dB less below 60 Hz.
+- No hit was lost to the cut of the low drum by its next hit.
+
+| Band | Original hits | Missing before | Missing now | Extra before | Extra now |
+|---|---|---|---|---|---|
+| 30-88 Hz | 61 | 49 | 35 | 0 | 1 |
+| 30-260 Hz | 95 | 13 | 1 | 28 | 29 |
+| 200-800 Hz | 188 | 19 | 8 | 6 | 12 |
+| 330-3300 Hz | 140 | 14 | 8 | 16 | 16 |
+| 1500-11000 Hz | 124 | 12 | 12 | 11 | 12 |
+| 7000-11000 Hz | 208 | 40 | 32 | 2 | 2 |
+
+The fix: `t1_sample_onsets.py candidates` turns the missing hits into `drums/t1-samples/extra_strikes.json` (427 strikes: a hit missing on the same step in half of the measured bars of one parity is offered in every bar of that loop), four voices play 92 ms late, and `notes --extra` offers the strikes to the level fit, which kept 340 of them. `tools/test_t1_sample_onsets.py` fails on the first note list and passes now for the three bands from 30 to 3300 Hz.
+
+Still open, as expected failures in that test: the thump under 88 Hz (a kick under the low drum did not supply it), hat strokes above 1.5 kHz (the late tick is fitted too quiet to count), and the low band's extra hits (steps 2, 6 and 14 of bars 1 to 4, there since the first list).
+
+    scratch/venv/bin/python -I tools/t1_sample_onsets.py <original.wav> drums/t1-samples/kit.json drums/t1-samples/t1_drums_notes.json <onsets.json>
+    scratch/venv/bin/python -I tools/t1_sample_onsets.py candidates <onsets.json> drums/t1-samples/t1_drums_notes.json drums/t1-samples/extra_strikes.json
+
+Run the first on a note list fitted without `--extra`, or the candidates describe what is left and not what the pattern lacks.
+
 ## Review by ear
 
-`tools/t1_sample_review.py` builds a static page with one row per sound. A single hit proved too hard to judge (user, 2026-12-25), so each row plays two bars of the sound in its rhythm: the original filtered to the sound's band, our sample alone on the same notes and levels, the two as an A/B file (original, ours, original), and the same bars with the next two ranked candidates where the sound has a template. Single hits sit under a fold. Each row takes a verdict (good, close, wrong), a note and an optional "use this one instead"; they are kept in the browser, and "Copy all" exports them as plain text.
+`tools/t1_sample_review.py` builds a static page with one row per sound. A single hit proved too hard to judge, so each row plays two bars of the sound in its rhythm: the original filtered to the sound's band, our whole kit on the same bars through the same filter, the two as an A/B file (original, ours, original), and the same bars with the next two ranked candidates in the sound's place where it has a template. The row's voice alone and the single hits sit under a fold. Each row takes a verdict (good, close, wrong), a note and an optional "use this one instead"; they are kept in the browser, and "Copy all" exports them as plain text.
 
-The bars are the two in a row with the most strikes of the sound, taken from the drum-only bars when it plays there. The original clip still holds the other drums that share the band, so ours sounds sparser; both share one scale, so a level difference is real.
+The bars are the two in a row with the most strikes of the sound, taken from the drum-only bars when it plays there. **Compare like with like:** a band holds several drums, so a clip of one voice alone has fewer hits than the filtered original and reads as missing notes. Original and ours share one scale, so a level difference is real.
 
     scratch/venv/bin/python -I tools/t1_sample_review.py <original.wav> <classes.json> drums/t1-samples/kit.json drums/t1-samples/t1_drums_notes.json <templates folder> <matches.json> <out folder>
     python3 -I tools/t1_sample_review.py serve <out folder> 8795
@@ -88,7 +129,7 @@ The out folder holds game audio: keep it outside the repository. `serve` listens
 
 ## Not done
 
-- No one has listened to it. The listening files (original then ours, per sound and for the mix) are outside the repository because they hold game audio.
+- The user has judged one row of the review page so far ([ear verdicts](#ear-verdicts)); nobody has listened to the mix with the added hits. The listening files (original then ours, per sound and for the mix) are outside the repository because they hold game audio.
 - The hat and the shaker are fitted up to 12 dB above their catalogued hits on some steps; these may be a second, louder cymbal sound that the pattern does not tell apart.
 - lowglide, swoop, tone240 and the roll have no template. Their pitch and decay settings come from measurements of single hits of the original.
 - The pattern and the levels of bars 5 to 20 are fitted to the slice layer, which also holds the pitched parts under the drums.
