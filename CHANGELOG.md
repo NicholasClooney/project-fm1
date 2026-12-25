@@ -1,5 +1,18 @@
 # Changelog
 
+## t1 drums rebuilt without the recording (Duet round 3)
+
+`v0.119.0` · 2026-12-25 · Feature
+
+- `experiments/stone-age-decode/drums/t1-duet-r3/` holds t1's drum layer as 127
+  synthesized voices, a note list, a drum MIDI file and the script that rebuilds
+  the audio from them. No game audio is in it.
+- The research doc `docs/research/t1-duet-drums-r3.md` records the rebuild check,
+  the scores (79.1% against 66.0% and 63.9% for the two earlier kits) and the
+  check list, which fails it in the low end of bars 13 to 28.
+- Not judged by ear yet: four items wait on the listening queue. The voices of
+  bars 21 to 28 are not grouped into instruments.
+
 ## Rebuilt rounds replace their old queue items
 
 `v0.118.0` · 2026-12-25 · Feature
