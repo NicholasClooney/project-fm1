@@ -1,5 +1,43 @@
 # Changelog
 
+## Missing hits in t1's sample drums
+
+`v0.123.1` · 2026-12-25 · Fix
+
+- The user heard fewer hits in our drums than in the original. Most of it was the review clip, which
+  played one voice against a band that holds several drums; the clips now play the whole kit through
+  the same filter as the original.
+- `tools/t1_sample_onsets.py` counts hits per band and bar against the original. The note list gained
+  second strokes 92 ms after the beat and other missing hits (1372 to 1713 notes). Missing hits went
+  from 147 to 96; the thump under 88 Hz and hat strokes above 1.5 kHz are still short.
+
+## Two-bar clips on the sample drum review page
+
+`v0.123.0` · 2026-12-25 · Feature
+
+- A single hit was too hard to judge, so each row of the review page now plays two bars of the sound
+  in its rhythm: the original filtered to the sound's band, our sample alone on the same notes, an
+  A/B file and the same bars with the other candidates. Single hits remain under a fold.
+
+## Review page for t1's sample drums
+
+`v0.122.0` · 2026-12-25 · Feature
+
+- `experiments/stone-age-decode/tools/t1_sample_review.py` builds a static page with one row per
+  drum sound: the original hit, our sample, an A/B file and up to two other ranked candidates, with
+  a verdict, a note and a "Copy all" export. Its `serve` command plays on phones too.
+- The page and its audio stay local because they hold game audio. No verdicts have been given yet.
+
+## t1 drums from free samples
+
+`v0.121.0` · 2026-12-24 · Feature
+
+- t1's drum layer can be played from two freely licensed SoundFonts instead of slices of the
+  recording: `experiments/stone-age-decode/tools/t1_sample_drums.py` with the kit and note list in
+  `drums/t1-samples/`. The layer holds no game audio.
+- In the t1 v3.6 mix it reaches 67% on the tone score, against 98% for the slice layer. Nobody has
+  judged it by ear yet, and only t1 has a kit.
+
 ## Stone Age t1 v3.6: one low voice
 
 `v0.120.0` · 2026-12-23 · Feature
@@ -82,44 +120,6 @@
   that pass. Results are in `docs/research/score-calibration.md`.
 - Still a filter, not proof: five ordered pairs are too few to validate a score, one of the versions is a
   reconstruction, and no measure here checks a single part.
-
-## Missing hits in t1's sample drums
-
-`v0.116.1` · 2026-12-25 · Fix
-
-- The user heard fewer hits in our drums than in the original. Most of it was the review clip, which
-  played one voice against a band that holds several drums; the clips now play the whole kit through
-  the same filter as the original.
-- `tools/t1_sample_onsets.py` counts hits per band and bar against the original. The note list gained
-  second strokes 92 ms after the beat and other missing hits (1372 to 1713 notes). Missing hits went
-  from 147 to 96; the thump under 88 Hz and hat strokes above 1.5 kHz are still short.
-
-## Two-bar clips on the sample drum review page
-
-`v0.116.0` · 2026-12-25 · Feature
-
-- A single hit was too hard to judge, so each row of the review page now plays two bars of the sound
-  in its rhythm: the original filtered to the sound's band, our sample alone on the same notes, an
-  A/B file and the same bars with the other candidates. Single hits remain under a fold.
-
-## Review page for t1's sample drums
-
-`v0.115.0` · 2026-12-25 · Feature
-
-- `experiments/stone-age-decode/tools/t1_sample_review.py` builds a static page with one row per
-  drum sound: the original hit, our sample, an A/B file and up to two other ranked candidates, with
-  a verdict, a note and a "Copy all" export. Its `serve` command plays on phones too.
-- The page and its audio stay local because they hold game audio. No verdicts have been given yet.
-
-## t1 drums from free samples
-
-`v0.114.0` · 2026-12-24 · Feature
-
-- t1's drum layer can be played from two freely licensed SoundFonts instead of slices of the
-  recording: `experiments/stone-age-decode/tools/t1_sample_drums.py` with the kit and note list in
-  `drums/t1-samples/`. The layer holds no game audio.
-- In the t1 v3.6 mix it reaches 67% on the tone score, against 98% for the slice layer. Nobody has
-  judged it by ear yet, and only t1 has a kit.
 
 ## Review and copy notes beside the timeline
 
