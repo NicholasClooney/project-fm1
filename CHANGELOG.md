@@ -83,6 +83,14 @@
 - Still a filter, not proof: five ordered pairs are too few to validate a score, one of the versions is a
   reconstruction, and no measure here checks a single part.
 
+## Two-bar clips on the sample drum review page
+
+`v0.116.0` · 2026-12-25 · Feature
+
+- A single hit was too hard to judge, so each row of the review page now plays two bars of the sound
+  in its rhythm: the original filtered to the sound's band, our sample alone on the same notes, an
+  A/B file and the same bars with the other candidates. Single hits remain under a fold.
+
 ## Review page for t1's sample drums
 
 `v0.115.0` · 2026-12-25 · Feature

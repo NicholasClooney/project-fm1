@@ -77,9 +77,11 @@ From `experiments/stone-age-decode`, with the FM drum task's inputs at hand (its
 
 ## Review by ear
 
-`tools/t1_sample_review.py` builds a static page with one row per sound: the original hit, our sample, the two as an A/B file, and the next two ranked candidates where the sound has a template. Each row takes a verdict (good, close, wrong), a note and an optional "use this one instead"; they are kept in the browser, and "Copy all" exports them as plain text.
+`tools/t1_sample_review.py` builds a static page with one row per sound. A single hit proved too hard to judge (user, 2026-12-25), so each row plays two bars of the sound in its rhythm: the original filtered to the sound's band, our sample alone on the same notes and levels, the two as an A/B file (original, ours, original), and the same bars with the next two ranked candidates where the sound has a template. Single hits sit under a fold. Each row takes a verdict (good, close, wrong), a note and an optional "use this one instead"; they are kept in the browser, and "Copy all" exports them as plain text.
 
-    scratch/venv/bin/python -I tools/t1_sample_review.py <original.wav> <classes.json> drums/t1-samples/kit.json <templates folder> <matches.json> <out folder>
+The bars are the two in a row with the most strikes of the sound, taken from the drum-only bars when it plays there. The original clip still holds the other drums that share the band, so ours sounds sparser; both share one scale, so a level difference is real.
+
+    scratch/venv/bin/python -I tools/t1_sample_review.py <original.wav> <classes.json> drums/t1-samples/kit.json drums/t1-samples/t1_drums_notes.json <templates folder> <matches.json> <out folder>
     python3 -I tools/t1_sample_review.py serve <out folder> 8795
 
 The out folder holds game audio: keep it outside the repository. `serve` listens on all interfaces and answers byte-range requests, which phones need to play audio. The candidates are ranked by template distance alone, so one of them can score closer than the chosen sample and still have lost inside the whole layer.

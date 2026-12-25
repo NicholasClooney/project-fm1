@@ -16,9 +16,14 @@ import t1_sample_review as review
 ROWS = [
     dict(name="low", label="Low hand drum <plain>", sample="Tom 3", bank="bank-a", settings="-5.3 st", distance=6.3,
          original="01_low_original.m4a", ours="01_low_ours.m4a", ab="01_low_ab.m4a",
-         alts=[dict(sample="808 Tom", bank="bank-b", settings="-13.3 st", distance=4.6, file="01_low_alt1.m4a")]),
+         bars="1-2", hits=7, band="30-300 Hz", bars_original="01_low_bars_original.m4a", bars_ours="01_low_bars_ours.m4a",
+         bars_ab="01_low_bars_ab.m4a",
+         alts=[dict(sample="808 Tom", bank="bank-b", settings="-13.3 st", distance=4.6, file="01_low_alt1.m4a",
+                    bars="01_low_bars_alt1.m4a")]),
     dict(name="swoop", label="Rising drum", sample="Tom 3", bank="bank-a", settings="+3.2 st", distance=None,
-         original="03_swoop_original.m4a", ours="03_swoop_ours.m4a", ab="03_swoop_ab.m4a", alts=[]),
+         original="03_swoop_original.m4a", ours="03_swoop_ours.m4a", ab="03_swoop_ab.m4a",
+         bars="21-22", hits=4, band="30-300 Hz", bars_original="03_swoop_bars_original.m4a",
+         bars_ours="03_swoop_bars_ours.m4a", bars_ab="03_swoop_bars_ab.m4a", alts=[]),
 ]
 
 
@@ -27,16 +32,27 @@ class Page(unittest.TestCase):
         page = review.page(ROWS)
         self.assertEqual(page.count("<section data-sound="), 2)
         for row in ROWS:
-            for key in ("original", "ours", "ab"):
+            for key in ("bars_original", "bars_ours", "bars_ab", "original", "ours", "ab"):
                 self.assertIn('src="%s"' % row[key], page)
             for verdict in ("good", "close", "wrong"):
                 self.assertIn('name="verdict-%s" value="%s"' % (row["name"], verdict), page)
 
     def test_a_ranked_candidate_can_be_played_and_picked(self):
         page = review.page(ROWS)
+        self.assertIn('src="01_low_bars_alt1.m4a"', page)
         self.assertIn('src="01_low_alt1.m4a"', page)
         self.assertIn('name="pick-low" value="808 Tom / bank-b"', page)
         self.assertNotIn('name="pick-swoop"', page)  # nothing to pick where no candidate was ranked
+
+    def test_the_bar_clips_come_first_and_single_hits_are_folded_away(self):
+        row = review.page(ROWS).split("<section")[1]
+        self.assertIn("bars 1-2, filtered to 30-300 Hz", row)
+        self.assertIn("(7 hits)", row)
+        fold = row.index("<details>")
+        for name in ("01_low_bars_original.m4a", "01_low_bars_ours.m4a", "01_low_bars_ab.m4a", "01_low_bars_alt1.m4a"):
+            self.assertLess(row.index(name), fold)
+        for name in ("01_low_original.m4a", "01_low_ours.m4a", "01_low_ab.m4a", "01_low_alt1.m4a"):
+            self.assertGreater(row.index(name), fold)
 
     def test_the_page_shows_the_distance_or_says_there_is_no_template(self):
         page = review.page(ROWS)
@@ -50,6 +66,28 @@ class Page(unittest.TestCase):
         self.assertIn("Low hand drum &lt;plain&gt;", page)
         self.assertIn("localStorage", page)
         self.assertIn('id="copy"', page)
+
+
+def strikes(voice, *bars):
+    return [dict(voice=voice, bar=b) for b in bars]
+
+
+class Bars(unittest.TestCase):
+    def test_the_two_bars_in_a_row_with_most_hits_are_picked(self):
+        notes = strikes("low", 1, 2, 22, 22, 23, 23, 23) + strikes("hat", 22, 22, 22, 22, 22, 22)
+        self.assertEqual(review.best_bars(notes, "low"), (22, 23))
+
+    def test_drum_only_bars_win_over_busier_bars_with_other_instruments(self):
+        notes = strikes("low", 1, 9, 9, 9, 10, 10, 10)
+        self.assertEqual(review.best_bars(notes, "low"), (1, 2))
+
+    def test_bars_4_and_5_are_not_paired_and_the_earliest_pair_wins_a_tie(self):
+        self.assertEqual(review.best_bars(strikes("low", 3, 4, 4, 5, 5, 5), "low"), (3, 4))
+        self.assertEqual(review.best_bars(strikes("low", 24, 25, 25), "low"), (24, 25))
+        self.assertEqual(review.best_bars(strikes("low", 2, 22), "low"), (1, 2))
+
+    def test_a_sound_outside_the_drum_only_bars_still_gets_its_bars(self):
+        self.assertEqual(review.best_bars(strikes("low", 9, 10, 10, 15), "low"), (9, 10))
 
 
 class Alternatives(unittest.TestCase):

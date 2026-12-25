@@ -1,9 +1,11 @@
 """Build a static page to judge t1's sample drum kit by ear, one row per sound.
 
-    python -I tools/t1_sample_review.py <original.wav> <classes.json> <kit.json> <templates folder> <matches.json> <out folder>
+    python -I tools/t1_sample_review.py <original.wav> <classes.json> <kit.json> <notes.json> <templates folder> <matches.json> <out folder>
 
-Per sound: the original hit, our sample, the two as an A/B file, and up to
-two other ranked candidates from <matches.json> (`match` output). Verdicts
+Per sound: the two bars where it plays most, as the original filtered to the
+sound's band, as our sample alone on the same notes, and as an A/B file
+(original, ours, original); the same bars for up to two other ranked
+candidates from <matches.json> (`match` output); and single hits. Verdicts
 and notes are kept in the browser and exported as plain text. The folder
 holds game audio: keep it out of the repository. Serve it with
 
@@ -53,6 +55,48 @@ def cuts(kit, orig, name, cls):
     return o, ours
 
 
+DRUM_ONLY_PAIRS = ((1, 2), (2, 3), (3, 4), (21, 22), (22, 23), (23, 24), (24, 25), (25, 26), (26, 27), (27, 28))
+BARS = 28
+
+
+def best_bars(notes, name):
+    """The two bars in a row where the sound strikes most: a drum-only pair when it plays there at
+    all (nothing else sounds in its band), else any pair. The earliest pair wins a tie."""
+    count = {}
+    for n in notes:
+        if n["voice"] == name:
+            count[n["bar"]] = count.get(n["bar"], 0) + 1
+
+    def hits(pair):
+        return count.get(pair[0], 0) + count.get(pair[1], 0)
+
+    best = max(DRUM_ONLY_PAIRS, key=hits)
+    if hits(best) == 0:
+        best = max(((b, b + 1) for b in range(1, BARS)), key=hits)
+    return best
+
+
+def original_bars(orig, cls, pair):
+    """The original over two bars, stereo, filtered to the sound's band."""
+    from scipy import signal
+    x = orig[(pair[0] - 1) * drums.BAR:pair[1] * drums.BAR]
+    sos = signal.butter(4, [cls["lo"], min(cls["hi"], 10800)], btype="band", fs=SR, output="sos")
+    return ends(signal.sosfiltfilt(sos, x, axis=0))
+
+
+def our_bars(kit, notes, name, pair):
+    """Our sample alone over the same two bars, on the notes and levels of the note list."""
+    mine = [dict(n, bar=n["bar"] - pair[0] + 1) for n in notes if n["voice"] == name and n["bar"] in pair]
+    return ends(kit.layer(mine, 2 * drums.BAR))
+
+
+def ends(x):
+    x = np.array(x, float)
+    x[:220] *= np.linspace(0, 1, 220)[:, None]
+    x[-2205:] *= np.linspace(1, 0, 2205)[:, None]
+    return x
+
+
 def describe(v):
     parts = ["%+.1f st" % v["shift_st"]]
     if v.get("decay"):
@@ -83,7 +127,7 @@ def alternatives(kit, name, rows):
     return out
 
 
-def build(original, classes_path, kit_path, templates_dir, matches_path, out):
+def build(original, classes_path, kit_path, notes_path, templates_dir, matches_path, out):
     load()
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -94,7 +138,9 @@ def build(original, classes_path, kit_path, templates_dir, matches_path, out):
     templates = np.load(Path(templates_dir) / "templates.npz")
     meta = json.loads((Path(templates_dir) / "templates.json").read_text())
     matches = json.loads(Path(matches_path).read_text()) if matches_path else {}
+    notes = drums.load_notes(notes_path)
     gap = np.zeros(int(GAP * SR))
+    gap2 = np.zeros((int(GAP * SR), 2))
     rows = []
     for number, name in enumerate(kit.voices, 1):
         cls, v = classes.get(name), kit.voices[name]
@@ -109,6 +155,18 @@ def build(original, classes_path, kit_path, templates_dir, matches_path, out):
                    original=write(out, stem + "_original", o * scale),
                    ours=write(out, stem + "_ours", ours * scale),
                    ab=write(out, stem + "_ab", np.concatenate([o, gap, ours, gap, gap, o, gap, ours]) * scale))
+        pair = best_bars(notes, name)
+        ob, mb = original_bars(orig, cls, pair), our_bars(kit, notes, name, pair)
+        bar_scale = 0.8 / max(np.abs(ob).max(), np.abs(mb).max(), 1e-9)
+        row.update(bars="%d-%d" % pair, hits=sum(1 for n in notes if n["voice"] == name and n["bar"] in pair),
+                   band="%d-%d Hz" % (cls["lo"], min(cls["hi"], 10800)),
+                   bars_original=write(out, stem + "_bars_original", ob * bar_scale),
+                   bars_ours=write(out, stem + "_bars_ours", mb * bar_scale),
+                   bars_ab=write(out, stem + "_bars_ab", np.concatenate([ob, gap2, mb, gap2, ob]) * bar_scale))
+        usual = v.get("gain_db", 0.0)  # the note levels are written against this gain
+        drums.level_voice(kit, orig, classes, name)
+        usual -= v["gain_db"]
+        v["gain_db"] = round(v["gain_db"] + usual, 2)
         if name in meta:
             row["distance"] = round(drums.voice_distance(kit, name, templates[name], meta[name]["lo"], meta[name]["hi"]), 1)
         keep = dict(v)
@@ -118,13 +176,19 @@ def build(original, classes_path, kit_path, templates_dir, matches_path, out):
             kit._notes.clear()
             _, theirs = cuts(kit, orig, name, cls)
             theirs = theirs * min(scale, 0.9 / max(np.abs(theirs).max(), 1e-9))
+            drums.level_voice(kit, orig, classes, name)  # same loudness rule as the chosen sample, same note levels
+            v["gain_db"] = round(v["gain_db"] + usual, 2)
+            kit._notes.clear()
+            tb = our_bars(kit, notes, name, pair)
+            tb = tb * min(bar_scale, 0.95 / max(np.abs(tb).max(), 1e-9))
             row["alts"].append(dict(sample=r["sample"], bank=r["bank"], settings=describe(v), distance=r["distance_db"],
-                                    file=write(out, "%s_alt%d" % (stem, k), theirs)))
+                                    file=write(out, "%s_alt%d" % (stem, k), theirs),
+                                    bars=write(out, "%s_bars_alt%d" % (stem, k), tb)))
         v.clear()
         v.update(keep)
         kit._notes.clear()
         rows.append(row)
-        print(stem, row["sample"], row["distance"], [a["sample"] for a in row["alts"]], flush=True)
+        print(stem, "bars", row["bars"], row["hits"], "hits", row["sample"], row["distance"], [a["sample"] for a in row["alts"]], flush=True)
     (out / "index.html").write_text(page(rows))
     return rows
 
@@ -139,22 +203,27 @@ def page(rows):
         dist = "template distance %.1f dB" % r["distance"] if r["distance"] is not None else "no template"
         choice = ['<label><input type="radio" name="pick-%s" value="" checked> keep %s</label>' % (r["name"], html.escape(r["sample"]))]
         alts = []
+        single = [player("Original hit", r["original"]), player("Our hit", r["ours"]), player("Original hit, ours, twice", r["ab"])]
         for a in r["alts"]:
             title = "%s (%s, %s, %.1f dB)" % (a["sample"], a["bank"], a["settings"], a["distance"])
-            alts.append(player("Other: " + title, a["file"]))
+            alts.append(player("Other, same bars: " + title, a["bars"]))
+            single.append(player("Hit of " + a["sample"], a["file"]))
             choice.append('<label><input type="radio" name="pick-%s" value="%s"> use %s</label>' % (
                 r["name"], html.escape(a["sample"] + " / " + a["bank"], quote=True), html.escape(a["sample"])))
         cards.append('''<section data-sound="%s">
 <h2>%s <small>%s</small></h2>
 <p class="m">%s, %s, %s. %s.</p>
 %s%s%s%s
+<details><summary>single hits</summary>%s</details>
 <div class="v">%s</div>
 %s
 <textarea placeholder="note" rows="2"></textarea>
 </section>''' % (
             r["name"], r["name"], html.escape(r["label"]), html.escape(r["sample"]), html.escape(r["bank"]),
             html.escape(r["settings"]), dist,
-            player("Original", r["original"]), player("Ours", r["ours"]), player("Original, ours, twice", r["ab"]), "".join(alts),
+            player("Original, bars %s, filtered to %s" % (r["bars"], r["band"]), r["bars_original"]),
+            player("Ours alone, same bars (%d hits)" % r["hits"], r["bars_ours"]),
+            player("Original, ours, original", r["bars_ab"]), "".join(alts), "".join(single),
             "".join('<label><input type="radio" name="verdict-%s" value="%s"> %s</label>' % (r["name"], w, w)
                     for w in ("good", "close", "wrong")),
             '<div class="v">%s</div>' % "".join(choice) if r["alts"] else ""))
@@ -172,12 +241,13 @@ section.good{border-color:#3a9a4a} section.close{border-color:#c9a227} section.w
 .m{margin:0 0 8px;color:#bbb;font-size:14px} .p{margin:6px 0} .p span{display:block;font-size:13px;color:#ccc}
 audio{width:100%;height:36px} .v{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .v label{background:#333;border-radius:8px;padding:8px 12px} textarea{width:100%;box-sizing:border-box;background:#111;color:#eee;border:1px solid #444;border-radius:8px;padding:8px;font:inherit}
+details{margin:6px 0} summary{color:#9bb8ff;font-size:14px;padding:6px 0}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#000;padding:10px;display:flex;gap:10px;justify-content:center;align-items:center}
 button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:#2f6fde;color:#fff} #clear{background:#555}
 #out{width:100%;box-sizing:border-box;display:none;margin-top:10px} #count{color:#aaa;font-size:14px}
 </style></head><body>
 <h1>t1 sample drums: review by ear</h1>
-<p class="m">Each row: one hit of the original, then our sample at the same loudness. Mark it, add a note, pick another sample if one is closer, then press "Copy all" and paste the text back.</p>
+<p class="m">Each row: two bars of the original filtered to the sound's band (other sounds in that band stay audible), then our sample alone on the same notes. Mark it, add a note, pick another sample if one is closer, then press "Copy all" and paste the text back.</p>
 @CARDS@
 <textarea id="out" rows="10" readonly></textarea>
 <div id="bar"><span id="count"></span><button id="copy">Copy all</button><button id="clear">Clear</button></div>
@@ -293,7 +363,7 @@ def serve(folder, port):
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "serve":
         serve(sys.argv[2], sys.argv[3])
-    elif len(sys.argv) == 7:
+    elif len(sys.argv) == 8:
         build(*sys.argv[1:])
     else:
         sys.exit(__doc__)
