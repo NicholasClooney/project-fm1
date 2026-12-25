@@ -63,6 +63,7 @@ Add an item with one command. `--ref` is played before A and B, `--default` appl
 python3 -I tools/queue_add.py --mission M95 --question "Which conga is closer to the original?" \
   --ref original.m4a --a ours.m4a --b other.m4a --default A --check "template distance 6.3 dB" --check-status pass
 python3 -I tools/queue_import_m95.py ~/Desktop/stone-age-listen/t1-v3.6-sampledrums/review   # M95's two-bar review as items
+python3 -I tools/queue_import_m95.py <review> --round r2   # after a rebuild: old items become superseded, hidden but kept
 ```
 
 Copy answers that have stood for 10 minutes into the [ear-verdict ledger](../stone-age-decode/docs/research/ear-verdicts.md), then commit the ledger:

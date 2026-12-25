@@ -15,6 +15,8 @@ All under `scratch/` (gitignored). Game audio never goes into Git.
 
 Files are append-only. The latest line for a target is its verdict; earlier lines stay as history.
 
+A queue line without an `id` is a supersede record, `{supersedes: [ids], reason, at}`: those items were replaced by a newer round. They stay in the file with their verdicts, and the page hides them unless "show superseded" is ticked. `tools/queue_import_m95.py <review> --round r2` writes one for M95's earlier drum items and adds the rebuilt ones as `m95-r2-...`.
+
 An item: `id`, `mission`, `question`, `default` (`A`, `B` or `same`), `files` (`a`, optional `b` and `ref`, each with `src`, `name`, `label`), `check` (`status`: `pass`, `fail` or `none`, and `text`), optional `owner` and `group`, `added`.
 
 A verdict line:
@@ -39,5 +41,6 @@ Start the server with `--notify-from <your agent name>` to also send each verdic
 ## Mistakes to avoid
 
 - Do not read a verdict as final within minutes of it: the user may change it. `tools/verdicts_settle.py` waits 10 minutes by default.
+- When a round is rebuilt, supersede its old items instead of editing or deleting lines.
 - One item asks one question. Add two items for two questions.
 - A round that fails its automatic check still goes on the queue, with `--check-status fail` and the result in `--check`.

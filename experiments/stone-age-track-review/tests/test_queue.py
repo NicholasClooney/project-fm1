@@ -195,6 +195,37 @@ class QueueFlow(unittest.TestCase):
         self.assertEqual(added[1]["files"]["b"]["label"], "Other: 808 Tom 5 & co")
         self.assertEqual(added[0]["check"]["text"], "Standard Tom 3. template distance 6.3 dB.")
 
+    def test_a_rebuilt_review_supersedes_the_old_items_and_keeps_their_verdicts(self):
+        review = self.dir / "review"
+        review.mkdir()
+        for name in ("01_low_bars_original", "01_low_bars_ours"):
+            (review / f"{name}.m4a").write_bytes(b"old")
+        player = '<div class="p"><span>{}</span><audio controls preload="none" src="{}.m4a"></audio></div>'
+        page = ('<section data-sound="low">\n<h2>low <small>Low hand drum</small></h2>\n<p class="m">{}</p>\n'
+                + player.format("Original, bars {}", "01_low_bars_original")
+                + player.format("Ours", "01_low_bars_ours") + "\n</section>")
+        (review / "index.html").write_text(page.format("distance 6.3 dB", "1-2"))
+        queue_import_m95.import_review(review, self.data, now=self.clock)
+        self.add("--id", "other-question")  # the same mission's other items are left alone
+        self.serve()
+        self.post({"target": "m95-low", "verdict": "A", "note": "heard before the fix"})
+
+        (review / "01_low_bars_ours.m4a").write_bytes(b"new")
+        (review / "index.html").write_text(page.format("distance 4.0 dB", "22-23"))
+        self.clock.advance(600)
+        added = queue_import_m95.import_review(review, self.data, round_name="r2", now=self.clock)
+        self.assertEqual([i["id"] for i in added], ["m95-r2-low"])
+        items = {i["id"]: i for i in self.queue()["items"]}
+        self.assertEqual(list(items), ["m95-low", "other-question", "m95-r2-low"])  # nothing was removed
+        self.assertEqual(items["m95-low"]["superseded"],
+                         {"reason": "replaced by round r2", "at": "2026-12-25T08:10:00Z"})
+        self.assertEqual(items["m95-low"]["verdict"]["note"], "heard before the fix")
+        self.assertIsNone(items["other-question"]["superseded"])
+        self.assertIsNone(items["m95-r2-low"]["superseded"])
+        self.assertEqual(items["m95-r2-low"]["files"]["a"]["label"], "Original, bars 22-23")
+        self.assertEqual(self.get("/queue-data/" + items["m95-r2-low"]["files"]["b"]["src"])[1], b"new")
+        self.assertEqual(self.get("/queue-data/" + items["m95-low"]["files"]["b"]["src"])[1], b"old")
+
     def test_tmux_notes_are_optional(self):
         calls = []
         row = {"target": "x", "verdict": "A", "owner": "worker-1", "mission": "M95", "kind": "item", "note": "ok"}

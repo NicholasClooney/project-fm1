@@ -69,11 +69,13 @@
   function itemCard(item) {
     var verdict = verdictOf(item.id, item.verdict);
     var failed = item.check && item.check.status === "fail";
-    var card = el("article", { class: "card" + (verdict ? " answered" : "") + (failed ? " failed" : ""), "data-item": item.id });
+    var card = el("article", { class: "card" + (verdict ? " answered" : "") + (failed ? " failed" : "") +
+      (item.superseded ? " superseded" : ""), "data-item": item.id });
     card.appendChild(el("div", { class: "meta" }, [
       el("span", { class: "chip", text: item.mission }), el("span", { text: item.id })
     ]));
     card.appendChild(el("p", { class: "q", text: item.question }));
+    if (item.superseded) card.appendChild(el("p", { class: "check", text: "Superseded: " + (item.superseded.reason || "a newer round replaced this") }));
     if (item.check && (item.check.text || item.check.status !== "none")) {
       var word = failed ? "Automatic check failed" : item.check.status === "pass" ? "Automatic check passed" : "Automatic check";
       card.appendChild(el("p", { class: "check " + item.check.status, text: word + (item.check.text ? ": " + item.check.text : "") }));
@@ -115,6 +117,7 @@
     var root = $("items"), showAnswered = $("show-answered").checked, lastGroup = null, shown = 0;
     root.textContent = "";
     state.items.forEach(function (item) {
+      if (item.superseded && !$("show-superseded").checked) return;
       if (!showAnswered && verdictOf(item.id, item.verdict)) return;
       var group = item.mission + (item.group ? " · " + item.group : "");
       if (group !== lastGroup) { root.appendChild(el("h2", { class: "group", text: group })); lastGroup = group; }
@@ -218,8 +221,10 @@
   }
 
   function count() {
-    var waiting = state.items.filter(function (item) { return !verdictOf(item.id, item.verdict); }).length;
-    $("count").textContent = waiting + " waiting, " + (state.items.length - waiting) + " answered";
+    var live = state.items.filter(function (item) { return !item.superseded; });
+    var waiting = live.filter(function (item) { return !verdictOf(item.id, item.verdict); }).length;
+    var old = state.items.length - live.length;
+    $("count").textContent = waiting + " waiting, " + (live.length - waiting) + " answered" + (old ? ", " + old + " superseded" : "");
     var track = trackId && state.entrances[trackId];
     if (track) {
       var done = track.entrances.filter(function (e) { return verdictOf(trackId + "/" + e.id, e.verdict); }).length;
@@ -231,7 +236,8 @@
     var lines = ["Listening queue verdicts"];
     state.items.forEach(function (item) {
       var v = verdictOf(item.id, item.verdict);
-      lines.push(item.mission + " " + item.id + ": " + (v ? v.verdict : "no answer (default " + item.default + ")") +
+      if (item.superseded && !v) return;
+      lines.push((item.superseded ? "(superseded) " : "") + item.mission + " " + item.id + ": " + (v ? v.verdict : "no answer (default " + item.default + ")") +
         (v && v.note ? " | " + v.note.replace(/\s+/g, " ") : ""));
     });
     Object.keys(state.entrances).forEach(function (id) {
@@ -270,6 +276,7 @@
   $("tab-queue").addEventListener("click", function () { show("queue"); });
   $("tab-entrances").addEventListener("click", function () { show("entrances"); });
   $("show-answered").addEventListener("change", renderItems);
+  $("show-superseded").addEventListener("change", renderItems);
   $("track").addEventListener("change", function () { trackId = this.value; renderEntrances(); count(); });
   $("whole").addEventListener("timeupdate", function () {
     var head = $("head"), track = trackId && state.entrances[trackId];

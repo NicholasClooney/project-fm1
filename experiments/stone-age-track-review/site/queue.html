@@ -43,6 +43,7 @@ nav button[aria-pressed="true"] { background: var(--action); color: var(--action
 .card.answered { border-left-color: var(--ok); }
 .card.failed { border-left-color: var(--bad); }
 .card.answered.failed { border-left-color: var(--ok); }
+.card.superseded { opacity: .55; border-left-style: dashed; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 500 12px var(--mono); color: var(--muted); }
 .chip { border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; background: var(--surface-2); color: var(--ink-2); }
 .q { margin: 6px 0 8px; font-size: 16px; font-weight: 600; }
@@ -105,6 +106,7 @@ audio { width: 100%; height: 38px; }
 </div>
 <div id="bar">
   <label><input type="checkbox" id="show-answered" checked> show answered</label>
+  <label><input type="checkbox" id="show-superseded"> show superseded</label>
   <button id="copy">Copy all</button>
 </div>
 <script src="queue.js"></script>

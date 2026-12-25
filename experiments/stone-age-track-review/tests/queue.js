@@ -14,6 +14,8 @@ const queue = () => ({
     { id: 'm95-low-alt1', mission: 'M95', group: 'low', question: 'Which is closer?', default: 'A',
       check: { status: 'none', text: '' },
       files: { ref: file, a: file, b: file }, verdict: { target: 'm95-low-alt1', verdict: 'A', note: 'keep', at: '2026-12-25T08:00:00Z' } },
+    { id: 'm95-old', mission: 'M95', group: 'low', question: 'Old round?', default: 'A', check: { status: 'none', text: '' },
+      files: { a: file }, verdict: null, superseded: { reason: 'replaced by round r2', at: '2026-12-25T08:10:00Z' } },
     { id: 'm90-hit', mission: 'M90', group: '', question: 'Does the hit sound right?', default: 'A',
       check: { status: 'pass', text: 'score 98%' }, files: { a: file }, verdict: null }
   ],
@@ -52,7 +54,14 @@ async function main() {
   let { window, document, posts, settle } = await open(server);
 
   // Everything waiting is on one list, grouped by mission, with its question, default and files.
-  assert.equal(document.getElementById('count').textContent, '2 waiting, 1 answered');
+  // Items a newer round replaced are counted apart and hidden until asked for.
+  assert.equal(document.getElementById('count').textContent, '2 waiting, 1 answered, 1 superseded');
+  assert.equal(card(document, 'm95-old'), null);
+  document.getElementById('show-superseded').click();
+  assert(card(document, 'm95-old').classList.contains('superseded'));
+  assert.equal(card(document, 'm95-old').querySelector('.check').textContent, 'Superseded: replaced by round r2');
+  document.getElementById('show-superseded').click();
+  assert.equal(card(document, 'm95-old'), null);
   assert.deepEqual([...document.querySelectorAll('.group')].map(h => h.textContent), ['M95 · low', 'M90']);
   const low = card(document, 'm95-low');
   assert.equal(low.querySelector('.q').textContent, 'Is ours the same?');
@@ -76,7 +85,7 @@ async function main() {
   await settle();
   assert.deepEqual(posts, [{ target: 'm95-low', verdict: 'B', note: '低音不够 deep' }]);
   assert.equal(low.querySelector('.state').textContent, 'Saved: B at 09:30 UTC');
-  assert.equal(document.getElementById('count').textContent, '1 waiting, 2 answered');
+  assert.equal(document.getElementById('count').textContent, '1 waiting, 2 answered, 1 superseded');
   // Editing the note afterwards sends it with the same answer.
   low.querySelector('.note').value = 'changed';
   low.querySelector('.note').dispatchEvent(new window.Event('change'));

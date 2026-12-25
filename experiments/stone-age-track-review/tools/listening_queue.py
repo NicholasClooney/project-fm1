@@ -7,7 +7,8 @@ Everything lives under one data directory (default scratch/queue, never in Git):
     entrances/<track>/   entrance candidates and clips, written by entrances.py
     verdicts.jsonl       one verdict per line, appended by the page's server
 
-Files are append-only. The latest verdict for an item wins.
+Files are append-only. The latest verdict for an item wins. A queue line without an
+`id` is a supersede record: it names items that a newer round replaced.
 """
 import json
 import re
@@ -61,6 +62,30 @@ def one_line(text, limit=2000):
     return re.sub(r"\s+", " ", str(text or "")).strip()[:limit]
 
 
+def load_items(data_dir):
+    """Every item ever added, oldest first, each marked with what superseded it, if anything."""
+    items, replaced = [], {}
+    for row in read_jsonl(Path(data_dir) / "queue.jsonl"):
+        if "id" in row:
+            items.append(row)
+        else:
+            for item_id in row.get("supersedes", []):
+                replaced[item_id] = {"reason": row.get("reason", ""), "at": row.get("at", "")}
+    for item in items:
+        item["superseded"] = replaced.get(item["id"])
+    return items
+
+
+def supersede(data_dir, item_ids, reason, *, now=time.time):
+    """Mark items as replaced by a newer round. They stay in the file, with their verdicts."""
+    live = {item["id"] for item in load_items(data_dir) if not item["superseded"]}
+    item_ids = [item_id for item_id in item_ids if item_id in live]
+    if item_ids:
+        append_jsonl(Path(data_dir) / "queue.jsonl",
+                     {"supersedes": item_ids, "reason": one_line(reason, 200), "at": utc_stamp(now())})
+    return item_ids
+
+
 def add_item(data_dir, *, mission, question, a, b=None, ref=None, default="A", check=None,
              check_status="none", owner=None, label_a=None, label_b=None, label_ref=None,
              group=None, item_id=None, now=time.time):
@@ -76,7 +101,7 @@ def add_item(data_dir, *, mission, question, a, b=None, ref=None, default="A", c
         raise QueueError("check status must be pass, fail or none")
     if default == "B" and not b:
         raise QueueError("default B needs a B file")
-    existing = {row["id"] for row in read_jsonl(data_dir / "queue.jsonl")}
+    existing = {row["id"] for row in load_items(data_dir)}
     if item_id is None:
         base = f"{slug(mission)}-{slug(question)}"
         item_id, n = base, 2
@@ -110,6 +135,7 @@ def add_item(data_dir, *, mission, question, a, b=None, ref=None, default="A", c
         "owner": one_line(owner, 80), "group": one_line(group, 80), "added": utc_stamp(now()),
     }
     append_jsonl(data_dir / "queue.jsonl", item)
+    item["superseded"] = None
     return item
 
 
@@ -137,7 +163,7 @@ def latest_verdicts(rows):
 def queue_state(data_dir, verdicts_path):
     """What the page shows: items and entrance candidates, each with its latest verdict."""
     latest = latest_verdicts(read_jsonl(verdicts_path))
-    items = read_jsonl(Path(data_dir) / "queue.jsonl")
+    items = load_items(data_dir)
     for item in items:
         item["verdict"] = latest.get(item["id"])
     tracks = load_entrances(data_dir)
@@ -174,7 +200,7 @@ def record_verdict(data_dir, verdicts_path, payload, *, now=time.time):
         row["mission"] = track.get("mission", "")
         row["owner"] = track.get("owner", "")
     else:
-        item = next((i for i in read_jsonl(Path(data_dir) / "queue.jsonl") if i["id"] == target), None)
+        item = next((i for i in load_items(data_dir) if i["id"] == target), None)
         if item is None:
             raise QueueError(f"unknown item: {target}")
         if verdict not in ITEM_VERDICTS or (verdict == "B" and "b" not in item["files"]):
