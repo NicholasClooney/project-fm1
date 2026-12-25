@@ -62,4 +62,4 @@ Decided 2026-12-25, after the process review (branch `m97/process-review`, not l
 - Answers come as buttons: A, B or same, plus a note.
 - A round that fails the automatic checks is still shown to the user.
 - A listening session about every half day is fine.
-- A listening-queue page is approved. It starts after the user has used M95's two-bar page. Not started.
+- A listening-queue page is approved. Built 2026-12-25 (M99) in stone-age-track-review: its answers are copied here by `tools/verdicts_settle.py` into a "Listening queue" table. Not yet used by the user.

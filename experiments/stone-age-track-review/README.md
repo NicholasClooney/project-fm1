@@ -49,6 +49,39 @@ At 900 px and above the notes panel scrolls independently beside the timeline. O
 
 Export all as JSON includes completed notes for the selected track. The file has a `track` ID and a `notes` array. Each item includes `seconds`, one-based `bar` (null without a grid), `kind` (`part` or `note`) and `text`. Import into the matching track to merge entries. Reimporting skips matching kind, time, text, lane and note. Browser storage is separate for each address, including the port.
 
+## Listening queue
+
+One list of everything waiting for the ear, on the same site at `queue.html`. Each item has its mission, one question, a default, files to play and A / B / same buttons with an optional note. Each answer is saved at once to `scratch/verdicts.jsonl` by the page's own server, so nothing is pasted back. Copy all remains as a fallback. Audio and verdicts stay in `scratch/`, out of Git.
+
+```sh
+python3 -I tools/queue_server.py --bind 127.0.0.1 --port 8799   # then open http://127.0.0.1:8799/queue.html
+```
+
+Add an item with one command. `--ref` is played before A and B, `--default` applies if no answer comes, and a round that failed its automatic check is still added, with `--check-status fail`:
+
+```sh
+python3 -I tools/queue_add.py --mission M95 --question "Which conga is closer to the original?" \
+  --ref original.m4a --a ours.m4a --b other.m4a --default A --check "template distance 6.3 dB" --check-status pass
+python3 -I tools/queue_import_m95.py ~/Desktop/stone-age-listen/t1-v3.6-sampledrums/review   # M95's two-bar review as items
+```
+
+Copy answers that have stood for 10 minutes into the [ear-verdict ledger](../stone-age-decode/docs/research/ear-verdicts.md), then commit the ledger:
+
+```sh
+python3 -I tools/verdicts_settle.py --dry-run
+python3 -I tools/verdicts_settle.py
+```
+
+### Entrance marks
+
+The Entrances tab shows where the agent thinks a new sound enters, on a timeline with a clip of the moment and a clip of only the new bands. Answer each with New instrument, Same as an earlier one (pick which) or Not new, and name it if you like. Build the marks for a track from its wav (needs numpy, see the venv above):
+
+```sh
+scratch/venv/bin/python -I tools/entrances.py ../../scratch/stoneage-orig/sabgm_t0.wav --track t0 --bar-seconds 2.4485
+```
+
+File formats, endpoints and the optional tmux-ask note are in [docs/technical/listening-queue.md](docs/technical/listening-queue.md). How the marks did on t0 is in [docs/research/entrance-marks-t0.md](docs/research/entrance-marks-t0.md).
+
 ## Test changes
 
 Use Node.js, ffmpeg and the restored v3.4 files. All checks run headlessly with a simulated audio clock.
@@ -62,6 +95,8 @@ scratch/node_modules/.bin/playwright install chromium --only-shell
 (cd tests && NODE_PATH="$PWD/../scratch/node_modules" node --expose-gc perf.js)
 (cd tests && NODE_PATH="$PWD/../scratch/node_modules" node markers.js)
 (cd tests && NODE_PATH="$PWD/../scratch/node_modules" node panel.js)
+(cd tests && NODE_PATH="$PWD/../scratch/node_modules" node queue.js)
+scratch/venv/bin/python -I -m unittest discover -s tests -p 'test_*.py'   # queue and entrance marks; jsdom and numpy only
 # With all ten originals built
 (cd tests && NODE_PATH="$PWD/../scratch/node_modules" node markers.js ../scratch/site)
 ```
