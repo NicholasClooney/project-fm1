@@ -1,0 +1,43 @@
+{
+ "about": "Parts for tools/check_part.py: a part is a frequency band over a range of bars. Text only. Bar length, sections and originals come from pairs.json; the audio is local (scratch/calibration-set). 'catalogue' lists hits of the original where a sound plays alone (bar from 1, step from 0 on the swung sixteenth grid, length in seconds), from the hit catalogue of the t1 drum work. 'runs' are the versions docs/research/part-check-results.md reports.",
+ "tracks": {
+  "t1": {"parts": {
+   "sub": {"label": "bottom of the low drum, kick from bar 21; drum-only bars, elsewhere the bass fills this band", "kind": "drum", "band": [30, 88], "bars": "1-4,21-28", "solo_bars": "1-4,21-28",
+           "catalogue": [{"sound": "kick", "bar": 21, "step": 0, "len": 0.17}]},
+   "low-drum": {"label": "low hand drum", "kind": "drum", "band": [30, 260], "bars": "1-28", "solo_bars": "1-4,21-28",
+           "catalogue": [{"sound": "low", "bar": 1, "step": 7, "len": 0.29}]},
+   "mid-drums": {"label": "conga and tuned drums", "kind": "drum", "band": [200, 800], "bars": "1-28", "solo_bars": "1-4,21-28",
+           "catalogue": [{"sound": "conga", "bar": 2, "step": 6, "len": 0.17, "lo": 250, "hi": 3000},
+                         {"sound": "tomd", "bar": 2, "step": 2, "len": 0.17, "lo": 250, "hi": 3000}]},
+   "slap-ring": {"label": "slap and ringing hand drums", "kind": "drum", "band": [330, 3300], "bars": "1-28", "solo_bars": "1-4,21-28",
+           "catalogue": [{"sound": "slap", "bar": 2, "step": 1, "len": 0.115, "lo": 350, "hi": 11000},
+                         {"sound": "ringa", "bar": 1, "step": 9, "len": 0.115},
+                         {"sound": "ringb", "bar": 2, "step": 7, "len": 0.17, "lo": 450}]},
+   "hat": {"label": "hat and shaker", "kind": "drum", "band": [1500, 11000], "bars": "1-28", "solo_bars": "1-4,21-28"},
+   "hat2": {"label": "second hat", "kind": "drum", "band": [7000, 11000], "bars": "1-28", "solo_bars": "1-4,21-28"},
+   "bass": {"label": "bar-start bass and low keyboard", "kind": "pitched", "band": [30, 165], "bars": "5-20"}
+  }},
+  "t0": {"parts": {
+   "deep-drum": {"label": "deep drum", "kind": "drum", "band": [30, 165], "bars": "1-29"},
+   "low-mid": {"label": "hand drums, plucked string from bar 13", "kind": "drum", "band": [165, 430], "bars": "1-29"},
+   "lead": {"label": "lead", "kind": "pitched", "band": [430, 1150], "bars": "5-12"},
+   "mallet": {"label": "struck metal mallet", "kind": "pitched", "band": [430, 1150], "bars": "13-20", "melody_notes": 23},
+   "mid-ending": {"label": "whoops and the mallet's last notes", "kind": "pitched", "band": [430, 1150], "bars": "21-28"},
+   "upper-mid": {"label": "1.15 to 3 kHz", "kind": "drum", "band": [1150, 3000], "bars": "1-29"},
+   "highs": {"label": "3 to 6 kHz", "kind": "drum", "band": [3000, 6000], "bars": "1-29"},
+   "shaker": {"label": "shaker", "kind": "drum", "band": [6000, 11000], "bars": "1-29"}
+  }}
+ },
+ "runs": [
+  {"id": "t1-v3.5", "track": "t1", "file": "t1_v3.5.wav", "original_audio": {"all": "1-4,21-28"}, "ear": "\"Sounds right now\""},
+  {"id": "t1-v3.5-syx", "track": "t1", "file": "t1_v3.5_syx_bass.wav", "original_audio": {"all": "1-4,21-28"}, "ear": "\"sounds exactly like og\""},
+  {"id": "t1-v3.4", "track": "t1", "file": "t1_v3.4_reconstructed.wav", "original_audio": {"all": "1-4,21-28"}, "ear": "bass run \"muddy and also a little bit noisy\" (reconstruction)"},
+  {"id": "t1-v3.6-slices", "track": "t1", "file": "t1_v3.6_slice_drums.wav", "original_audio": {"all": "1-4,21-28"}, "ear": "not heard"},
+  {"id": "t1-v3.6-synth-r1", "track": "t1", "file": "t1_v3.6_synth_drums_r1.wav", "original_audio": {}, "ear": "\"pretty bad\""},
+  {"id": "t1-v3.6-synth-r14", "track": "t1", "file": "t1_v3.6_synth_drums_r14.wav", "original_audio": {}, "ear": "\"感觉 t3.6+ 也不怎么行\""},
+  {"id": "t1-v3.6-m95-samples", "track": "t1", "file": "t1_v3.6_m95_sample_drums.wav", "original_audio": {}, "ear": "low drum, bars 1-2: hits of the original are missing"},
+  {"id": "t1-m95-drum-layer", "track": "t1", "file": "t1_m95_sample_drum_layer.wav", "stem": true, "original_audio": {}, "ear": "low drum, bars 1-2: hits of the original are missing"},
+  {"id": "t0-v2", "track": "t0", "file": "t0_v2.wav", "original_audio": {"all": "1-4,21-29"}, "note_count": {"mallet": 289}, "ear": "much better than v3; mallet from bar 13 \"quite far off in pitch\""},
+  {"id": "t0-v3", "track": "t0", "file": "t0_v3.wav", "original_audio": {"all": "1-4,29"}, "note_count": {"mallet": 23}, "ear": "worse than v2 as a whole"}
+ ]
+}

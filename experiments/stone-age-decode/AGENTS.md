@@ -25,6 +25,7 @@ Decoding the Stone Age Online shortlist tracks into notes, parts and instruments
 
 - The tone score does not hear what the user hears. A new version goes to the user as an original-then-recreation comparison; never report a score as proof.
 - Score a render with `tools/ear_score.py score` (higher is closer; it needs the bars that play the recording and leaves them out). It is a filter tested on six ear-ranked pairs, not proof; `tone.py` ranks pairs against the ear. Add each new verdict as a pair: [docs/research/score-calibration.md](docs/research/score-calibration.md).
+- Before a file goes to the user, run `tools/check_part.py check` on it: pass or fail per part with reasons, among them every missing or extra hit with bar and step. A failed round is still shown to the user, with the list. A pass is not proof: [docs/research/part-check-results.md](docs/research/part-check-results.md).
 - Build parts, then instruments, then the scoring loop. Never ship an automatic resynthesis as a version.
 - Listening order per track: the instrument list, then single hits or notes, then one part, then the whole track. Do not build a later step before the earlier one has a verdict.
 - Each listening file changes one thing and asks one question, with a default that applies if no answer comes.
