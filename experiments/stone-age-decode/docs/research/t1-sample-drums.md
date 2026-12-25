@@ -85,6 +85,7 @@ Everything the user said after listening, oldest first, in the form of `docs/res
 |---|---|---|---|---|
 | 2026-12-25, about 08:00 | review page, single hits per sound | one isolated hit is too hard to judge; each row needs 1 to 2 bars of the sound in its real rhythm | two-bar clips per row | main relay |
 | 2026-12-25, about 08:19 | review page, row "low", bars 1-2: original filtered to 30-260 Hz, then our low voice alone | our sample version has fewer hits than the original | hit count below; clips now play the whole kit in the band; hits added to the note list | main relay |
+| 2026-12-25, before 14:08 | the sample drums with the added hits (the relay does not say whether the review page or the mix) | "yeah nah... feeling a bit off." | not accepted; no further round | main relay |
 
 ## Hit count against the original
 
@@ -129,7 +130,7 @@ The out folder holds game audio: keep it outside the repository. `serve` listens
 
 ## Not done
 
-- The user has judged one row of the review page so far ([ear verdicts](#ear-verdicts)); nobody has listened to the mix with the added hits. The listening files (original then ours, per sound and for the mix) are outside the repository because they hold game audio.
+- Not accepted by ear: after the added hits the user still found it "a bit off" ([ear verdicts](#ear-verdicts)), and the work stopped there. The listening files (original then ours, per sound and for the mix) are outside the repository because they hold game audio.
 - The hat and the shaker are fitted up to 12 dB above their catalogued hits on some steps; these may be a second, louder cymbal sound that the pattern does not tell apart.
 - lowglide, swoop, tone240 and the roll have no template. Their pitch and decay settings come from measurements of single hits of the original.
 - The pattern and the levels of bars 5 to 20 are fitted to the slice layer, which also holds the pitched parts under the drums.
