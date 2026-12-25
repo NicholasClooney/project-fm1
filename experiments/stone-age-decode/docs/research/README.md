@@ -4,3 +4,4 @@
 - [../../handover/RESEARCH_LOG.md](../../handover/RESEARCH_LOG.md): the day's full record: timeline, what the user's ear caught, mistakes, scores per version, the survey of shared instruments.
 - [mac-restore-check.md](mac-restore-check.md): first restore on macOS, with the scores and hashes it produced.
 - [t1-bass-from-syx.md](t1-bass-from-syx.md): t1 v3.5's FM1 bass rendered from the voice file with a fixed level, and how it measures against the cached render.
+- [ear-verdicts.md](ear-verdicts.md): the ledger of everything the user said after listening, per track, with sources and the list of work not yet heard.
