@@ -20,3 +20,4 @@ Ideas the user raised, taken from the handover's record of 2026-12-23 and added 
 | Rebuild the drums as notes instead of reusing slices of the recording | open | needed before any recreation can be published |
 | Publish transcriptions and the t1 v3.5 simulator bass | done | JSON in Git, binaries in LFS, recordings and pickles kept local |
 | Turn the music reverse-engineering into its own project, with this video as a demo to learn from: https://youtu.be/Ct6BUPvE2sM | idea | raised by the user 2026-12-24; not started, the video was not watched by an agent |
+| More showcase candidates for the music reverse-engineering project: "a2o lite neon" and https://youtu.be/C32XiyRpUtI | idea | raised by the user 2026-12-25 with the own-project row above; not looked into yet, video not watched by an agent |
