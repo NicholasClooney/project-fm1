@@ -1,5 +1,67 @@
 # Changelog
 
+## Stone Age t0: whoops extracted from the original, with leak numbers
+
+`v0.128.0` · 2026-12-24 · Feature
+
+- `tools/t0_whoops_extract.py` cuts the vocal-like whoops of bars 21 to 28 from the original three ways
+  (Demucs vocals stem, the stem with a band limit and a gate, the stem cleaned with v3's drums as a model)
+  and writes listening files, including v3 with the cleanest whoops added.
+- Each method gets one leak number: what is left of the drums and the mallet against the whoops' own
+  level. The stem cleaned with v3's drums is cleanest at -22.4 dB (plain stem -14.1 dB).
+- Pending the user's ear; t0 v3 itself is unchanged and no audio is committed.
+
+## Stone Age t0 v3: right instruments, no whoops
+
+`v0.127.0` · 2026-12-24 · Feature
+
+- t0 v3 has four pitched parts with their own voices: the flute-like lead, a new struck mallet (near pure
+  tone with a pulse), a new plucked string part and the deep tuned drum as a bass line.
+- The drum layer is cut only from the original's bars 1 to 4, so the vocal-like whoops are gone everywhere;
+  `tools/t0_vocal_check.py` measures them at chance level in v3 (v2: full level).
+- `tools/t0_v3.py`, `t0_v3_export.py` and `t0_v3_score.py` render, export and score it; the note list and
+  MIDI are in `t0/v3/`. v3 is pending review by ear.
+- On the handover score (higher is closer, 100 % = the original against its own repeat) v3 is below v2 in
+  every section: 70.5 % against 102.4 % overall.
+
+## Stone Age t0 long-triangle snippets start in the right place
+
+`v0.126.1` · 2026-12-23 · Fix
+
+- `tools/t0_marker_check.py` now cuts the two long-triangle snippets from 60.2 to 64.2 s, so they hold
+  the whole tone of bar 26 instead of its last second.
+- Whether that tone is the triangle or part of the mallet's long note is still open.
+
+## t0 marker check as Track review notes
+
+`v0.126.0` · 2026-12-23 · Feature
+
+- `experiments/stone-age-decode/tools/t0_agent_markers.py` writes the t0 marker check as 13 notes the
+  Track review page imports on t0's Original version, plus the same list as its "Copy all" text.
+- The user's ear settled four doubtful spots: the held C is the flute's last note, marker 6 is the mallet,
+  the on-beat strokes are the same shaker and the deep drum does not change.
+- The long tone in bar 26 was listed at the wrong time and is re-measured; whether it is the triangle,
+  and what to do with the vocal, are still open.
+
+## t0 marker check
+
+`v0.125.0` · 2026-12-23 · Feature
+
+- The user's 8 ear markers for t0 are checked against the audio: t0 has eight instruments, not ten.
+  The shaker enters at 5.22 s, and marker 4 is the same hand drums playing a fill.
+- `tools/t0_marker_check.py` cuts a snippet for each doubtful spot and a rough FM sketch of the vocal whoops.
+- The vocal is rated possible with effort, not easy. No doubtful spot has been judged by ear yet.
+
+## Stone Age t0 instrument split
+
+`v0.124.0` · 2026-12-23 · Feature
+
+- `experiments/stone-age-decode/tools/t0_instrument_clips.py` cuts 26 local listening clips for t0's ten
+  sounds (original, Demucs stem, band-limited) with an index page; the inventory is in
+  `docs/research/t0-instrument-split.md`.
+- The names are measured guesses not yet confirmed by ear, the drum loop is not split hit by hit,
+  and t0 itself is not rebuilt.
+
 ## Missing hits in t1's sample drums
 
 `v0.123.1` · 2026-12-25 · Fix
@@ -142,74 +204,6 @@
 - Tap New part here or press M to mark an entrance without pausing. Edit markers and exchange per-track notes as JSON.
 - Add note opens at the playhead. Enter saves, Escape cancels, and Space controls playback outside text fields.
 - Build the ten original recordings locally from private WAV files. Tracks without a bar grid show seconds only.
-
-||||||| parent of 5f3b526 (feat(stone-age-decode): split t0 into instruments with listening clips)
-||||||| parent of c3ff607 (feat(stone-age-decode): check the t0 ear markers and cut the doubtful spots)
-||||||| parent of b1561a2 (feat(stone-age-decode): write the t0 marker check as Track review notes)
-||||||| parent of 54836cd (fix(stone-age-decode): cut the long-triangle snippets from the start of bar 26)
-||||||| parent of 8ecabe7 (feat(stone-age-decode): rebuild t0 as v3 without the whoops)
-||||||| parent of 0f41161 (feat(stone-age-decode): extract the t0 whoops three ways and measure the leak)
-## Stone Age t0: whoops extracted from the original, with leak numbers
-
-`v0.115.0` · 2026-12-24 · Feature
-
-- `tools/t0_whoops_extract.py` cuts the vocal-like whoops of bars 21 to 28 from the original three ways
-  (Demucs vocals stem, the stem with a band limit and a gate, the stem cleaned with v3's drums as a model)
-  and writes listening files, including v3 with the cleanest whoops added.
-- Each method gets one leak number: what is left of the drums and the mallet against the whoops' own
-  level. The stem cleaned with v3's drums is cleanest at -22.4 dB (plain stem -14.1 dB).
-- Pending the user's ear; t0 v3 itself is unchanged and no audio is committed.
-
-## Stone Age t0 v3: right instruments, no whoops
-
-`v0.114.0` · 2026-12-24 · Feature
-
-- t0 v3 has four pitched parts with their own voices: the flute-like lead, a new struck mallet (near pure
-  tone with a pulse), a new plucked string part and the deep tuned drum as a bass line.
-- The drum layer is cut only from the original's bars 1 to 4, so the vocal-like whoops are gone everywhere;
-  `tools/t0_vocal_check.py` measures them at chance level in v3 (v2: full level).
-- `tools/t0_v3.py`, `t0_v3_export.py` and `t0_v3_score.py` render, export and score it; the note list and
-  MIDI are in `t0/v3/`. v3 is pending review by ear.
-- On the handover score (higher is closer, 100 % = the original against its own repeat) v3 is below v2 in
-  every section: 70.5 % against 102.4 % overall.
-
-## Stone Age t0 long-triangle snippets start in the right place
-
-`v0.113.1` · 2026-12-23 · Fix
-
-- `tools/t0_marker_check.py` now cuts the two long-triangle snippets from 60.2 to 64.2 s, so they hold
-  the whole tone of bar 26 instead of its last second.
-- Whether that tone is the triangle or part of the mallet's long note is still open.
-
-## t0 marker check as Track review notes
-
-`v0.113.0` · 2026-12-23 · Feature
-
-- `experiments/stone-age-decode/tools/t0_agent_markers.py` writes the t0 marker check as 13 notes the
-  Track review page imports on t0's Original version, plus the same list as its "Copy all" text.
-- The user's ear settled four doubtful spots: the held C is the flute's last note, marker 6 is the mallet,
-  the on-beat strokes are the same shaker and the deep drum does not change.
-- The long tone in bar 26 was listed at the wrong time and is re-measured; whether it is the triangle,
-  and what to do with the vocal, are still open.
-
-## t0 marker check
-
-`v0.112.0` · 2026-12-23 · Feature
-
-- The user's 8 ear markers for t0 are checked against the audio: t0 has eight instruments, not ten.
-  The shaker enters at 5.22 s, and marker 4 is the same hand drums playing a fill.
-- `tools/t0_marker_check.py` cuts a snippet for each doubtful spot and a rough FM sketch of the vocal whoops.
-- The vocal is rated possible with effort, not easy. No doubtful spot has been judged by ear yet.
-
-## Stone Age t0 instrument split
-
-`v0.111.0` · 2026-12-23 · Feature
-
-- `experiments/stone-age-decode/tools/t0_instrument_clips.py` cuts 26 local listening clips for t0's ten
-  sounds (original, Demucs stem, band-limited) with an index page; the inventory is in
-  `docs/research/t0-instrument-split.md`.
-- The names are measured guesses not yet confirmed by ear, the drum loop is not split hit by hit,
-  and t0 itself is not rebuilt.
 
 ## Smoother track review playback
 
