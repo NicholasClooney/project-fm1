@@ -348,8 +348,21 @@ def cmd_match(a):
         out_path.write_text(json.dumps(result, indent=1) + "\n")
 
 
+def voice_distance(kit, sound, template, lo, hi):
+    """Distance in dB of a kit voice as it plays (shift, decay, filters, offset) to its sound's template."""
+    v = kit.voices[sound]
+    target = template_44k(template)
+    feats = Features(len(target), lo, min(hi, 10800))
+    at = 2 * TEMPLATE_PRE + int(round(v.get("offset_ms", 0.0) / 1000 * SR))
+    x = np.zeros(len(target))
+    smp = kit.sample(v["bank"], v["sample"])
+    x[at:] = shape(smp.play(v["shift_st"], len(target) - at, v.get("glide")), v.get("decay"), v.get("highpass"),
+                   v.get("lowpass"), v.get("release"))
+    return feats.distance(feats.of(target), feats.of(x))[0]
+
+
 def cmd_check(a):
-    """Each kit voice as it plays (shift, decay, filters, offset) against its sound's template."""
+    """Each kit voice against its sound's template."""
     kit = Kit(a.kit)
     folder = Path(a.templates)
     templates = np.load(folder / "templates.npz")
@@ -358,15 +371,8 @@ def cmd_check(a):
         v = kit.voices.get(sound)
         if v is None:
             continue
-        target = template_44k(templates[sound])
         lo, hi = meta[sound]["lo"], min(meta[sound]["hi"], 10800)
-        feats = Features(len(target), lo, hi)
-        at = 2 * TEMPLATE_PRE + int(round(v.get("offset_ms", 0.0) / 1000 * SR))
-        x = np.zeros(len(target))
-        smp = kit.sample(v["bank"], v["sample"])
-        x[at:] = shape(smp.play(v["shift_st"], len(target) - at, v.get("glide")), v.get("decay"), v.get("highpass"),
-                       v.get("lowpass"), v.get("release"))
-        d, _ = feats.distance(feats.of(target), feats.of(x))
+        d = voice_distance(kit, sound, templates[sound], lo, hi)
         print("  %-7s %5.2f dB  %5d-%5d Hz  %-18s %-20s %+6.2f st" % (sound, d, lo, hi, v["bank"], v["sample"], v["shift_st"]))
 
 

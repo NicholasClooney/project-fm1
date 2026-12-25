@@ -75,6 +75,15 @@ From `experiments/stone-age-decode`, with the FM drum task's inputs at hand (its
 
 **Each run loads both banks and uses 1.4 to 2.2 GB. Never start more than two at once.** Thirteen `match` runs started together took about 39 GB and crashed the Mac on 2026-12-24. `match` for all sounds in one process takes about 2 minutes, `choose` for all sounds about 20.
 
+## Review by ear
+
+`tools/t1_sample_review.py` builds a static page with one row per sound: the original hit, our sample, the two as an A/B file, and the next two ranked candidates where the sound has a template. Each row takes a verdict (good, close, wrong), a note and an optional "use this one instead"; they are kept in the browser, and "Copy all" exports them as plain text.
+
+    scratch/venv/bin/python -I tools/t1_sample_review.py <original.wav> <classes.json> drums/t1-samples/kit.json <templates folder> <matches.json> <out folder>
+    python3 -I tools/t1_sample_review.py serve <out folder> 8795
+
+The out folder holds game audio: keep it outside the repository. `serve` listens on all interfaces and answers byte-range requests, which phones need to play audio. The candidates are ranked by template distance alone, so one of them can score closer than the chosen sample and still have lost inside the whole layer.
+
 ## Not done
 
 - No one has listened to it. The listening files (original then ours, per sound and for the mix) are outside the repository because they hold game audio.

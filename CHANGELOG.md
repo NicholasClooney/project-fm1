@@ -83,6 +83,15 @@
 - Still a filter, not proof: five ordered pairs are too few to validate a score, one of the versions is a
   reconstruction, and no measure here checks a single part.
 
+## Review page for t1's sample drums
+
+`v0.115.0` · 2026-12-25 · Feature
+
+- `experiments/stone-age-decode/tools/t1_sample_review.py` builds a static page with one row per
+  drum sound: the original hit, our sample, an A/B file and up to two other ranked candidates, with
+  a verdict, a note and a "Copy all" export. Its `serve` command plays on phones too.
+- The page and its audio stay local because they hold game audio. No verdicts have been given yet.
+
 ## t1 drums from free samples
 
 `v0.114.0` · 2026-12-24 · Feature
