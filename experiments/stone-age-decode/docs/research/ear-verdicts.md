@@ -24,6 +24,8 @@ Everything the user has said after listening, in one place, oldest first. Starte
 | 2026-12-23 | v3.5 full mix with the bass rendered from the voice file (M87) | "sounds exactly like og" | accepted | main relay, 2026-12-25 |
 | 2026-12-23, 23:47 | v3.6 with synthesized drums, round 1 | sounds pretty bad; before more full renders, compare each drum sound alone with the original | single-hit pairs; rounds 3 to 14 then ran by measure | M90 log; `t1-synth-drums.md` on `m90-work` |
 | 2026-12-24 | v3.6 with synthesized drums, round 14 | "感觉 t3.6+ 也不怎么行" | not accepted; the docs on `m90-work` still say "not heard" and are wrong on this | main relay, 2026-12-25 |
+| 2026-12-24 | synthesized drums from the Claude Duet task, round 1, bars 1 to 4 only | "像" | Duet went on to the whole track (round 2) | `drums/t1-duet-r3/handover/HANDOVER.md`; heard in Duet, not relayed by main |
+| 2026-12-24 | v3.5 with the Duet synthesized drums, round 2, whole track | "有些地方还不是特别像" | round 3 (kit hits of bars 5 to 12 found again); imported 2026-12-25 | `drums/t1-duet-r3/handover/HANDOVER.md`; heard in Duet, not relayed by main |
 
 ## t0
 
@@ -53,6 +55,7 @@ As of 2026-12-25. Move a line into a table above when its verdict arrives.
 - t1 drum hits, original against FM voice, final round, M90.
 - t1 v3.6 with the sample drum kit, M95 (its two-bar review page is being built).
 - t0 whoops, three extractions, M91.
+- t1 v3.5 with the Duet synthesized drums, round 3, M100: four items on the listening queue since 2026-12-25 14:11 UTC, bars 1 to 4, 5 to 12, 13 to 20, 21 to 28 ([t1-duet-drums-r3.md](t1-duet-drums-r3.md)).
 - t0 v2 against v3, the other two experiment files, M91-1.
 
 ## How the user wants to answer

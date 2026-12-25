@@ -6,4 +6,5 @@
 - [t1-bass-from-syx.md](t1-bass-from-syx.md): t1 v3.5's FM1 bass rendered from the voice file with a fixed level, and how it measures against the cached render.
 - [ear-verdicts.md](ear-verdicts.md): the ledger of everything the user said after listening, per track, with sources and the list of work not yet heard.
 - [score-calibration.md](score-calibration.md): 22 measures tested on the six pairs the ear has ranked; which ones were dropped, the combined score, and the scorer `tools/ear_score.py` (higher is closer, recording bars left out).
+- [t1-duet-drums-r3.md](t1-duet-drums-r3.md): the synthesized t1 drum layer from Claude Duet, round 3: rebuild against Duet's listening files, the game-audio check, scores and check list against the M95 and M90 kits, and why the check list misses the Duet finding in bars 5 to 12.
 - [part-check-results.md](part-check-results.md): the check list per part, `tools/check_part.py` (missing and extra hits with bar and step, decay, level, partials, note count), how its limits were set and what it says of ten versions against the ear.

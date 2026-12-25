@@ -12,13 +12,16 @@ Imported on 2026-12-23 from a one-day session in another Claude app. Ten tracks 
 | t0 | v2, unfinished and not yet judged in detail |
 | f0, f1, d0, d1, d2, b0, b1, s1 | not started |
 
-Drums and percussion are not rebuilt yet: both versions lay slices of the original recording under the recomposed pitched parts. Full recreations therefore stay local.
+Drums and percussion are not rebuilt yet in an accepted version: both versions lay slices of the original recording under the recomposed pitched parts. Full recreations therefore stay local.
+
+Imported 2026-12-25: a synthesized drum layer for t1 from a Claude Duet task (round 3, 127 voices and a note list, no recording in it). It scores above the two earlier kits and fails the check list in the low end; it is on the listening queue and **not yet judged by ear** ([research](docs/research/t1-duet-drums-r3.md)).
 
 ## What is here
 
 - [handover/HANDOVER.md](handover/HANDOVER.md): the guide to the work so far, and the place to start.
 - [handover/RESEARCH_LOG.md](handover/RESEARCH_LOG.md): the full record, with listening feedback per version.
 - `handover/scripts/`, `handover/settings/`: every script and fitted setting, unchanged.
+- [drums/](drums/README.md): drum layers rebuilt without the recording; so far t1 from Claude Duet, round 3.
 - [docs/](docs/README.md): how to restore a working folder, what stays out of Git, the macOS check, ideas.
 
 ## Try it
