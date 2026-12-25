@@ -29,6 +29,7 @@ Decoding the Stone Age Online shortlist tracks into notes, parts and instruments
 - Build parts, then instruments, then the scoring loop. Never ship an automatic resynthesis as a version.
 - Listening order per track: the instrument list, then single hits or notes, then one part, then the whole track. Do not build a later step before the earlier one has a verdict.
 - Each listening file changes one thing and asks one question, with a default that applies if no answer comes.
+- Put every listening question in the queue with `tools/queue_add.py` in [stone-age-track-review](../stone-age-track-review/README.md#listening-queue), and read the answer from its `scratch/verdicts.jsonl`.
 - At most two rounds on one sound without the user listening. Then work on something else.
 - Work that is done and waiting to be heard has mission status `needs-decision`, not `ready-to-push`.
 - Write every verdict into [docs/research/ear-verdicts.md](docs/research/ear-verdicts.md) the same day, in the user's own words, with its source.
