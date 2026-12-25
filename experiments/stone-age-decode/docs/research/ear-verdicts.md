@@ -21,7 +21,7 @@ Everything the user has said after listening, in one place, oldest first. Starte
 | 2026-12-23, 14:26 London | v3.5 | "Sounds right now" (the bass run at 30 seconds) | v3.5 is the base | `handover/RESEARCH_LOG.md` |
 | 2026-12-23, about 22:15 | v3.5 | the pan flute lacks the breathy feeling of the original; at 0:43 the original has 4 notes where v3.5 has only 2 or 3 | open, for a later pan flute pass | M90 log; `ideas.md` on `m90-work` |
 | 2026-12-23 | v3.5 | suspects the bar-start bass and the low keyboard are one instrument | measured (about 80%), built as v3.6 | `t1-v3.6.md` on `part/m93-v36` |
-| date not recorded | v3.5 full mix with the bass rendered from the voice file | "sounds exactly like og" | accepted | main relay, 2026-12-25 |
+| 2026-12-23 | v3.5 full mix with the bass rendered from the voice file (M87) | "sounds exactly like og" | accepted | main relay, 2026-12-25 |
 | 2026-12-23, 23:47 | v3.6 with synthesized drums, round 1 | sounds pretty bad; before more full renders, compare each drum sound alone with the original | single-hit pairs; rounds 3 to 14 then ran by measure | M90 log; `t1-synth-drums.md` on `m90-work` |
 | 2026-12-24 | v3.6 with synthesized drums, round 14 | "感觉 t3.6+ 也不怎么行" | not accepted; the docs on `m90-work` still say "not heard" and are wrong on this | main relay, 2026-12-25 |
 
